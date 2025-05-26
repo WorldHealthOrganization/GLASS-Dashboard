@@ -46,7 +46,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             # Handle different footnote case
             fig2_fn_data <- footnote_data_for_plot(reactive_vals$data_filtered(), reactive_vals$country_filtered())
             if (nrow(fig2_fn_data) == 0) {
-                fig2_fn_titles <- blankFN
+                fig2_fn_titles <- blankFNC
             } else {
                 fig2_fn_titles <- get_footnote_titles(fig2_fn_data, fn_text_fig2())
             }
