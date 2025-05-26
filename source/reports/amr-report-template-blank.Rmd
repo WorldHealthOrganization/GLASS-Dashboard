@@ -1,0 +1,119 @@
+---
+always_allow_html: yes
+output:
+  html_document:
+    theme: null
+    highlight: null
+    self_contained: yes
+    css: ["css/report.css", "css/print.css", "css/source-sans-pro.css"]
+    js: "js/print.js"
+params:
+  title: ""
+  details: ""
+  toc: ""
+---
+<!--
+Code developed by Epi-interactive (www.epi-interactive.com)
+CLIENT: WHO
+PROJECT: GLASS Dashboard
+DATE: 14/11/2024
+
+Code users agree to appropriately acknowledge the code developer using the following citation: Code developed by Epi-interactive (www.epi-interactive.com) for WHO for GLASS Dashboard, 25/01/2023.
+Restrictions regarding sharing and distributing the code of this project may apply, please contact Epi-interactive for clarification or consult our Services Agreement (if provided as part of the contract).
+Restrictions may include:
+  - the distribution of any source codes, header files, make files, or libraries of the software.
+  - any merging, compiling, or copying of the software.
+  - alteration or removal of any notices in or on the software or within the documentation included within the software.
+  - any distribution of the software that is not conducted with approval from Epi-interactive.
+  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
+-->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+library(shiny)
+library(plotly)
+library(DT)
+library(png)      # For grabbing the dimensions of png files
+library(knitr) # for getting image uris
+
+# loading images as base 64 to ensure they can be self-contained
+glass_logo_base64 <- knitr::image_uri("images/GLASS_Logo.svg")
+who_logo_base64 <- knitr::image_uri("images/WHO_Logo.svg")
+print_base64 <- knitr::image_uri("images/print.png")
+
+```
+
+<div class="print-view-modal">
+<img src="`r print_base64``"/>
+<div>
+Click <button class="start-print" onclick="printDocument()">here</button> to print or save the report. You can save it by selecting "Print to PDF" as the destination.
+</div>
+<button type="button" class="close" onclick="hidePrintModal()"> [×]{aria-hidden="true"} </button>
+</div>
+
+<div class = "main-container" style = "overflow: hidden !important;">
+
+<!-- begin main container -->
+
+<div class = "page">
+
+<!-- begin page -->
+
+<div class="report-header">
+<!-- begin report header -->
+<img id = "glass-logo" src = "`r glass_logo_base64`"/>
+<div style = "width: 100%">
+<img id = "who-logo" src = "`r who_logo_base64`"/>
+<p></p>
+</div>
+</div>
+<!-- end report header -->
+
+<!-- Title -->
+
+```{r echo = FALSE}
+tagList(
+  params$title
+)
+```
+
+::: report-details
+<!-- begin report details -->
+
+```{r echo = FALSE}
+tagList(
+  params$details
+)
+```
+
+::: table
+<!-- begin table of contents -->
+
+<!-- table of contents -->
+
+```{r echo = FALSE}
+tagList(
+  params$toc
+)
+```
+:::
+
+<!-- end table -->
+
+<div>
+
+<!-- begin section  -->
+
+<!-- plot / table / map section content -->
+
+<div id = "CONTENT_PLACEHOLDER"></div>
+
+<!-- end report details -->
+
+</div>
+
+<!-- end page -->
+:::
+
+<!-- end main container -->

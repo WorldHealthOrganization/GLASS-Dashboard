@@ -1,0 +1,202 @@
+/*
+Code developed by Epi-interactive (www.epi-interactive.com)
+CLIENT: WHO
+PROJECT: GLASS Dashboard
+DATE: 14/11/2024
+
+Code users agree to appropriately acknowledge the code developer using the following citation: Code developed by Epi-interactive (www.epi-interactive.com) for WHO for GLASS Dashboard, 25/01/2023.
+Restrictions regarding sharing and distributing the code of this project may apply, please contact Epi-interactive for clarification or consult our Services Agreement (if provided as part of the contract).
+Restrictions may include:
+  - the distribution of any source codes, header files, make files, or libraries of the software.
+  - any merging, compiling, or copying of the software.
+  - alteration or removal of any notices in or on the software or within the documentation included within the software.
+  - any distribution of the software that is not conducted with approval from Epi-interactive.
+  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700;1,900&display=swap');
+
+* {
+    font-family: 'Source Sans Pro', sans-serif;
+}
+
+
+
+.download-filter-container {
+    padding: 15px 0 30px;
+    font-size: 16px;
+}
+
+.download-filter-container.large-text {
+    font-size: 18px;
+}
+
+.image-title {
+    font-size: 25px;
+    color: #00205C;
+    padding-bottom: 30px;
+}
+
+.download-filter-container.large-text .image-title {
+    font-size: 28px;
+}
+
+.download-footnote-container {
+    margin-bottom: 50px;
+    margin-top: 25px;
+    font-size: 16px;
+}
+
+.download-footnote-container.large-text {
+    font-size: 18px;
+}
+
+.download-footer-container {
+    font-size: 16px;
+}
+
+.download-footer-container.large-text {
+    font-size: 18px;
+}
+
+.legend-title {
+    font-size: 16px;
+}
+
+.legend-container.large-text .legend-title {
+    font-size: 18px;
+}
+
+.map-legend-box {
+    position: relative;
+    background-color: #C9E1AF;
+    padding: 4px 37.5px;
+}
+
+.map-legend-title {
+    font-size: 20px
+}
+
+.map-legend-bar {
+    width: 2px;
+    height: 33px;
+    background: #09040D;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.map-legend-text {
+    position: absolute;
+    left: -20px;
+    top: 36px;
+    width: 40px;
+    text-align: center;
+}
+
+.map-legend-text-nodata {
+    position: absolute;
+    left: calc(50% - 37.5px);
+    width: 75px;
+    top: 34px;
+    text-align: center
+}
+
+.map-legend-text-na {
+    position: absolute;
+    left: calc(50% - 37.5px);
+    width: 75px;
+    top: 34px;
+    text-align: center;
+}
+
+.simple-legend-indicator {
+    padding: 8px;
+    margin-right: 0px;
+    display: inline-block;
+}
+
+.simple-legend-indicator.legend-circle {
+    border-radius: 50%;
+}
+
+.simple-legend-indicator.legend-diamond {
+    transform: rotate(-45deg);
+    height: 3px;
+    width: 3px;
+    min-width: auto;
+}
+
+.simple-legend-indicator.legend-triangle {
+    min-width: 0 !important;
+    padding: 0px;
+    background: transparent;
+    width: 0px;
+    height: 0px;
+    border-style: solid;
+    border-width: 0 8px 12.3px 8px;
+    /*0 10px 17.3px 10px;*/
+    border-color: transparent transparent #FF0000 transparent;
+}
+
+.simple-legend-indicator.legend-x {
+    padding-top: 8px;
+    width: 15px;
+    margin-left: -10px;
+    margin-right: 8px;
+}
+
+.simple-legend-indicator.legend-x:before,
+.simple-legend-indicator.legend-x:after {
+    content: "";
+    display: block;
+    margin-top: -3px;
+    width: 20px;
+    height: 3px;
+    background: #9467BD;
+    border-radius: 1px;
+}
+
+.simple-legend-indicator.legend-x::before {
+    -webkit-transform: rotate(-45deg);
+    -ms-transform: rotate(-45deg);
+    transform: rotate(-45deg);
+}
+
+.simple-legend-indicator.legend-x::after {
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+
+.fw-bold {
+    font-weight: bold;
+}
+
+
+.simple-legend-text {
+    margin-right: 0px;
+    margin-left: 8px;
+    font-size: 16px;
+    vertical-align: 0.15em;
+}
+
+.legend-container.large-text .simple-legend-text {
+    font-size: 18px;
+}
+
+.legend-wrap>span {
+    display: inline-block;
+    min-width: 390px;
+}
+
+.legend-wrap .single-legend-container {
+    display: inline-block !important;
+    width: 390px;
+    white-space: nowrap;
+}
+
+.legend-inline .single-legend-container {
+    display: inline-block !important;
+}

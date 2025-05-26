@@ -1,0 +1,367 @@
+---
+always_allow_html: yes
+output:
+  html_document:
+    theme: null
+    highlight: null
+    self_contained: yes
+    css: ["css/report.css", "css/print.css", "css/source-sans-pro.css"]
+    js: "js/print.js"
+params:
+  inputQMD: ''
+  contentQMD: ''
+---
+<!--
+Code developed by Epi-interactive (www.epi-interactive.com)
+CLIENT: WHO
+PROJECT: GLASS Dashboard
+DATE: 14/11/2024
+
+Code users agree to appropriately acknowledge the code developer using the following citation: Code developed by Epi-interactive (www.epi-interactive.com) for WHO for GLASS Dashboard, 25/01/2023.
+Restrictions regarding sharing and distributing the code of this project may apply, please contact Epi-interactive for clarification or consult our Services Agreement (if provided as part of the contract).
+Restrictions may include:
+  - the distribution of any source codes, header files, make files, or libraries of the software.
+  - any merging, compiling, or copying of the software.
+  - alteration or removal of any notices in or on the software or within the documentation included within the software.
+  - any distribution of the software that is not conducted with approval from Epi-interactive.
+  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
+-->
+
+---
+title: "`r sprintf("%s Report %s", params$inputQMD$type, format(Sys.time(), "%Y-%m-%d"))`"
+---
+
+<script>
+``` {js child="js/print.js",echo=FALSE}
+```
+</script>
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+library(shiny)
+library(plotly)
+library(DT)
+library(png)      # For grabbing the dimensions of png files
+library(knitr) # for getting image uris
+
+inputPDF <- as.list(params$inputQMD)
+contentPDF <- as.list(params$contentQMD)
+
+# loading images as base 64 to ensure they can be self-contained
+glass_logo_base64 <- knitr::image_uri("images/GLASS_Logo.svg")
+who_logo_base64 <- knitr::image_uri("images/WHO_Logo.svg")
+print_base64 <- knitr::image_uri("images/print.png")
+
+```
+
+<div class="print-view-modal">
+<img src="`r print_base64``"/>
+<div>
+Click <button class="start-print" onclick="printDocument()">here</button> to print or save the report. You can save it by selecting "Print to PDF" as the destination.
+</div>
+<button type="button" class="close" onclick="hidePrintModal()"> [×]{aria-hidden="true"} </button>
+</div>
+
+<div class = "main-container" style = "overflow: hidden !important;">
+
+<!-- begin main container -->
+
+<div class = "page">
+
+<!-- begin page -->
+
+<div class="report-header">
+<!-- begin report header -->
+<img id = "glass-logo" src = "`r glass_logo_base64`"/>
+<div style = "width: 100%">
+<img id = "who-logo" src = "`r who_logo_base64`"/>
+```{r echo = FALSE}
+    if(inputPDF$type == "CTA AMU") {
+        tags$div(class="header", style = "width: 100%; justify-content: flex-end;",
+            tags$p(style="margin: 0;", class = "heading", "Downloaded on: "),
+            tags$p(style="margin: 0;", format(Sys.Date(), "%A, %d %B, %Y"))
+        )
+    } else {
+        p("")
+    }
+```
+</div>
+</div>
+<!-- end report header -->
+
+```{r echo = FALSE}
+# Title
+tagList(
+    if(length(inputPDF$title_country) != 0){
+        tags$h1(
+            class = "report-title country-title",
+            inputPDF$title_country
+        )
+    },
+    tags$h1(
+        class = "report-title",
+        case_when(
+            inputPDF$type == "CTA AMU" ~ "GLASS-AMU Country, territory or area profiles",
+            inputPDF$type == "CTA AMR" ~ "Country, territory or area profiles",
+            TRUE ~ paste("Global", inputPDF$type, "data")
+        )
+    ),
+    if(inputPDF$type %in% c("CTA AMU", "CTA AMR")) {
+        tags$h2(class ="report-subtitle", inputPDF$subtitle)
+    },
+    tags$p(
+        inputPDF$description
+    )
+)
+```
+
+::: report-details
+<!-- begin report details -->
+
+```{r echo = FALSE}
+  # Handle summary page sections (dependent on pdf type)
+  syndromes_div <- tags$div()
+  year_subtext <- tags$div()
+  disclaimer_div <- tags$div()
+  cta_summary <- tags$div()
+
+  if(inputPDF$type == "AMR") {
+      syndromes_div <- tags$div(
+        class="header",
+         tags$p(class = "heading", "Infection syndrome: "),
+         tags$p(
+            paste(inputPDF$syndromes
+                  , sep = ", ", collapse = ", "
+            )
+          )
+      )
+
+      year_subtext <- tags$div(
+        class="yearText",
+        paste0("This selection shows ",
+               inputPDF$year,
+               " AMR data reported to GLASS during the ", as.numeric(inputPDF$year)+1, " data call, and the status of the implementation of the surveillance system in each CTA at the time of reporting these data. The ",
+               inputPDF$year,
+               " AMR data was first published in ", as.numeric(inputPDF$year)+2,"."
+          )
+      )
+
+  } else if(inputPDF$type == "CTA AMR") {
+        cta_summary <- div(class = "table-box-info",
+            div( span( class="info-label", "Country, Territory, Area:"),
+                 HTML(
+                    ifelse( inputPDF$country != "Kosovo", inputPDF$country, "Kosovo <sup>[1]</sup>")
+                 )
+            ),
+            div( span( class="info-label", "WHO Region:"), inputPDF$who_region),
+            div( span( class="info-label", "Income group (June 2022, World Bank):"), inputPDF$income_group),
+            div( span( class="info-label", "GLASS-AMU enrollment year:"), inputPDF$amc_enroll_yr),
+            div( span( class="info-label", "GLASS-AMR enrollment year:"), inputPDF$amr_enroll_yr)
+        )
+
+        year_subtext <- tags$div(
+          class="yearText",
+          paste0("This selection shows ",
+                 inputPDF$year,
+               " AMR data reported to GLASS",
+               if(as.numeric(inputPDF$year) == 2021) " in 2022, " else ", ",
+               "and the status of the implementation of the surveillance system in each CTA in the latest calendar year (2022)."
+          )
+      )
+  }
+
+  year_div <- tags$div()
+  region_div <- tags$div()
+  note_div <- tags$div()
+  downloaded_on_div <- tags$div()
+
+  if(inputPDF$type == "CTA AMR") {
+    disclaimer_div <- tags$div(class="yearText",
+      "Disclaimer - Only sections with data are shown. All available sections can be seen on the WHO GLASS Dashboard."
+    )
+  } else {
+      note_div <- tags$div(
+        tags$p(
+            style = "margin: 0;",
+            tags$b("Note:"), "Enrolment year reflects the enrolment status up to 31st December 2023"
+        )
+      )
+
+      downloaded_on_div <- tags$div(
+        class="header",
+        tags$p(style="margin: 0;",
+          tags$strong("Downloaded on:"),
+          format(Sys.Date(), "%A, %d %B, %Y")
+        )
+      )
+  }
+
+  tagList(
+
+    tags$div(style = "margin: 0;",
+      downloaded_on_div,
+      syndromes_div,
+      disclaimer_div,
+      cta_summary,
+      note_div
+    ),
+    if(inputPDF$type == "CTA AMR") {
+        div(style = "page-break-after: always;")
+    }
+  )
+```
+
+::: table
+<!-- begin table of contents -->
+
+```{r echo = FALSE}
+ if(inputPDF$type == "CTA AMU") {
+   # no toc case
+   div(class = "empty-toc page-break")
+ } else {
+   tagList(
+    tags$table(
+     class = sprintf("subsection toc subsection-%s %s", inputPDF$type, ifelse(inputPDF$type == "CTA AMR","","page-break")),
+      tags$tr(
+        class = "contentHeader tocHeader",
+        tags$td(
+          "Table of contents"),
+      ),
+      # loop through each item in pdf to generate toc
+      lapply(1:length(contentPDF), function(sub){
+            title <- contentPDF[[sub]][['title']]
+            row_class <- "row contentRow lineAddTop"
+            if(grepl("<h1>", title, fixed = TRUE) | (inputPDF$type == "CTA AMR" & title == "Contextual information")) {
+                # bold styling for headers
+                title <- title %>%
+                    gsub(pattern = "<h1>", replacement = "") %>%
+                    gsub(pattern = "</h1>", replacement = "") %>%
+                    sprintf(fmt = "<b>%s</b>") %>%
+                    HTML()
+            } else if(inputPDF$type == "CTA AMR") {
+                title <- title %>% sprintf(fmt = "&emsp;%s") %>% HTML()
+                row_class<-"row contentRow"
+            } else {
+                row_class<-"row contentRow lineAddTop"
+            }
+
+            tags$tr(
+              class = row_class,
+              tags$td(
+                 a(href = sprintf("#%s",sub),
+                    title
+                   )
+                 )
+          )
+       })
+
+       )
+  )
+ }
+```
+:::
+
+<!-- end table -->
+
+<div>
+
+<!-- begin section  -->
+
+```{r echo = FALSE, eval = TRUE}
+tagList(
+  tags$div(
+    lapply(1:length(contentPDF), function(i){
+          # Generate figs sections
+          sections = contentPDF[[i]][['sections']]
+          subTitle = names(sections)
+
+          # Line styling
+          section_class <- paste0("subsection subsection-",inputPDF$type)
+          lineClass <- ""
+          if(grepl("<h1>", contentPDF[[i]]$title, fixed = TRUE)) {
+              section_class <- paste0(section_class, " subsection-nopagebreak")
+              lineClass <- "headLine"
+          }
+          if(!is.null(contentPDF[[i]]$syndrome)){
+               lineClass <- paste0(lineClass, contentPDF[[i]]$syndrome)
+          }
+
+          tags$div(
+            class=section_class,
+            id=sprintf("%s", i),
+            if(is.na(contentPDF[[i]]$title) | contentPDF[[i]]$title == "" | is.null(contentPDF[[i]]$title)) {
+                tags$div()
+            } else {
+                # Display title if available
+                tags$div(
+                  class = lineClass,
+                  if(!is.null(contentPDF[[i]]$syndrome)){
+                      tags$h3(class = "syndrome-tag-title", contentPDF[[i]]$syndrome)
+                  },
+                  tags$p(class = sprintf("contentTitle contentTitleNoBold %s",
+                                         ifelse((is.null(contentPDF[[i]]$syndrome)), "contentTitleNoUnderline", "")),
+                         style=ifelse(is.null(contentPDF[[i]]$syndrome), "", "margin-top: 0; margin-bottom: 5px;"),
+                             HTML(contentPDF[[i]]$title)
+
+                         )
+                )
+            },
+            # section description
+            tags$div(
+              class = "contentDesc",
+              HTML(contentPDF[[i]]$text)
+            ),
+
+            if(length(sections)==1){
+              # Handle section with only one part
+              tagList(
+                tags$div(
+                  if(length(subTitle)>0){
+                    if(!is.na(subTitle) & subTitle != ""){
+                      tags$h4(
+                        HTML(subTitle),
+                        class = "contentSubtitle"
+                      )
+                    }
+
+                 },
+                  sections
+                )
+              )
+            }else{
+              # Loop through section with multiple parts
+              tagList(
+                lapply(1:length(sections), function(idx){
+                   subsections = sections[[idx]]
+                   title = subTitle[[idx]]
+                   tags$div(
+                     if(length(title)>0){
+                      if(!is.na(title) & title != ""){
+                          tags$h4(
+                            HTML(title),
+                            class = "contentSubtitle"
+                        )
+                      }
+                    },
+                     subsections
+                    )
+                })
+              )
+            }
+
+          )
+       })
+  )
+)
+```
+
+
+<!-- end report details -->
+
+</div>
+
+<!-- end page -->
+:::
+
+<!-- end main container -->

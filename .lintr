@@ -1,0 +1,12 @@
+linters: linters_with_defaults(
+  indentation_linter(
+    indent = 4L,
+    hanging_indent_style = c("tidy")),
+  object_length_linter(length = 50L),
+  return_linter = NULL,
+  trailing_whitespace_linter(allow_empty_lines = TRUE),
+  object_usage_linter = NULL,
+  object_name_linter(regexes = c(".*")),
+  line_length_linter = NULL,
+  pipe_consistency_linter("%>%"))
+encoding: "UTF-8"

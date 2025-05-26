@@ -1,0 +1,289 @@
+YEAR,COUNTRY,REGION,indicator,level
+2021,BEL,EURO,AMC leading agency nominated,Yes
+2021,BEL,EURO,AMC technical team established,Ongoing
+2021,BEL,EURO,AMC surveillance objectives defined,Yes
+2021,BEL,EURO,Antimicrobials to monitor defined,Yes
+2021,BEL,EURO,Source(s) for AMC data identified,Yes
+2021,BEL,EURO,IT system for AMC data management exist,Yes
+2021,BEL,EURO,AMC data regularly collected,Yes
+2021,BEL,EURO,AMC data regularly analysed and published,Yes
+2021,BEN,AFRO,AMC leading agency nominated,Yes
+2021,BEN,AFRO,AMC technical team established,Yes
+2021,BEN,AFRO,AMC surveillance objectives defined,Yes
+2021,BEN,AFRO,Antimicrobials to monitor defined,Yes
+2021,BEN,AFRO,Source(s) for AMC data identified,Yes
+2021,BEN,AFRO,IT system for AMC data management exist,No
+2021,BEN,AFRO,AMC data regularly collected,Yes
+2021,BEN,AFRO,AMC data regularly analysed and published,Yes
+2021,BFA,AFRO,AMC leading agency nominated,Yes
+2021,BFA,AFRO,AMC technical team established,Ongoing
+2021,BFA,AFRO,AMC surveillance objectives defined,Yes
+2021,BFA,AFRO,Antimicrobials to monitor defined,Yes
+2021,BFA,AFRO,Source(s) for AMC data identified,Yes
+2021,BFA,AFRO,IT system for AMC data management exist,Yes
+2021,BFA,AFRO,AMC data regularly collected,Ongoing
+2021,BFA,AFRO,AMC data regularly analysed and published,Ongoing
+2021,BRN,WPRO,AMC leading agency nominated,No
+2021,BRN,WPRO,AMC technical team established,No
+2021,BRN,WPRO,AMC surveillance objectives defined,No
+2021,BRN,WPRO,Antimicrobials to monitor defined,No
+2021,BRN,WPRO,Source(s) for AMC data identified,Yes
+2021,BRN,WPRO,IT system for AMC data management exist,Yes
+2021,BRN,WPRO,AMC data regularly collected,Missing info
+2021,BRN,WPRO,AMC data regularly analysed and published,No
+2021,BTN,SEARO,AMC leading agency nominated,Ongoing
+2021,BTN,SEARO,AMC technical team established,Ongoing
+2021,BTN,SEARO,AMC surveillance objectives defined,Ongoing
+2021,BTN,SEARO,Antimicrobials to monitor defined,Yes
+2021,BTN,SEARO,Source(s) for AMC data identified,Yes
+2021,BTN,SEARO,IT system for AMC data management exist,Ongoing
+2021,BTN,SEARO,AMC data regularly collected,Ongoing
+2021,BTN,SEARO,AMC data regularly analysed and published,Ongoing
+2021,CIV,AFRO,AMC leading agency nominated,Yes
+2021,CIV,AFRO,AMC technical team established,No
+2021,CIV,AFRO,AMC surveillance objectives defined,No
+2021,CIV,AFRO,Antimicrobials to monitor defined,No
+2021,CIV,AFRO,Source(s) for AMC data identified,No
+2021,CIV,AFRO,IT system for AMC data management exist,Ongoing
+2021,CIV,AFRO,AMC data regularly collected,Ongoing
+2021,CIV,AFRO,AMC data regularly analysed and published,Ongoing
+2021,COL,AMRO,AMC leading agency nominated,Yes
+2021,COL,AMRO,AMC technical team established,Ongoing
+2021,COL,AMRO,AMC surveillance objectives defined,Ongoing
+2021,COL,AMRO,Antimicrobials to monitor defined,Missing info
+2021,COL,AMRO,Source(s) for AMC data identified,Yes
+2021,COL,AMRO,IT system for AMC data management exist,Yes
+2021,COL,AMRO,AMC data regularly collected,Ongoing
+2021,COL,AMRO,AMC data regularly analysed and published,Missing info
+2021,CYP,EURO,AMC leading agency nominated,Yes
+2021,CYP,EURO,AMC technical team established,No
+2021,CYP,EURO,AMC surveillance objectives defined,No
+2021,CYP,EURO,Antimicrobials to monitor defined,Yes
+2021,CYP,EURO,Source(s) for AMC data identified,Yes
+2021,CYP,EURO,IT system for AMC data management exist,No
+2021,CYP,EURO,AMC data regularly collected,Yes
+2021,CYP,EURO,AMC data regularly analysed and published,No
+2021,DEU,EURO,AMC leading agency nominated,Yes
+2021,DEU,EURO,AMC technical team established,Yes
+2021,DEU,EURO,AMC surveillance objectives defined,Yes
+2021,DEU,EURO,Antimicrobials to monitor defined,Yes
+2021,DEU,EURO,Source(s) for AMC data identified,Yes
+2021,DEU,EURO,IT system for AMC data management exist,Yes
+2021,DEU,EURO,AMC data regularly collected,Yes
+2021,DEU,EURO,AMC data regularly analysed and published,Yes
+2021,DNK,EURO,AMC leading agency nominated,Yes
+2021,DNK,EURO,AMC technical team established,Yes
+2021,DNK,EURO,AMC surveillance objectives defined,Yes
+2021,DNK,EURO,Antimicrobials to monitor defined,Yes
+2021,DNK,EURO,Source(s) for AMC data identified,Yes
+2021,DNK,EURO,IT system for AMC data management exist,Yes
+2021,DNK,EURO,AMC data regularly collected,Yes
+2021,DNK,EURO,AMC data regularly analysed and published,Yes
+2021,EGY,EMRO,AMC leading agency nominated,Yes
+2021,EGY,EMRO,AMC technical team established,Yes
+2021,EGY,EMRO,AMC surveillance objectives defined,Ongoing
+2021,EGY,EMRO,Antimicrobials to monitor defined,Yes
+2021,EGY,EMRO,Source(s) for AMC data identified,Ongoing
+2021,EGY,EMRO,IT system for AMC data management exist,No
+2021,EGY,EMRO,AMC data regularly collected,Yes
+2021,EGY,EMRO,AMC data regularly analysed and published,Ongoing
+2021,ETH,AFRO,AMC leading agency nominated,Yes
+2021,ETH,AFRO,AMC technical team established,Ongoing
+2021,ETH,AFRO,AMC surveillance objectives defined,Ongoing
+2021,ETH,AFRO,Antimicrobials to monitor defined,Yes
+2021,ETH,AFRO,Source(s) for AMC data identified,Ongoing
+2021,ETH,AFRO,IT system for AMC data management exist,Ongoing
+2021,ETH,AFRO,AMC data regularly collected,Ongoing
+2021,ETH,AFRO,AMC data regularly analysed and published,Ongoing
+2021,GAB,AFRO,AMC leading agency nominated,Yes
+2021,GAB,AFRO,AMC technical team established,Yes
+2021,GAB,AFRO,AMC surveillance objectives defined,Yes
+2021,GAB,AFRO,Antimicrobials to monitor defined,Yes
+2021,GAB,AFRO,Source(s) for AMC data identified,Yes
+2021,GAB,AFRO,IT system for AMC data management exist,No
+2021,GAB,AFRO,AMC data regularly collected,Ongoing
+2021,GAB,AFRO,AMC data regularly analysed and published,Missing info
+2021,GBR,EURO,AMC leading agency nominated,Yes
+2021,GBR,EURO,AMC technical team established,Yes
+2021,GBR,EURO,AMC surveillance objectives defined,Yes
+2021,GBR,EURO,Antimicrobials to monitor defined,Yes
+2021,GBR,EURO,Source(s) for AMC data identified,Yes
+2021,GBR,EURO,IT system for AMC data management exist,Yes
+2021,GBR,EURO,AMC data regularly collected,Yes
+2021,GBR,EURO,AMC data regularly analysed and published,Yes
+2021,IDN,SEARO,AMC leading agency nominated,Yes
+2021,IDN,SEARO,AMC technical team established,Ongoing
+2021,IDN,SEARO,AMC surveillance objectives defined,Ongoing
+2021,IDN,SEARO,Antimicrobials to monitor defined,Ongoing
+2021,IDN,SEARO,Source(s) for AMC data identified,Ongoing
+2021,IDN,SEARO,IT system for AMC data management exist,No
+2021,IDN,SEARO,AMC data regularly collected,Ongoing
+2021,IDN,SEARO,AMC data regularly analysed and published,No
+2021,IRN,EMRO,AMC leading agency nominated,Yes
+2021,IRN,EMRO,AMC technical team established,Ongoing
+2021,IRN,EMRO,AMC surveillance objectives defined,Ongoing
+2021,IRN,EMRO,Antimicrobials to monitor defined,Yes
+2021,IRN,EMRO,Source(s) for AMC data identified,Yes
+2021,IRN,EMRO,IT system for AMC data management exist,Ongoing
+2021,IRN,EMRO,AMC data regularly collected,Ongoing
+2021,IRN,EMRO,AMC data regularly analysed and published,No
+2021,IRQ,EMRO,AMC leading agency nominated,Yes
+2021,IRQ,EMRO,AMC technical team established,Yes
+2021,IRQ,EMRO,AMC surveillance objectives defined,Ongoing
+2021,IRQ,EMRO,Antimicrobials to monitor defined,Yes
+2021,IRQ,EMRO,Source(s) for AMC data identified,Yes
+2021,IRQ,EMRO,IT system for AMC data management exist,Yes
+2021,IRQ,EMRO,AMC data regularly collected,Yes
+2021,IRQ,EMRO,AMC data regularly analysed and published,Ongoing
+2021,JOR,EMRO,AMC leading agency nominated,Yes
+2021,JOR,EMRO,AMC technical team established,Yes
+2021,JOR,EMRO,AMC surveillance objectives defined,Yes
+2021,JOR,EMRO,Antimicrobials to monitor defined,Yes
+2021,JOR,EMRO,Source(s) for AMC data identified,Yes
+2021,JOR,EMRO,IT system for AMC data management exist,Yes
+2021,JOR,EMRO,AMC data regularly collected,Yes
+2021,JOR,EMRO,AMC data regularly analysed and published,Yes
+2021,KWT,EMRO,AMC leading agency nominated,No
+2021,KWT,EMRO,AMC technical team established,Ongoing
+2021,KWT,EMRO,AMC surveillance objectives defined,No
+2021,KWT,EMRO,Antimicrobials to monitor defined,No
+2021,KWT,EMRO,Source(s) for AMC data identified,Ongoing
+2021,KWT,EMRO,IT system for AMC data management exist,Yes
+2021,KWT,EMRO,AMC data regularly collected,No
+2021,KWT,EMRO,AMC data regularly analysed and published,Missing info
+2021,LAO,WPRO,AMC leading agency nominated,Yes
+2021,LAO,WPRO,AMC technical team established,Yes
+2021,LAO,WPRO,AMC surveillance objectives defined,Yes
+2021,LAO,WPRO,Antimicrobials to monitor defined,Yes
+2021,LAO,WPRO,Source(s) for AMC data identified,Yes
+2021,LAO,WPRO,IT system for AMC data management exist,Yes
+2021,LAO,WPRO,AMC data regularly collected,Ongoing
+2021,LAO,WPRO,AMC data regularly analysed and published,Ongoing
+2021,LSO,AFRO,AMC leading agency nominated,Yes
+2021,LSO,AFRO,AMC technical team established,Ongoing
+2021,LSO,AFRO,AMC surveillance objectives defined,No
+2021,LSO,AFRO,Antimicrobials to monitor defined,No
+2021,LSO,AFRO,Source(s) for AMC data identified,No
+2021,LSO,AFRO,IT system for AMC data management exist,No
+2021,LSO,AFRO,AMC data regularly collected,No
+2021,LSO,AFRO,AMC data regularly analysed and published,No
+2021,MDV,SEARO,AMC leading agency nominated,Ongoing
+2021,MDV,SEARO,AMC technical team established,Ongoing
+2021,MDV,SEARO,AMC surveillance objectives defined,Ongoing
+2021,MDV,SEARO,Antimicrobials to monitor defined,Ongoing
+2021,MDV,SEARO,Source(s) for AMC data identified,Yes
+2021,MDV,SEARO,IT system for AMC data management exist,Yes
+2021,MDV,SEARO,AMC data regularly collected,Yes
+2021,MDV,SEARO,AMC data regularly analysed and published,Ongoing
+2021,MLI,AFRO,AMC leading agency nominated,Yes
+2021,MLI,AFRO,AMC technical team established,Yes
+2021,MLI,AFRO,AMC surveillance objectives defined,Yes
+2021,MLI,AFRO,Antimicrobials to monitor defined,Yes
+2021,MLI,AFRO,Source(s) for AMC data identified,Yes
+2021,MLI,AFRO,IT system for AMC data management exist,Yes
+2021,MLI,AFRO,AMC data regularly collected,Ongoing
+2021,MLI,AFRO,AMC data regularly analysed and published,Ongoing
+2021,MNE,EURO,AMC leading agency nominated,Yes
+2021,MNE,EURO,AMC technical team established,Yes
+2021,MNE,EURO,AMC surveillance objectives defined,Yes
+2021,MNE,EURO,Antimicrobials to monitor defined,Yes
+2021,MNE,EURO,Source(s) for AMC data identified,Yes
+2021,MNE,EURO,IT system for AMC data management exist,Yes
+2021,MNE,EURO,AMC data regularly collected,Yes
+2021,MNE,EURO,AMC data regularly analysed and published,Yes
+2021,MNG,WPRO,AMC leading agency nominated,Yes
+2021,MNG,WPRO,AMC technical team established,Missing info
+2021,MNG,WPRO,AMC surveillance objectives defined,Missing info
+2021,MNG,WPRO,Antimicrobials to monitor defined,Missing info
+2021,MNG,WPRO,Source(s) for AMC data identified,Missing info
+2021,MNG,WPRO,IT system for AMC data management exist,Yes
+2021,MNG,WPRO,AMC data regularly collected,Yes
+2021,MNG,WPRO,AMC data regularly analysed and published,Yes
+2021,NPL,SEARO,AMC leading agency nominated,Yes
+2021,NPL,SEARO,AMC technical team established,Ongoing
+2021,NPL,SEARO,AMC surveillance objectives defined,Yes
+2021,NPL,SEARO,Antimicrobials to monitor defined,Ongoing
+2021,NPL,SEARO,Source(s) for AMC data identified,Ongoing
+2021,NPL,SEARO,IT system for AMC data management exist,Ongoing
+2021,NPL,SEARO,AMC data regularly collected,Ongoing
+2021,NPL,SEARO,AMC data regularly analysed and published,Ongoing
+2021,PER,AMRO,AMC leading agency nominated,Ongoing
+2021,PER,AMRO,AMC technical team established,Ongoing
+2021,PER,AMRO,AMC surveillance objectives defined,Ongoing
+2021,PER,AMRO,Antimicrobials to monitor defined,Ongoing
+2021,PER,AMRO,Source(s) for AMC data identified,Ongoing
+2021,PER,AMRO,IT system for AMC data management exist,Ongoing
+2021,PER,AMRO,AMC data regularly collected,Yes
+2021,PER,AMRO,AMC data regularly analysed and published,Ongoing
+2021,SLE,AFRO,AMC leading agency nominated,Yes
+2021,SLE,AFRO,AMC technical team established,Ongoing
+2021,SLE,AFRO,AMC surveillance objectives defined,Yes
+2021,SLE,AFRO,Antimicrobials to monitor defined,Yes
+2021,SLE,AFRO,Source(s) for AMC data identified,No
+2021,SLE,AFRO,IT system for AMC data management exist,Ongoing
+2021,SLE,AFRO,AMC data regularly collected,Ongoing
+2021,SLE,AFRO,AMC data regularly analysed and published,No
+2021,SWE,EURO,AMC leading agency nominated,Yes
+2021,SWE,EURO,AMC technical team established,Yes
+2021,SWE,EURO,AMC surveillance objectives defined,Yes
+2021,SWE,EURO,Antimicrobials to monitor defined,Yes
+2021,SWE,EURO,Source(s) for AMC data identified,Yes
+2021,SWE,EURO,IT system for AMC data management exist,Yes
+2021,SWE,EURO,AMC data regularly collected,Yes
+2021,SWE,EURO,AMC data regularly analysed and published,Yes
+2021,TLS,SEARO,AMC leading agency nominated,Yes
+2021,TLS,SEARO,AMC technical team established,Ongoing
+2021,TLS,SEARO,AMC surveillance objectives defined,Yes
+2021,TLS,SEARO,Antimicrobials to monitor defined,Yes
+2021,TLS,SEARO,Source(s) for AMC data identified,Yes
+2021,TLS,SEARO,IT system for AMC data management exist,Yes
+2021,TLS,SEARO,AMC data regularly collected,Ongoing
+2021,TLS,SEARO,AMC data regularly analysed and published,Ongoing
+2021,TUN,EMRO,AMC leading agency nominated,Yes
+2021,TUN,EMRO,AMC technical team established,Ongoing
+2021,TUN,EMRO,AMC surveillance objectives defined,Ongoing
+2021,TUN,EMRO,Antimicrobials to monitor defined,Yes
+2021,TUN,EMRO,Source(s) for AMC data identified,Yes
+2021,TUN,EMRO,IT system for AMC data management exist,Yes
+2021,TUN,EMRO,AMC data regularly collected,Yes
+2021,TUN,EMRO,AMC data regularly analysed and published,Ongoing
+2021,TZA,AFRO,AMC leading agency nominated,Yes
+2021,TZA,AFRO,AMC technical team established,Yes
+2021,TZA,AFRO,AMC surveillance objectives defined,Yes
+2021,TZA,AFRO,Antimicrobials to monitor defined,Yes
+2021,TZA,AFRO,Source(s) for AMC data identified,Yes
+2021,TZA,AFRO,IT system for AMC data management exist,Yes
+2021,TZA,AFRO,AMC data regularly collected,Yes
+2021,TZA,AFRO,AMC data regularly analysed and published,Ongoing
+2021,UGA,AFRO,AMC leading agency nominated,Yes
+2021,UGA,AFRO,AMC technical team established,Yes
+2021,UGA,AFRO,AMC surveillance objectives defined,Yes
+2021,UGA,AFRO,Antimicrobials to monitor defined,Yes
+2021,UGA,AFRO,Source(s) for AMC data identified,Yes
+2021,UGA,AFRO,IT system for AMC data management exist,No
+2021,UGA,AFRO,AMC data regularly collected,Ongoing
+2021,UGA,AFRO,AMC data regularly analysed and published,Ongoing
+2021,KEN,AFRO,AMC leading agency nominated,Missing info
+2021,KEN,AFRO,AMC technical team established,Missing info
+2021,KEN,AFRO,AMC surveillance objectives defined,Missing info
+2021,KEN,AFRO,Antimicrobials to monitor defined,Missing info
+2021,KEN,AFRO,Source(s) for AMC data identified,Missing info
+2021,KEN,AFRO,IT system for AMC data management exist,Missing info
+2021,KEN,AFRO,AMC data regularly collected,Missing info
+2021,KEN,AFRO,AMC data regularly analysed and published,Missing info
+2021,SSD,AFRO,AMC leading agency nominated,Missing info
+2021,SSD,AFRO,AMC technical team established,Missing info
+2021,SSD,AFRO,AMC surveillance objectives defined,Missing info
+2021,SSD,AFRO,Antimicrobials to monitor defined,Missing info
+2021,SSD,AFRO,Source(s) for AMC data identified,Missing info
+2021,SSD,AFRO,IT system for AMC data management exist,Missing info
+2021,SSD,AFRO,AMC data regularly collected,Missing info
+2021,SSD,AFRO,AMC data regularly analysed and published,Missing info
+2021,PNG,WPRO,AMC leading agency nominated,Missing info
+2021,PNG,WPRO,AMC technical team established,Missing info
+2021,PNG,WPRO,AMC surveillance objectives defined,Missing info
+2021,PNG,WPRO,Antimicrobials to monitor defined,Missing info
+2021,PNG,WPRO,Source(s) for AMC data identified,Missing info
+2021,PNG,WPRO,IT system for AMC data management exist,Missing info
+2021,PNG,WPRO,AMC data regularly collected,Missing info
+2021,PNG,WPRO,AMC data regularly analysed and published,Missing info

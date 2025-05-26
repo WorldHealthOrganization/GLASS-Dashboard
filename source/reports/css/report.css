@@ -1,0 +1,738 @@
+/*
+Code developed by Epi-interactive (www.epi-interactive.com)
+CLIENT: WHO
+PROJECT: GLASS Dashboard
+DATE: 14/11/2024
+
+Code users agree to appropriately acknowledge the code developer using the following citation: Code developed by Epi-interactive (www.epi-interactive.com) for WHO for GLASS Dashboard, 25/01/2023.
+Restrictions regarding sharing and distributing the code of this project may apply, please contact Epi-interactive for clarification or consult our Services Agreement (if provided as part of the contract).
+Restrictions may include:
+  - the distribution of any source codes, header files, make files, or libraries of the software.
+  - any merging, compiling, or copying of the software.
+  - alteration or removal of any notices in or on the software or within the documentation included within the software.
+  - any distribution of the software that is not conducted with approval from Epi-interactive.
+  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
+*/
+
+/* Global variables */
+:root {
+    --default-font-size: 16px;
+    --white: #fff;
+    --grey: #E4E4E4;
+    --dark-grey: #6B7072;
+    --blue: #009ADE;
+    --dark-blue: #00205C;
+    --light-blue: #DDEFF9;
+    --light-indigo: #013697;
+    --green: #7EBB2B;
+    --offset-x: 60px;
+}
+
+h1.title.toc-ignore {
+    display: none;
+}
+
+h1:not(report-title) {
+    margin: 0;
+}
+
+.page {
+    font-family: Source Sans Pro;
+    text-align: justify;
+}
+
+#glass-logo {
+    position: absolute;
+    top: -50px;
+    left: -15px;
+    width: 150px;
+    height: 111px;
+}
+
+#who-logo {
+    position: absolute;
+    top: -50px;
+    right: 3px;
+    width: 122px;
+    height: 68px;
+}
+
+/* Font sizes */
+.main-container {
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+h1,
+h1.report-title {
+    font-size: 27px;
+    line-height: 1;
+}
+
+h2,
+h2.report-subtitle,
+.contentTitle {
+    font-size: 18px;
+    line-height: 1;
+    color: var(--dark-blue);
+}
+
+.report-footnote,
+.simple-legend-text {
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.report-footnote.small-fn {
+    font-size: 10px;
+}
+
+.contentHeader {
+    font-size: 16px;
+    line-height: 1.2;
+}
+
+.subsection-header {
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+table.dataTable tbody tr {
+    font-size: 11px;
+}
+
+h1 {
+    font-weight: bold;
+    color: var(--dark-blue);
+}
+
+h4 {
+    color: var(--dark-blue);
+
+}
+
+.report-header {
+    display: flex;
+    flex-grow: 1;
+    justify-content: space-between;
+    position: relative;
+    height: 75px;
+}
+
+.contentHeader,
+.contentTitle {
+    color: var(--dark-blue);
+    border-bottom: 2px solid var(--dark-blue);
+}
+
+.contentTitle {
+    font-weight: bold;
+}
+
+.subsection.subsection-CTA.AMU .contentTitle {
+    margin-top: 30px;
+}
+
+.contentTitle.contentTitleNoBold {
+    font-weight: normal;
+}
+
+.contentTitle.contentTitleNoUnderline {
+    border-bottom: 0px;
+}
+
+.contentHeader {
+    text-align: left;
+}
+
+.report-footnote {
+    margin-top: 0 !important;
+}
+
+.table a {
+    word-break: normal;
+    color: black;
+    text-decoration: none;
+}
+
+table.dataTable.display tbody tr td {
+    box-shadow: 0 0 0 0 white !important;
+}
+
+table.dataTable.display tbody th,
+table.dataTable.display tbody td {
+    padding: 3px 5px;
+}
+
+.row {
+    border-bottom: 0.7px solid var(--dark-grey);
+}
+
+.row>td {
+    width: 200%;
+    padding: 2px 0;
+    color: var(--dark-blue);
+}
+
+.row td a {
+    color: var(--dark-blue);
+}
+
+a.page-header-links {
+    color: blue;
+}
+
+.contentSubtitle {
+    color: var(--dark-blue);
+    position: relative;
+    margin-top: 40px;
+    margin-bottom: 0;
+}
+
+.subsection {
+    margin: 0px 0 10px 0;
+}
+
+div.subsection:last-child,
+.subsection.subsection-nopagebreak {
+    page-break-after: avoid;
+}
+
+.subsection.subsection-nopagebreak {
+    margin-bottom: 0;
+}
+
+tr td:nth-child(2) a {
+    font-weight: bold;
+}
+
+table.dataTable th.dt-center,
+table.dataTable td.dt-center,
+table.dataTable td.dataTables_empty {
+    text-align: center;
+}
+
+
+.report-details table {
+    width: 100%;
+}
+
+.report-details .subsection-AMU table {
+    margin-bottom: 20px;
+}
+
+.report-details table:not(.cta-amr-table) tr {
+    border-bottom: 0.7px solid var(--dark-blue);
+}
+
+
+/*bold the country col*/
+.dataTables_wrapper.no-footer table>tbody>tr>td:nth-of-type(1) {
+    font-weight: bold;
+}
+
+
+
+.report-details>div {
+    margin: 30px 0;
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+}
+
+.head {
+    display: flex;
+    flex-direction: column;
+}
+
+.yearText {
+    font-style: italic;
+    margin-bottom: 10px;
+}
+
+.report-title {
+    margin: 0px 0;
+}
+
+.report-details table td.heading {
+    font-weight: bold;
+    padding-right: 5px;
+    vertical-align: top;
+    text-wrap: nowrap;
+}
+
+
+.heading {
+    font-weight: bold;
+    padding-right: 5px;
+    vertical-align: top;
+    text-wrap: nowrap;
+}
+
+.datatables {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.toc {
+    border-collapse: separate;
+    border-spacing: 0px;
+    padding-bottom: 30px;
+}
+
+.table-box-info>*:not(:last-child) {
+    border-bottom: 0.7px solid var(--dark-blue);
+}
+
+
+.lineAddTop>td {
+    border-top: 0.5px solid var(--dark-blue);
+}
+
+table.subsection.toc tbody tr:last-child td {
+    border-bottom: 0.7px solid var(--dark-blue);
+}
+
+.subsection.toc tbody tr:nth-child(2)>td {
+    border-top: 1px solid var(--dark-blue) !important;
+}
+
+table.dataTable {
+    table-layout: fixed;
+}
+
+table.dataTable.stripe tbody tr.odd,
+table.dataTable.display tbody tr.odd {
+    background-color: white !important;
+}
+
+table.dataTable thead th,
+table.dataTable thead td {
+    padding: 3px 10px;
+    color: var(--dark-blue);
+    border-bottom: 2px solid var(--dark-blue);
+    overflow-wrap: normal;
+}
+
+table.dataTable.no-footer {
+    border-bottom: 2px solid var(--dark-blue);
+}
+
+.table-header {
+    vertical-align: bottom;
+}
+
+.map-legend-title {
+    font-size: 20px
+}
+
+.map-legend-box {
+    position: relative;
+    width: 75px;
+    height: 12px;
+}
+
+.map-legend-bar {
+    width: 2px;
+    height: 24px;
+    background: #09040D;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.map-legend-text {
+    position: absolute;
+    left: -20px;
+    top: 26px;
+    width: 40px;
+    text-align: center;
+}
+
+.map-legend-text-nodata {
+    position: absolute;
+    left: calc(50% - 37.5px);
+    width: 75px;
+    top: 25px;
+    text-align: center
+}
+
+.map-legend-text-na {
+    position: absolute;
+    left: calc(50% - 37.5px);
+    width: 75px;
+    top: 25px;
+    text-align: center;
+}
+
+.legend-wrap>span {
+    min-width: 390px;
+}
+
+.single-legend-container {
+    display: flex;
+}
+
+.simple-legend-text {
+    white-space: nowrap;
+}
+
+.legend-title {
+    width: 100%;
+}
+
+.amc-legend-padding {
+    margin-bottom: 15px;
+}
+
+.fw-bold {
+    font-weight: bold;
+}
+
+.amc-table-header {
+    font-size: 13px !important
+}
+
+.user-select-none.svg-container {
+    width: 100% !important;
+    left: 0px;
+
+}
+
+.column {
+    float: left;
+    width: 25%;
+}
+
+.plotTitle {
+    display: flex;
+    flex-direction: row;
+    padding: 10px 30px 0px 60px;
+    gap: 20px;
+    position: relative;
+    top: 50px;
+    z-index: 100;
+}
+
+.fig-5-plot .plotTitle {
+    padding-bottom: 30px;
+}
+
+.plotSec {
+    display: flex;
+    flex-direction: column;
+    margin: -50px 0px -30px 0px;
+}
+
+.plotSec.plotSecReducedPadding {
+    margin-top: -85px;
+}
+
+.plotSec .plotTitle div.column {
+    text-align: left;
+}
+
+.d-flex {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+span.single-legend-container {
+    display: flex;
+    margin: 0 10px 0 0;
+    min-width: 300px;
+}
+
+
+
+.amc-legend-smallspacing span.single-legend-container {
+    min-width: 100px;
+}
+
+.amc-legend-fullspacing span.single-legend-container {
+    width: 100%;
+}
+
+.simple-legend-indicator {
+    width: 10px;
+    height: 10px;
+    margin: auto;
+    margin-right: 10px;
+    margin-left: 0px;
+}
+
+.simple-legend-indicator.legend-circle {
+    border-radius: 50%;
+}
+
+.simple-legend-indicator.legend-diamond {
+    transform: rotate(-45deg);
+    height: 8px;
+    width: 8px;
+    min-width: auto;
+    margin-left: 1px;
+    margin-right: 11px;
+}
+
+.simple-legend-indicator.legend-triangle {
+    min-width: auto;
+    background: transparent;
+    width: 0px;
+    height: 0px;
+    border-style: solid;
+    border-width: 0 5px 9.3px 5px;
+    border-color: transparent transparent #FF0000 transparent;
+}
+
+.simple-legend-indicator.legend-x {
+    padding-top: 6px;
+    width: 10px;
+    margin-left: -0.5px;
+    margin-right: 10.5px;
+}
+
+.simple-legend-indicator.legend-x:before,
+.simple-legend-indicator.legend-x:after {
+    content: "";
+    display: block;
+    margin-top: -3px;
+    width: 12px;
+    height: 3px;
+    background: #9467BD;
+    border-radius: 1px;
+}
+
+.simple-legend-indicator.legend-x::before {
+    -webkit-transform: rotate(-45deg);
+    -ms-transform: rotate(-45deg);
+    transform: rotate(-45deg);
+}
+
+.simple-legend-indicator.legend-x::after {
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+.iqr.no-data-plot {
+    width: 190px;
+    text-align: center;
+    padding-top: 55px;
+    color: var(--dark-blue);
+    font-weight: bold;
+    margin-top: 25px;
+    margin-left: 65px;
+}
+
+.data-text-plot {
+    width: 12%;
+    text-align: center;
+    padding: 50px 0;
+    color: var(--dark-blue);
+    font-weight: bold;
+    margin-top: 25px;
+    margin-right: 30px;
+}
+
+.eachRow {
+    display: flex;
+    flex-direction: row;
+}
+
+.eachCircle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.eachCircle img {
+    width: 100% !important;
+    margin: -14px 0;
+    padding: 0 5%;
+}
+
+.circleTitle {
+    font-family: 'Source Sans Pro', Sans-Serif;
+    margin-bottom: 0;
+}
+
+.circleBtmTitle {
+    text-align: center;
+    font-family: 'Source Sans Pro', Sans-Serif;
+    padding-bottom: 50px;
+}
+
+.sub {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin: 0;
+}
+
+.dl-html-padding {
+    padding: 10px;
+}
+
+@media screen {
+
+    /*Makes padding more consistant with the other pages - global AMR only*/
+    [id='8'].subsection.subsection-AMR {
+        margin-bottom: 75px;
+    }
+
+    [id='6'].subsection.subsection-AMR {
+        margin-bottom: 30px;
+    }
+}
+
+/*CTA AMC pdf*/
+table.cta-amc-table thead tr {
+    text-align: left;
+}
+
+table.amc-cta-du75-table tbody tr td {
+    vertical-align: top;
+}
+
+.CTA-AMC-table-hasTotal tbody tr:last-child td {
+    border-top: 2px solid var(--dark-blue);
+    font-weight: bold;
+    color: var(--dark-blue);
+}
+
+.section-head-sub {
+    width: 100%;
+    font-weight: bold;
+    color: var(--dark-blue);
+    padding-bottom: 5px;
+    border-bottom: 2px solid var(--dark-blue);
+    margin-bottom: 5px;
+}
+
+div.subsection-CTA.AMU div div div.section-head-sub {
+    padding-top: 25px;
+}
+
+h1.report-title.country-title {
+    padding-bottom: 5px;
+    color: var(--blue);
+    font-size: 23px;
+}
+
+
+/*CTA AMR pdf - start*/
+.cta-plot-header {
+    font-weight: bold;
+    color: var(--dark-blue);
+    padding-top: 10px;
+    width: 100%;
+}
+
+.headLine {
+    border-bottom: 2px solid var(--dark-blue);
+}
+
+.subsection-CTA.AMR .headLine {
+    page-break-before: always;
+}
+
+h3.syndrome-tag-title {
+    color: var(--blue);
+    margin-bottom: 0;
+}
+
+.info-box {
+    background: var(--light-blue);
+    color: var(--dark-blue);
+    padding: 3px 10px;
+    margin: 5px 0 5px 0;
+}
+
+.table-box-info {
+    background-color: var(--light-blue);
+    color: var(--dark-blue);
+    padding: 5px;
+    margin-bottom: 10px;
+    margin-top: 20px;
+    padding-right: 20px;
+}
+
+.table-box-info .info-label {
+    font-weight: bold;
+}
+
+div.table-box-info div {
+    padding: 5px 0 2px 0;
+}
+
+.data-participation-table div {
+    display: flex;
+    padding: 1px 0;
+    justify-content: space-between;
+    color: var(--dark-blue);
+}
+
+.data-participation-table>div:not(.participation-title) {
+    border-bottom: 1px solid var(--dark-blue);
+}
+
+.data-availability-section .section-header,
+.subsection-header {
+    font-weight: bold;
+    color: var(--dark-blue);
+    padding-bottom: 5px;
+    border-bottom: 2px solid var(--dark-blue);
+    margin-bottom: 5px;
+    padding-top: 10px;
+    width: 100%;
+}
+
+.data-availability-section {
+    margin-bottom: 10px;
+    color: var(--dark-blue);
+}
+
+.cta-amr-table {
+    width: 100%;
+    margin-right: 30px;
+    border-spacing: 0;
+    border-collapse: collapse;
+}
+
+.cta-amr-table th {
+    padding: 4px 35px 4px 0;
+    vertical-align: bottom;
+    color: var(--dark-blue);
+}
+
+.cta-amr-table td {
+    padding: 3px 8px 3px 0;
+    border-bottom: 0.7px solid var(--dark-blue);
+}
+
+.cta-amr-table th:not(.th-padding) {
+    border-bottom: 1.5px solid var(--dark-blue);
+}
+
+.cta-amr-table .table-subheader td {
+    padding-top: 10px;
+    color: var(--dark-blue);
+    border-bottom: 1.5px solid var(--dark-blue);
+}
+
+.demographic-plot-container {
+    width: 100%;
+}
+
+.demographic-plot-title {
+    color: var(--dark-blue);
+}
+
+.info-box-label {
+    font-weight: bold;
+    padding-right: 5px;
+}
+
+/*CTA AMR pdf - end*/

@@ -1,0 +1,190 @@
+/*
+Code developed by Epi-interactive (www.epi-interactive.com)
+CLIENT: WHO
+PROJECT: GLASS Dashboard
+DATE: 14/11/2024
+
+Code users agree to appropriately acknowledge the code developer using the following citation: Code developed by Epi-interactive (www.epi-interactive.com) for WHO for GLASS Dashboard, 25/01/2023.
+Restrictions regarding sharing and distributing the code of this project may apply, please contact Epi-interactive for clarification or consult our Services Agreement (if provided as part of the contract).
+Restrictions may include:
+  - the distribution of any source codes, header files, make files, or libraries of the software.
+  - any merging, compiling, or copying of the software.
+  - alteration or removal of any notices in or on the software or within the documentation included within the software.
+  - any distribution of the software that is not conducted with approval from Epi-interactive.
+  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
+*/
+
+/*
+Print modal
+*/
+
+
+.print-view-modal {
+    display: flex;
+    flex-direction: row;
+    width: 350px;
+    z-index: 2;
+/*  opacity: 0; */
+    justify-content: left;
+    align-items: center;
+    background: #fff;
+    padding: 30px;
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    box-shadow: 0 2px 5px 2px rgba(0,0,0, 0.7);
+    animation: fade-up 0.4s ease 1s forwards;
+    transition: all 0.4s ease;
+}
+
+.print-view-modal img {
+  width: 64px;
+  margin-right: 10px;
+  filter: brightness(0) invert(16%) sepia(9%) saturate(3273%) hue-rotate(136deg) brightness(94%) contrast(95%);
+}
+
+.print-view-modal .start-print {
+    position: relative;
+    color: var(--ais-primary-color);
+    font-size: 14px;
+    top: 0;
+    right: 0;
+    padding: 0;
+    text-decoration: underline;
+}
+
+.print-view-header {
+  padding-top: 15px;
+}
+
+.print-view-header p {
+  font-size: 13px;
+}
+
+.print-view-modal button {
+    background: none;
+    color: var(--ais-secondary-color);
+    border: none;
+    font-size: 25px;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+}
+
+
+/*
+PAGE LAYOUT
+*/
+
+html {
+  overflow-y: scroll;
+}
+
+body {
+  background: #737373 !important;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  color: #353535;
+  overflow-y: hidden;
+}
+
+body * {
+  box-sizing: border-box;
+}
+
+.main-container {
+    max-width: 21cm;
+    /*max-height: 29cm;*/
+    margin-left: auto;
+    margin-right: auto;
+    padding: 60px;
+    background: #fff;
+    box-shadow: 0 0 20px 10px #444;
+    box-sizing: border-box;
+    z-index: 1;
+    overflow-y: hidden !important;
+}
+
+/*
+FOR PRINT ON PAPER
+*/
+
+@media print {
+
+    /* forces page styling to be in A4 portrait format*/
+    @page {
+        size: A4 portrait;
+    }
+
+    /* forces bg to be printed (used for legends)*/
+    * {
+        -webkit-print-color-adjust: exact !important;   /* Chrome, Safari 6 – 15.3, Edge */
+        color-adjust: exact !important;                 /* Firefox 48 – 96 */
+        print-color-adjust: exact !important;           /* Firefox 97+, Safari 15.4+ */
+    }
+
+  body {
+   background: transparent !important;
+  }
+
+  .main-container {
+    padding: 1.6cm;
+    box-shadow: none;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .page {
+    page-break-after: always;
+    padding-top: 35px;
+    padding-bottom: 35px;
+
+  }
+
+  .page-break {
+      page-break-after: always;
+      padding-bottom: 75px;
+  }
+
+  .page-break-no-pad {
+      page-break-after: always;
+  }
+
+  .bottom-plot-padding {
+      padding-bottom:100px;
+  }
+
+  .dl-html-padding {
+     padding: 0;
+  }
+
+  .toc.subsection-AMR {
+      margin-top: -20px;
+  }
+
+  .col-6 {
+      width: 100%;
+  }
+
+  .print-view-modal {
+    display: none;
+  }
+
+  @page {
+      margin: 5px;
+      margin-top: 8.2mm;
+  }
+
+  @page:left{
+    @bottom-left {
+      content: counter(page);
+    }
+  }
+
+  /*AMR page specific styling*/
+  .subsection.subsection-AMR div p.contentTitle.contentTitleNoBold.contentTitleNoUnderline {padding-top: 15px;}
+  [id='3'].subsection.subsection-AMR div p.contentTitle.contentTitleNoBold.contentTitleNoUnderline {padding-top: 30px;}
+}
+
+

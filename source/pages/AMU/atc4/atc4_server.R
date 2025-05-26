@@ -1,0 +1,314 @@
+#
+# Code developed by Epi-interactive (www.epi-interactive.com)
+# CLIENT: WHO
+# PROJECT: GLASS Dashboard
+# DATE: 14/11/2024
+#
+# Code users agree to appropriately acknowledge the code developer using the following citation: Code developed by Epi-interactive (www.epi-interactive.com) for WHO for GLASS Dashboard, 25/01/2023.
+# Restrictions regarding sharing and distributing the code of this project may apply, please contact Epi-interactive for clarification or consult our Services Agreement (if provided as part of the contract).
+# Restrictions may include:
+#  - the distribution of any source codes, header files, make files, or libraries of the software.
+#  - any merging, compiling, or copying of the software.
+#  - alteration or removal of any notices in or on the software or within the documentation included within the software.
+#  - any distribution of the software that is not conducted with approval from Epi-interactive.
+#  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
+#
+#
+
+amu_use_by_atc4_server <- function(id) {
+    source("source/util/amu_utils.R")
+    source("source/pages/AMU/AMU_figs/AMU_atc4.R")
+
+    moduleServer(id, function(input, output, session) {
+        ns <- session$ns
+
+        antibiotics <- data_AMU %>%
+            select(ATC5, am_groups) %>%
+            filter(am_groups %like% "Antibacterials") %>%
+            mutate(ATC4 = substr(ATC5, 1, 5)) %>%
+            left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
+            distinct(ATC4, ATC_NAME) %>%
+            arrange(ATC4)
+
+        atc_df <- antibiotics %>%
+            select(ATC4, ATC_NAME) %>%
+            distinct()
+        atc_codes <- as.character(atc_df$ATC4)
+        names(atc_codes) <- atc_df$ATC_NAME
+
+        output$filters_bar <- renderUI({
+            tagList(
+                generateFilterBar(
+                    ns,
+                    additional_filter = virtualSelectInput(
+                        ns("atc4_select"), "ATC4 class (max 8)",
+                        choices = as.list(atc_codes),
+                        multiple = TRUE,
+                        search = TRUE,
+                        disableSelectAll = TRUE
+                    )
+                ),
+                uiOutput(ns("atc4_class_list"))
+            )
+        })
+
+        plotColors <- c("#009ADE", "#A00452", "#8EDCE6", "#5B2C86", "#7FAA22", "#EB49B9", "#008489", "#BABABA")
+        atc4Colors <- reactiveVal(data.frame(ATC4 = character(), COLOR = character()))
+
+        observeEvent(input$atc4_select, {
+            atc4ColorMap <- as.list(atc4Colors()$COLOR)
+            names(atc4ColorMap) <- atc4Colors()$ATC4
+            selectedItems <- as.list(isolate(input$atc4_select))
+            deselectedItems <- setdiff(names(atc4ColorMap), selectedItems)
+
+            for (item in deselectedItems) atc4ColorMap[[item]] <- NULL
+            for (item in selectedItems) {
+                if (is.null(atc4ColorMap[[item]])) {
+                    newColor <- Find(function(color) !(color %in% atc4ColorMap), plotColors)
+                    atc4ColorMap[[item]] <- newColor
+                }
+            }
+            atc4ColorDF <- data.frame(ATC4 = names(atc4ColorMap), COLOR = unlist(atc4ColorMap))
+            atc4Colors(atc4ColorDF)
+
+            if (length(selectedItems) >= 8) {
+                updateVirtualSelect(
+                    "atc4_select",
+                    open = FALSE,
+                    disable = TRUE,
+                )
+            } else {
+                updateVirtualSelect(
+                    "atc4_select",
+                    disable = FALSE,
+                )
+            }
+        })
+
+        generateListItem <- function(itemIndex) {
+            atc_4 <- input$atc4_select[[itemIndex]]
+            atcName <- antibiotics$ATC_NAME[match(atc_4, antibiotics$ATC4)]
+            buttonId <- paste0("remove_atc4_", atc_4)
+            divId <- paste0("atc4-list-item-", atc_4)
+
+            observe({
+                selected <- as.list(isolate(input$atc4_select))
+                selected <- selected[selected != atc_4]
+
+                updateVirtualSelect(
+                    "atc4_select",
+                    selected = selected,
+                )
+            }) %>%
+                bindEvent(input[[buttonId]], once = TRUE, ignoreInit = TRUE, ignoreNULL = TRUE)
+
+            tagList(
+                div(
+                    class = "selected-item", id = divId,
+                    span(atcName),
+                    actionButton(ns(buttonId), "",
+                        `aria-label` = paste("Remove", atcName),
+                        icon = icon("xmark")
+                    )
+                )
+            )
+        }
+
+        output$atc4_class_list <- renderUI({
+            atc4Items <- lapply(seq_along(input$atc4_select), generateListItem)
+
+            tagList(
+                div(
+                    class = "selected-item-list selected-item-list--horizontal",
+                    atc4Items
+                )
+            )
+        })
+
+        selected_atc4 <- reactive(input$atc4_select)
+        data_filtered <- reactive({
+            data_AMU %>%
+                filter(YEAR == input$year_select) %>%
+                filter(am_groups %like% "Antibacterials") %>%
+                mutate(ATC4 = substr(ATC5, 1, 5)) %>%
+                group_by(COUNTRY, YEAR) %>%
+                mutate(OVERALL_TOTAL_DID = sum(DID)) %>%
+                ungroup() %>%
+                filter(ATC4 %in% input$atc4_select)
+        })
+        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select, input$atc4_select), data_filtered)
+
+        atc4_fig_data <- reactive({
+            amu_atc4_data(reactive_vals$country_filtered(), data_filtered(), atc4Colors(), reactive_vals$fn_titles(), reactive_vals$DS())
+        })
+
+        output$amu_atc4_fig <- renderUI({
+            req(reactive_vals$inputsReady())
+            validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
+
+            legendDF <- atc4_fig_data()$data %>% distinct(ATC_NAME, COLOR)
+            legendCategory <- legendDF$ATC_NAME
+            names(legendCategory) <- legendDF$COLOR
+
+            legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            showDIDPlot <- input$display_switch
+
+            div(
+                style = "display: flex; flex-wrap: wrap;",
+                div(
+                    class = "col-md-9",
+                    amu_atc4_plot(atc4_fig_data(), blankFN, showDIDPlot)
+                ),
+                div(
+                    class = "col-md-3",
+                    legendElements
+                ),
+                div(
+                    class = "amc-plot-footer",
+                    fn_plot_html(reactive_vals$fn_text())
+                )
+            )
+        })
+
+        # Download data
+        output$plot_amu_dl_data <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".csv"))
+            },
+            content = function(con) {
+                fig_dat <- atc4_fig_data()$data
+                dat <- fig_dat %>%
+                    select(
+                        WHORegionName, COUNTRY, CountryTerritoryArea,
+                        "footnotes" = fn_l, ATC4, ATC_NAME, DID, "Percentage (%)" = OVERALL_PROP
+                    ) %>%
+                    filter(!is.na(COUNTRY)) %>%
+                    mutate(footnotes = ifelse(is.na(footnotes), "", footnotes))
+
+                # Generate fn, filters and csv export
+                amc_data_dl_helper(con, dat, input, reactive_vals$fn_text())
+            }
+        )
+
+        # Download image
+        output$plot_amu_dl_img <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".png"))
+            },
+            content = function(con) {
+                fig <- amu_atc4_plot(atc4_fig_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+
+                filters <- list(
+                    "Region" = input$region_select,
+                    "Year" = input$year_select
+                )
+
+                legendDF <- atc4_fig_data()$data %>% distinct(ATC_NAME, COLOR)
+                legendCategory <- legendDF$ATC_NAME
+                names(legendCategory) <- legendDF$COLOR
+
+                legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", legendWrap = TRUE)
+
+                graph_height <- 30 * length(unique((atc4_fig_data()$data)$CountryTerritoryArea)) + 160
+
+                includes_uk <- "GBR" %in% atc4_fig_data()$data$COUNTRY
+                footnote <- reactive_vals$fn_text() %>%
+                    handle_img_uk_footnote_adjust(includes_uk)
+
+                g_getImageDownloader(fig, con,
+                    plotTitle = "Use of antibiotics by pharmacological subgroups (ATC4)",
+                    filters = filters, width = 1500, height = graph_height, fn = footnote, legend = legendElements, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
+                )
+            }
+        )
+
+        atc4ClassSelect <- selectInput(
+            ns("ts_filter_select"),
+            "ATC4 class",
+            atc_codes
+        )
+        output[["time_series-filters_bar"]] <- renderUI({
+            generateTimeSeriesFilterBar(ns, atc4ClassSelect)
+        })
+
+        time_series_data <- reactive({
+            req(!is.na(input$ts_filter_select))
+
+            dat <- data_AMU %>%
+                filter(am_groups %like% "Antibacterials") %>%
+                mutate(ATC4 = substr(ATC5, 1, 5)) %>%
+                group_by(COUNTRY, YEAR) %>%
+                dplyr::mutate(TOTAL_DID = sum(DID)) %>%
+                ungroup() %>%
+                group_by(COUNTRY, YEAR, ATC4, TOTAL_DID) %>%
+                dplyr::summarise(DID = sum(DID)) %>%
+                ungroup() %>%
+                mutate(PROP = (100 * DID) / TOTAL_DID) %>%
+                left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
+                filter(ATC4 == input$ts_filter_select) %>%
+                select(-c(NAME, LEVEL))
+        })
+
+        # Need to evaluate greedily to force the plot to re-render
+        showDIDReactiveVal <- reactiveVal(FALSE)
+        observeEvent(input$ts_display_switch, {
+            showDIDReactiveVal(input$ts_display_switch)
+        })
+
+        ts_server <- AMU_time_series_plot_server("time_series", time_series_data, "ATC4", showDIDReactiveVal)
+
+        output[["time_series-plot_amu_dl_data"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_atc4-classification_time-series_", as.numeric(Sys.time()), ".csv"))
+            },
+            content = function(con) {
+                dat <- ts_server$time_series_data() %>%
+                    select(
+                        WHORegionName, COUNTRY, CountryTerritoryArea, YEAR, Comparability,
+                        "footnotes" = fn_l, ATC4, DID, "Percentage (%)" = PROP
+                    ) %>%
+                    filter(!is.na(COUNTRY), !is.na(YEAR)) %>%
+                    mutate(footnotes = ifelse(is.na(footnotes), "", footnotes))
+
+
+                selectedCTAs <- unique(dat$CountryTerritoryArea)
+                selectedCTAs <- selectedCTAs[!is.na(selectedCTAs)]
+
+                filters <- list(
+                    "ATC4 class" = names(which(input$ts_filter_select == atc_codes)),
+                    "CTAs" = selectedCTAs
+                )
+
+                # Generate fn, filters and csv export
+                amc_data_dl_helper(con, dat, footnote_text = ts_server$fn_info()$footnote_text, filters_override = filters, isTimeSeries = TRUE)
+            }
+        )
+
+        output[["time_series-plot_amu_dl_img"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_atc4-classification_time-series_", as.numeric(Sys.time()), ".png"))
+            },
+            content = function(con) {
+                fig <- ts_server$fig()
+
+                filters <- list(
+                    "ATC4 Class" = names(which(input$ts_filter_select == atc_codes))
+                )
+
+                legendElements <- tagList(
+                    generateHorizontalLegends(ts_server$legendCategories(), "Country, Territory, Area")
+                )
+
+                graph_height <- 350
+
+                footnote <- ts_server$fn_info()$footnote_text %>%
+                    handle_img_uk_footnote_adjust_ts(names(ts_server$legendCategories()))
+
+                g_getImageDownloader(fig, con,
+                    plotTitle = "Use of antibiotics by ATC4 Class",
+                    filters = filters, width = 1200, height = graph_height, fn = footnote, isTimeSeries = TRUE, legend = legendElements, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
+                )
+            }
+        )
+    })
+}

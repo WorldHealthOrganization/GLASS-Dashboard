@@ -1,0 +1,15 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+source/reports/amr_report_template_files
+source/reports/amr_report_template.html
+tmp
+report.html
+rsconnect
+/rsconnect
+*.dcf
+/tmp
+temp.html
+global_amr_pdf

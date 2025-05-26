@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="21.125" viewBox="0 0 26 21.125">
+  <g id="download" transform="translate(0 -2.25)">
+    <path id="Path_8" data-name="Path 8" d="M.813,18a.813.813,0,0,1,.813.813V24.5A1.625,1.625,0,0,0,3.25,26.125h19.5A1.625,1.625,0,0,0,24.375,24.5V18.813a.813.813,0,0,1,1.625,0V24.5a3.25,3.25,0,0,1-3.25,3.25H3.25A3.25,3.25,0,0,1,0,24.5V18.813A.813.813,0,0,1,.813,18Z" transform="translate(0 -4.375)" fill="#FFFFFF" fill-rule="evenodd"/>
+    <path id="Path_9" data-name="Path 9" d="M11.158,16.783a.812.812,0,0,1,1.149,0l3.726,3.726,3.726-3.726a.813.813,0,0,1,1.149,1.149l-4.3,4.3a.812.812,0,0,1-1.15,0l-4.3-4.3a.812.812,0,0,1,0-1.149Z" transform="translate(-3.033 -3.971)" fill="#FFFFFF" fill-rule="evenodd"/>
+    <path id="Path_10" data-name="Path 10" d="M17.688,2.25a.813.813,0,0,1,.813.813v13a.813.813,0,0,1-1.625,0v-13A.813.813,0,0,1,17.688,2.25Z" transform="translate(-4.688)" fill="#FFFFFF" fill-rule="evenodd"/>
+  </g>
+</svg>

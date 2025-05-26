@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 25 25">
+  <g id="Group_17" data-name="Group 17" transform="translate(-891 -475)">
+    <text id="i" transform="translate(901 494)" fill="#00205C" font-size="17" font-family="OpenSans-Italic, Open Sans" font-style="italic"><tspan x="0" y="0">i</tspan></text>
+    <g id="Ellipse_1" data-name="Ellipse 1" transform="translate(891 475)" fill="none" stroke="#00205C" stroke-width="1">
+      <circle cx="12.5" cy="12.5" r="12.5" stroke="none"/>
+      <circle cx="12.5" cy="12.5" r="12" fill="none"/>
+    </g>
+  </g>
+</svg>
