@@ -33,7 +33,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
             !!sym(category_col), median, lower_quartile, upper_quartile
         ))
 
-    plot_height <- 70 * length(unique(data[[category_col]]))
+    plot_height <- 100 * length(unique(data[[category_col]]))
     upperBounds <- 100
 
     plot <- plot_ly(
