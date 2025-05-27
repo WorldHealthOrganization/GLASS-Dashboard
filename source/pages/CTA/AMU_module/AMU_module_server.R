@@ -707,22 +707,21 @@ AMU_module_server <- function(id, cta_select) {
                     AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
                 }
 
-                line_60 <- list(
+                line_70 <- list(
                     color = "#2D7712",
                     width = 2,
                     dash = "dash"
                 )
-                line_60_layer <- "above"
 
                 yAxisGridList <- list(
                     list(
                         type = "line",
-                        y0 = 60,
-                        y1 = 60,
+                        y0 = 70,
+                        y1 = 70,
                         xref = "paper",
                         x0 = 0,
                         x1 = 1,
-                        line = line_60,
+                        line = line_70,
                         layer = "below"
                     )
                 )
@@ -784,22 +783,22 @@ AMU_module_server <- function(id, cta_select) {
                     AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
                 }
 
-                line_60 <- list(
+                line_70 <- list(
                     color = "#2D7712",
                     width = 2,
                     dash = "dash"
                 )
-                line_60_layer <- "above"
+                line_70_layer <- "above"
 
                 yAxisGridList <- list(
                     list(
                         type = "line",
-                        y0 = 60,
-                        y1 = 60,
+                        y0 = 70,
+                        y1 = 70,
                         xref = "paper",
                         x0 = 0,
                         x1 = 1,
-                        line = line_60,
+                        line = line_70,
                         layer = "below"
                     )
                 )
@@ -962,7 +961,7 @@ AMU_module_server <- function(id, cta_select) {
             descriptionJSAware <- readmoreJSGeneration(
                 init_text = "This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by AWaRe categories expressed as relative use (percentage) of each category as a proportion of the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes.",
                 more_text = paste0(
-                    "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use.  Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 60% of total national antibiotic use being Access group antibiotics (GPW13 Target 4 b).",
+                    "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use.  Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 70% of total national antibiotic use being Access group antibiotics (GPW13 Target 4 b).",
                     "<br><br><b style='color:#53AF32;'>Access</b> antibiotics such as amoxicillin and amoxicillin/clavulanate have a narrow spectrum of activity, usually a low price, a good safety profile and low resistance potential. They are often recommended as empiric first- or second-choice treatment options for common infections in the WHO AWaRe antibiotic book.",
                     "<br><b style='color:#FFCC00;'>Watch</b> antibiotics such as ciprofloxacin and ceftriaxone are broader spectrum antibiotics, generally with higher price and are recommended in the WHO AWaRe antibiotic book only as first-choice options for patients with more severe clinical presentations or for infections where the causative pathogens are more likely to be resistant to Access antibiotics, such as upper urinary tract infections (UTIs). Watch antibiotics are key targets for antibiotic stewardship interventions.",
                     "<br><b style='color:#E30614;'>Reserve</b> antibiotics such as colistin and cefiderocol are last-choice antibiotics used to treat multidrug-resistant infections. Avoiding unnecessary and inappropriate use of Reserve antibiotics is a key antibiotic stewardship priority."
@@ -1497,11 +1496,11 @@ AMU_module_server <- function(id, cta_select) {
                 legendCategory <- c("#53AF32" = "Access", "#FFCC00" = "Watch", "#E30614" = "Reserve", "#9A9A9A" = "Not classified/Not recommended")
                 legendElements <- generateHorizontalLegends(legendCategory, "AWaRe categories")
 
-                line_60_legend <- tagList(
+                line_70_legend <- tagList(
                     div(
                         class = "d-flex align-items-center",
                         div(class = "simple-legend-indicator", style = "color: #2D7712; padding-right: 5px; height: 50%; font-weight: bolder;", "- - -"),
-                        div(class = "simple-legend-text", "60% Access (GPW13 Target4b)")
+                        div(class = "simple-legend-text", "70% Access target")
                     )
                 )
 
@@ -1519,7 +1518,7 @@ AMU_module_server <- function(id, cta_select) {
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements,
-                            line_60_legend
+                            line_70_legend
                         ),
                         div("Fig.a DDD per 1000 inhabitants per day"),
                         plotlyOutput(ns("consumptionAWaReClassPlot"), height = 300),
@@ -2120,14 +2119,14 @@ AMU_module_server <- function(id, cta_select) {
                     legendCategory <- c("#53AF32" = "Access", "#FFCC00" = "Watch", "#E30614" = "Reserve", "#9A9A9A" = "Not classified/Not recommended")
                     legendElements <- generateHorizontalLegends(legendCategory, "AWaRe categories")
 
-                    line_60_legend <- tagList(
+                    line_70_legend <- tagList(
                         div(
                             class = "d-flex align-items-center mx-5",
                             div(class = "simple-legend-indicator", style = "color: #2D7712; padding-right: 5px; font-weight: bolder;", "- - -"),
-                            div(class = "simple-legend-text", "60% Access (GPW13 Target4b)")
+                            div(class = "simple-legend-text", "70% Access target")
                         )
                     )
-                    legendElements <- tagList(legendElements, line_60_legend)
+                    legendElements <- tagList(legendElements, line_70_legend)
 
                     awareFN <- rbind(fn_add_index_version(), c("", "", "AWaRe classification version 2021<br>"))
 
