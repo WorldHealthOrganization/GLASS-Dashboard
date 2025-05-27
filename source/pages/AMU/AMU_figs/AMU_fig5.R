@@ -195,8 +195,8 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
                         y0 = 0,
                         y1 = 1,
                         yref = "paper",
-                        x0 = 60,
-                        x1 = 60,
+                        x0 = 70,
+                        x1 = 70,
                         line = list(
                             color = "black",
                             width = 2
@@ -233,13 +233,13 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
                 fixedrange = TRUE,
                 showgrid = FALSE
             ),
-            # Seperate xaxis for gridlines to prevent 60% line from being obscured
+            # Seperate xaxis for gridlines to prevent 70% line from being obscured
             xaxis2 = list(
                 overlaying = "x",
                 zeroline = FALSE,
                 showticklabels = FALSE,
                 fixedrange = TRUE,
-                tickvals = if (showDIDPlot) x_axis_tickvals else x_axis_tickvals[-7], # Remove 60% line
+                tickvals = if (showDIDPlot) x_axis_tickvals else x_axis_tickvals[-8], # Remove 70% line
                 tickmode = "array",
                 showgrid = TRUE,
                 gridcolor = x_axis_gridcolor,
