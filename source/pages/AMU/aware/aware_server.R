@@ -58,7 +58,7 @@ amu_use_by_aware_server <- function(id) {
                     div(
                         class = "d-flex justify-items-center",
                         div(class = "simple-legend-indicator", style = "border-bottom: 2px #313333 solid; padding-right: 5px; height: 50%; width: 15px;"),
-                        div(class = "simple-legend-text", "60% Access (GPW13 Target4b)")
+                        div(class = "simple-legend-text", "70% Access target")
                     )
                 )
             }
@@ -127,7 +127,7 @@ amu_use_by_aware_server <- function(id) {
                         div(
                             class = "d-flex justify-items-center",
                             div(class = "simple-legend-indicator", style = "border-bottom: 2px #818383 solid; padding-right: 5px; height: 50%; width: 15px;"),
-                            div(class = "simple-legend-text", "60% Access (GPW13 Target4b)")
+                            div(class = "simple-legend-text", "70% Access target")
                         )
                     )
                 }
