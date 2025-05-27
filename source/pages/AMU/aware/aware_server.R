@@ -23,8 +23,6 @@ amu_use_by_aware_server <- function(id) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
         base_data <- get_base_data()
-
-        # ------------ Proportion of volume ------------
         
         reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select))
         filtered_data <- reactive({
@@ -32,6 +30,8 @@ amu_use_by_aware_server <- function(id) {
             filter(YEAR == input$year_select) %>%
             inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
         })
+
+        # ------------ Proportion of volume ------------
         
         output[["proportion_volume-filters_bar"]] <- renderUI({
           generateFilterBar(ns, has_switch = FALSE)
