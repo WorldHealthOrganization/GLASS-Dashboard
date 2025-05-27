@@ -3,11 +3,13 @@
 #' Create a distribution plot with quartile ranges and individual data points.
 #'
 #' @param data A data frame containing the data to be plotted.
-#' @param column The name of the column in the data frame to be used for the y-axis.
+#' @param category_col The name of the column in the data frame to be used for the y-axis.
+#' @param value_col The name of the column in the data frame to be used for the x-axis. Defaults to "DID".
 #'
 #' @return A plotly object representing the distribution plot.
 #'
-create_distribution_plot <- function(data, column) {
+create_distribution_plot <- function(data, category_col, value_col = "DID") {
+    data <- as.data.frame(data)
 
     hover_label_settings <- list(
         bgcolor = "white",
@@ -19,11 +21,11 @@ create_distribution_plot <- function(data, column) {
     )
 
     quartile_data <- data %>%
-        group_by(!!sym(column)) %>%
+        group_by(!!sym(category_col)) %>%
         summarize(
-            lower_quartile = round(quantile(data, 0.25), digits = 2),
-            median =         round(quantile(data, 0.5), digits = 2),
-            upper_quartile = round(quantile(data, 0.75), digits = 2),
+            lower_quartile = round(quantile(!!sym(value_col), 0.25), digits = 2),
+            median =         round(quantile(!!sym(value_col), 0.50), digits = 2),
+            upper_quartile = round(quantile(!!sym(value_col), 0.75), digits = 2)
         )
 
 
@@ -44,8 +46,8 @@ create_distribution_plot <- function(data, column) {
             type = "box",
 
             data = data,
-            x = ~data,
-            y = as.formula(sprintf("~%s", column)),
+            x = as.formula(sprintf("~%s", value_col)),
+            y = as.formula(sprintf("~%s", category_col)),
             fillcolor = "rgba(0, 0, 0, 0)", # Hide the box fill by setting it to transparent
             line = list(color = "rgba(0, 0, 0, 0)"), # Hide the box line by setting it to transparent
             boxpoints = "all", # show all points for the category
@@ -55,7 +57,7 @@ create_distribution_plot <- function(data, column) {
 
             hoveron = "points",
             hoverinfo = "text",
-            text = ~paste0(cat, ": ", data, "%"),
+            text = ~paste0(sym(category_col), ": ", sym(value_col), "%"),
             hoverlabel = hover_label_settings
         ) %>%
 
@@ -68,14 +70,14 @@ create_distribution_plot <- function(data, column) {
             data = quartile_data,
             x = ~lower_quartile,
             xend = ~upper_quartile,
-            y = ~cat,
-            yend = ~cat,
+            y = as.formula(sprintf("~%s", category_col)),
+            yend = as.formula(sprintf("~%s", category_col)),
             line = list(color = "black", width = 3),
             showlegend = FALSE,
 
             hoveron = "points+fills",
             hoverinfo = "text",
-            text = ~paste0(cat, ": median (IQR): ", median, " (", lower_quartile, ", ", upper_quartile, ")"),
+            text = ~paste0(sym(category_col), ": median (IQR): ", median, " (", lower_quartile, ", ", upper_quartile, ")"),
             hoverlabel = hover_label_settings
         ) %>%
 
@@ -87,12 +89,12 @@ create_distribution_plot <- function(data, column) {
 
             data = quartile_data,
             x = ~median,
-            y = ~cat,
+            y = as.formula(sprintf("~%s", category_col)),
             marker = list(size = 19, color = "rgba(0,0,0,1)"),
 
             hoveron = "points+fills",
             hoverinfo = "text",
-            text = ~paste0(cat, ": median (IQR): ", median, " ( ", lower_quartile, ", ", upper_quartile, " )"),
+            text = ~paste0(sym(category_col), ": median (IQR): ", median, " ( ", lower_quartile, ", ", upper_quartile, " )"),
             hoverlabel = hover_label_settings
         )
 
