@@ -18,23 +18,82 @@
 amu_use_by_aware_server <- function(id) {
     source("source/util/amu_utils.R")
     source("source/pages/AMU/AMU_figs/AMU_fig5.R")
+    source("source/pages/AMU/AMU_figs/AMU_fig6.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
         base_data <- get_base_data()
 
+        # ------------ Proportion of volume ------------
+        
+        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select))
+        filtered_data <- reactive({
+          base_data %>%
+            filter(YEAR == input$year_select) %>%
+            inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
+        })
+        
+        output[["proportion_volume-filters_bar"]] <- renderUI({
+          generateFilterBar(ns, has_switch = FALSE)
+        })
+        
+        fig6_data <- reactive({
+          amc_fig6_data(filtered_data())
+        })
+        
+        output$amc_fig6 <- renderUI({
+          req(reactive_vals$inputsReady())
+          validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
+          
+          div(
+            style = "display: flex; flex-wrap: wrap;",
+            div(
+              class = "col-md-9",
+              amc_fig6_plot(fig6_data())
+            )
+          )
+        })
+        
+        # Download data
+        output[["proportion_volume-plot_amu_dl_data"]] <- downloadHandler(
+          filename = function() {
+            return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".csv"))
+          },
+          content = function(con) {
+            # Generate fn, filters and csv export
+            amc_data_dl_helper(con, fig6_data(), input)
+          }
+        )
+
+        # Download image
+        output[["proportion_volume-plot_amu_dl_img"]] <- downloadHandler(
+          filename = function() {
+            return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".png"))
+          },
+          content = function(con) {
+            fig <- amc_fig6_plot(fig6_data(), isDownload = TRUE)
+
+            filters <- list(
+              "Region" = input$region_select,
+              "Year" = input$year_select
+            )
+
+            graph_height <- 120 * nrow(fig6_data())
+
+            g_getImageDownloader(fig, con,
+                                 plotTitle = "Use of antibiotics by AWaRe classification",
+                                 filters = filters, width = 1500, height = graph_height, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
+            )
+          }
+        )
+        
+        
+        # ------------ AWaRe classification ------------
+        
         awareClasses <- c("Access" = "A", "Watch" = "W", "Reserve" = "R", "Not classified/Not recommended" = "N")
         sort_options <- c("Alphabetical", awareClasses)
         output$filters_bar <- renderUI({
-            generateFilterBar(ns, sort_options = sort_options)
-        })
-
-        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select))
-        filtered_data <- reactive({
-            base_data %>%
-                filter(YEAR == input$year_select) %>%
-                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
-                append_hover_text_to_data("AWR_NAME")
+            generateFilterBar(ns, primary_filters = c(), sort_options = sort_options)
         })
 
         fig5_data <- reactive({

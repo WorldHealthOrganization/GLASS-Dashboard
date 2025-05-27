@@ -50,6 +50,9 @@ get_base_data <- function() {
 }
 
 amc_fig5_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALSE) {
+    filtered_data <- filtered_data %>%
+        append_hover_text_to_data("AWR_NAME")
+  
     all_ctas <- filtered_data %>%
         select(CountryTerritoryArea) %>%
         distinct()
