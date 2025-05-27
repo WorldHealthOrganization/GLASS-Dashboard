@@ -9,7 +9,8 @@
 #' @return A plotly object representing the distribution plot.
 #'
 create_distribution_plot <- function(data, category_col, value_col = "DID") {
-    data <- as.data.frame(data)
+    data <- as.data.frame(data) %>%
+        mutate(hovertext = sprintf("<b>%s</b><br>%s: %.2f%%", CountryTerritoryArea, !!sym(category_col), !!sym(value_col)))
 
     hover_label_settings <- list(
         bgcolor = "white",
@@ -28,9 +29,12 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
             upper_quartile = round(quantile(!!sym(value_col), 0.75), digits = 2)
         )
 
-    plot_height <- 100 * length(unique(data[[category_col]]))
+    plot_height <- 50 * length(unique(data[[category_col]]))
 
-    plot <- plot_ly(height = 2000) %>%
+    plot <- plot_ly(
+        showlegend = FALSE,
+        height = plot_height,
+    ) %>%
 
         layout(
             xaxis = list(
@@ -58,7 +62,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
             color = ~COLOR,
             hoveron = "points",
             hoverinfo = "text",
-            text = ~paste0(COUNTRY, "<br>", sym(category_col), ": ", sym(value_col), "%"),
+            text = ~hovertext,
             hoverlabel = hover_label_settings
         ) %>%
 
