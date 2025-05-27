@@ -1,0 +1,156 @@
+#
+# Code developed by Epi-interactive (www.epi-interactive.com)
+# CLIENT: WHO
+# PROJECT: GLASS Dashboard
+# DATE: 14/11/2024
+#
+# Code users agree to appropriately acknowledge the code developer using the following citation: Code developed by Epi-interactive (www.epi-interactive.com) for WHO for GLASS Dashboard, 25/01/2023.
+# Restrictions regarding sharing and distributing the code of this project may apply, please contact Epi-interactive for clarification or consult our Services Agreement (if provided as part of the contract).
+# Restrictions may include:
+#  - the distribution of any source codes, header files, make files, or libraries of the software.
+#  - any merging, compiling, or copying of the software.
+#  - alteration or removal of any notices in or on the software or within the documentation included within the software.
+#  - any distribution of the software that is not conducted with approval from Epi-interactive.
+#  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
+#
+#
+
+amu_aware_proportion_data <- function(filtered_data) {
+    filtered_data <- filtered_data %>% 
+      count(AWR_NAME) %>% 
+      mutate(
+        n = n/nrow(filtered_data) * 100
+      ) %>%
+      arrange(n) %>%
+      rename("Percentage (%)" = n) 
+      
+    
+    # move "Not classified/Not recommended" to the end
+    not_classified <- filtered_data %>%
+      filter(AWR_NAME == "Not classified/Not recommended")
+    
+    filtered_data <- filtered_data %>%
+      filter(AWR_NAME != "Not classified/Not recommended")
+
+    filtered_data <- bind_rows(not_classified, filtered_data)
+  
+    return(filtered_data)
+}
+
+amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+  
+    tmpDF <- tmpDF %>%
+      mutate(
+        hovertext = getHoverTemplate(
+          AWR_NAME,
+          paste0("Percentage: ", round(`Percentage (%)`, 2), "%")
+        ),
+        AWR_NAME = case_when(
+          AWR_NAME == "Not classified/Not recommended" ~ "Not classified/<br />Not recommended",
+          TRUE ~ as.character(AWR_NAME)
+        )
+      )
+  
+    TICK_FONTSIZE <- case_when(
+        isDownload ~ P_DL_TICK_FONTSIZE,
+        isPDF ~ P_PDF_TICK_FONTSIZE,
+        TRUE ~ P_TICK_FONTSIZE
+    )
+    AXES_TITLE_FONTSIZE <- case_when(
+        isDownload ~ P_DL_AXES_TITLE_FONTSIZE,
+        isPDF ~ P_PDF_AXES_TITLE_FONTSIZE,
+        TRUE ~ P_AXES_TITLE_FONTSIZE
+    )
+
+    graph_height <- 120 * nrow(tmpDF)
+    
+    x_axis_text <- "Percentage (%)"
+    x_axis_tickvals <- seq(0, 100, by = 20)
+    
+    fig <- plot_ly(
+        tmpDF,
+        x = ~`Percentage (%)`,
+        y = ~AWR_NAME,
+        color = ~AWR_NAME,
+        colors = c("#FFCC00", "#9A9A9A", "#E30614", "#53AF32"),
+        type = "bar",
+        orientation = "h",
+        height = graph_height,
+        hoverinfo = ~hovertext,
+        hovertemplate = ~hovertext,
+        hoverlabel = list(
+            bgcolor = "white",
+            color = "black",
+            font = list(
+                family = P_FONT_FAMILY,
+                size = TICK_FONTSIZE - 2
+            )
+        )
+    ) %>%
+        layout(
+            shapes = list(
+              list(
+                type = "line",
+                x0 = 0,
+                x1 = 100,
+                y0 = -1,
+                y1 = -1,
+                line = list(
+                  color = "#C9C9C9",
+                  width = 1
+                )
+              ),
+              list(
+                type = "line",
+                x0 = 0,
+                x1 = 100,
+                y0 = 4,
+                y1 = 4,
+                line = list(
+                  color = "#C9C9C9",
+                  width = 1
+                )
+              )
+            ),
+            yaxis = list(
+                title = "",
+                tickfont = list(
+                    size = TICK_FONTSIZE,
+                    family = P_FONT_FAMILY
+                ),
+                categoryorder = "array",
+                categoryarray = ~AWR_NAME
+            ),
+            xaxis = list(
+                title = list(
+                    text = x_axis_text,
+                    font = list(
+                        size = AXES_TITLE_FONTSIZE,
+                        family = P_FONT_FAMILY
+                    ),
+                    standoff = 15
+                ),
+                zerolinecolor = '#C9C9C9',
+                tickmode = "array",
+                range=c(0, 101),
+                tickvals = x_axis_tickvals,
+                ticktext = x_axis_tickvals,
+                tickfont = list(
+                    size = TICK_FONTSIZE,
+                    family = P_FONT_FAMILY
+                ),
+                fixedrange = TRUE,
+                showgrid = TRUE
+            ),
+            margin = list(
+                pad = 10
+            ),
+            showlegend = hasLegend,
+            bargap = 0.2
+        ) %>%
+        config(
+            displayModeBar = FALSE
+        )
+
+    return(fig)
+}

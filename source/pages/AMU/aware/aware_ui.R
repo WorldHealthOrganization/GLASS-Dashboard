@@ -32,8 +32,13 @@ AMU_Use_By_Aware_UI <- function(id) {
     tagList(
         tags$script(HTML(discriptionJS_aware)),
         generate_amu_section_layout(
+          ns("proportion_volume"), "Use of antibiotics by AWaRe classification",
+          tags$span(class = "amuAwareMore"),
+          uiOutput(ns("amu_aware_proportion"), height = "100%")
+        ),
+        generate_amu_section_layout(
             id, "Use of antibiotics by AWaRe classification",
-            tags$span(class = "amuAwareMore"),
+            tags$span(class = ""),
             uiOutput(ns("amc_fig5"), height = "100%")
         ),
         generate_amu_section_layout(
