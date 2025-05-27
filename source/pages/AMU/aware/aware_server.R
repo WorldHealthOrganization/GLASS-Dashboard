@@ -41,6 +41,17 @@ amu_use_by_aware_server <- function(id) {
           amu_aware_proportion_data(filtered_data())
         })
         
+        output$amu_aware_proportion_title <- renderUI({
+          req(reactive_vals$inputsReady())
+          
+          sprintf(
+            "Fig. 1. Proportion of the volume of antibiotics reported in %s by %s CTAs in %s",
+            input$year_select, 
+            input$region_select, 
+            ifelse(input$income_select == "All", "All income", input$income_select)
+          )
+        })
+        
         output$amu_aware_proportion <- renderUI({
           req(reactive_vals$inputsReady())
           validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
@@ -97,6 +108,17 @@ amu_use_by_aware_server <- function(id) {
 
         fn_info <- reactive({
             get_footnote_info(fig5_data())
+        })
+        
+        output$amc_fig5_title <- renderUI({
+          req(reactive_vals$inputsReady())
+          
+          sprintf(
+            "Antibiotic useably AWAREe classification in %s by %s CTAs in %s",
+            input$year_select, 
+            input$region_select, 
+            ifelse(input$income_select == "All", "All income", input$income_select)
+          )
         })
         
         output$amc_fig5_legend <- renderUI({
