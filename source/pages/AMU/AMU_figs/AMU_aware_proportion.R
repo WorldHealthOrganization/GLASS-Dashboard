@@ -15,7 +15,7 @@
 #
 #
 
-amc_fig6_data <- function(filtered_data) {
+amu_aware_proportion_data <- function(filtered_data) {
     filtered_data <- filtered_data %>% 
       count(AWR_NAME) %>% 
       mutate(
@@ -37,7 +37,7 @@ amc_fig6_data <- function(filtered_data) {
     return(filtered_data)
 }
 
-amc_fig6_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
   
     tmpDF <- tmpDF %>%
       mutate(

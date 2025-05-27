@@ -18,7 +18,7 @@
 amu_use_by_aware_server <- function(id) {
     source("source/util/amu_utils.R")
     source("source/pages/AMU/AMU_figs/AMU_fig5.R")
-    source("source/pages/AMU/AMU_figs/AMU_fig6.R")
+    source("source/pages/AMU/AMU_figs/AMU_aware_proportion.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
@@ -37,11 +37,11 @@ amu_use_by_aware_server <- function(id) {
           generateFilterBar(ns, has_switch = FALSE)
         })
         
-        fig6_data <- reactive({
-          amc_fig6_data(filtered_data())
+        aware_proportion_data <- reactive({
+          amu_aware_proportion_data(filtered_data())
         })
         
-        output$amc_fig6 <- renderUI({
+        output$amu_aware_proportion <- renderUI({
           req(reactive_vals$inputsReady())
           validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
           
@@ -49,7 +49,7 @@ amu_use_by_aware_server <- function(id) {
             style = "display: flex; flex-wrap: wrap;",
             div(
               class = "col-md-9",
-              amc_fig6_plot(fig6_data())
+              amu_aware_proportion_plot(aware_proportion_data())
             )
           )
         })
@@ -61,7 +61,7 @@ amu_use_by_aware_server <- function(id) {
           },
           content = function(con) {
             # Generate fn, filters and csv export
-            amc_data_dl_helper(con, fig6_data(), input)
+            amc_data_dl_helper(con, aware_proportion_data(), input)
           }
         )
 
@@ -71,14 +71,14 @@ amu_use_by_aware_server <- function(id) {
             return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".png"))
           },
           content = function(con) {
-            fig <- amc_fig6_plot(fig6_data(), isDownload = TRUE)
+            fig <- amc_fig6_plot(aware_proportion_data(), isDownload = TRUE)
 
             filters <- list(
               "Region" = input$region_select,
               "Year" = input$year_select
             )
 
-            graph_height <- 120 * nrow(fig6_data())
+            graph_height <- 120 * nrow(aware_proportion_data())
 
             g_getImageDownloader(fig, con,
                                  plotTitle = "Use of antibiotics by AWaRe classification",
