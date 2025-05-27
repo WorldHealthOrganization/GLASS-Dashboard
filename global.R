@@ -218,7 +218,7 @@ EI_Countrydta <- readRDS("data/EI_Countrydta.RDS")
 filter_years <- data_AMU$YEAR %>%
     unique() %>%
     sort(decreasing = TRUE)
-filter_income <- c("High income", "Upper middle income", "Lower middle income", "Low income")
+filter_income <- c("High income" = "HighIncome", "Upper middle income" = "UpperMiddleIncome", "Lower middle income" = "LowerMiddleIncome", "Low income" = "LowIncome")
 filter_ctas_raw <- EI_Countrydta %>%
     select(Iso3, CountryTerritoryArea) %>%
     distinct() %>%
