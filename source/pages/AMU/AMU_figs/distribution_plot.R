@@ -1,3 +1,12 @@
+.dist_hover_label_settings <- list(
+    bgcolor = "white",
+    color = "black",
+    font = list(
+        family = P_FONT_FAMILY,
+        size = P_TICK_FONTSIZE - 2
+    )
+)
+
 
 #' Distribution Plot
 #' Create a distribution plot with quartile ranges and individual data points.
@@ -12,35 +21,26 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
     data <- as.data.frame(data) %>%
         mutate(hovertext = sprintf("<b>%s</b><br>%s: %.2f%%", CountryTerritoryArea, !!sym(category_col), !!sym(value_col)))
 
-    hover_label_settings <- list(
-        bgcolor = "white",
-        color = "black",
-        font = list(
-            family = P_FONT_FAMILY,
-            size = P_TICK_FONTSIZE - 2
-        )
-    )
-
     quartile_data <- data %>%
         group_by(!!sym(category_col)) %>%
         summarize(
             lower_quartile = round(quantile(!!sym(value_col), 0.25), digits = 2),
             median =         round(quantile(!!sym(value_col), 0.50), digits = 2),
             upper_quartile = round(quantile(!!sym(value_col), 0.75), digits = 2)
-        )
+        ) %>%
+        mutate(hovertext = sprintf(
+            "%s: median (IQR): %.2f (%.2f, %.2f)",
+            !!sym(category_col), median, lower_quartile, upper_quartile
+        ))
 
-    plot_height <- 50 * length(unique(data[[category_col]]))
+    plot_height <- 70 * length(unique(data[[category_col]]))
+    upperBounds <- 100
 
     plot <- plot_ly(
         showlegend = FALSE,
         height = plot_height,
     ) %>%
 
-        layout(
-            xaxis = list(
-                title = "Percentage"
-            )
-        ) %>%
         config(
             displayModeBar = FALSE
         ) %>%
@@ -63,7 +63,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
             hoveron = "points",
             hoverinfo = "text",
             text = ~hovertext,
-            hoverlabel = hover_label_settings
+            hoverlabel = .dist_hover_label_settings
         ) %>%
 
         # Add horizontal lines for quartile ranges
@@ -82,8 +82,8 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
 
             hoveron = "points+fills",
             hoverinfo = "text",
-            text = ~paste0(sym(category_col), ": median (IQR): ", median, " (", lower_quartile, ", ", upper_quartile, ")"),
-            hoverlabel = hover_label_settings
+            text = ~hovertext,
+            hoverlabel = .dist_hover_label_settings
         ) %>%
 
         # Add large black marker per-category for median
@@ -99,8 +99,47 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
 
             hoveron = "points+fills",
             hoverinfo = "text",
-            text = ~paste0(sym(category_col), ": median (IQR): ", median, " ( ", lower_quartile, ", ", upper_quartile, " )"),
-            hoverlabel = hover_label_settings
+            text = ~hovertext,
+            hoverlabel = .dist_hover_label_settings
+        ) %>%
+
+        layout(
+            xaxis = list(
+                title = "Percentage",
+                gridcolor = "#C9C9C9",
+                range = c(0, upperBounds),
+                tickfont = list(
+                    size = P_TICK_FONTSIZE,
+                    family = P_FONT_FAMILY
+                )
+            ),
+            yaxis = list(
+                title = "",
+                gridcolor = "#C9C9C9",
+                tickfont = list(
+                    size = P_TICK_FONTSIZE,
+                    family = P_FONT_FAMILY
+                )
+            ),
+            margin = list(
+                pad = 15
+            ),
+            # set border around plots
+            shapes = list(
+                list(
+                    type = rect,
+                    yref = "paper",
+                    x0 = 0,
+                    x1 = upperBounds,
+                    y0 = 0,
+                    y1 = 1,
+                    line = list(
+                        color = "#C9C9C9",
+                        width = 1
+                    ),
+                    layer = "below"
+                )
+            )
         )
 
     return(plot)

@@ -88,7 +88,7 @@ amu_use_by_atc3_server <- function(id) {
                 style = "display: flex; flex-wrap: wrap;",
                 div(
                     class = "col-md-9",
-                    create_distribution_plot(dist_data(), "ATC3")
+                    create_distribution_plot(dist_data(), "ATC_NAME", "PROP")
                 )
             )
         })
