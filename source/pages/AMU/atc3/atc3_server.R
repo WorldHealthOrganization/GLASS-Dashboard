@@ -72,7 +72,7 @@ amu_use_by_atc3_server <- function(id) {
                 mutate(PROP = (100 * DID) / TOTAL_DID) %>%
                 left_join(atc_classification, by = c("ATC3" = "CODE")) %>%
                 select(-c(NAME, LEVEL)) %>%
-                left_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
+                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
 
             baseDF <- DATA_ATC3 %>%
                 left_join(atc_colors, by = c("ATC3" = "ATC")) %>%

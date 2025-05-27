@@ -122,7 +122,8 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
                 )
             ),
             margin = list(
-                pad = 15
+                pad = 15,
+                b = 160
             ),
             # set border around plots
             shapes = list(
