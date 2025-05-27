@@ -1,3 +1,12 @@
+
+#' Distribution Plot
+#' Create a distribution plot with quartile ranges and individual data points.
+#'
+#' @param data A data frame containing the data to be plotted.
+#' @param column The name of the column in the data frame to be used for the y-axis.
+#'
+#' @return A plotly object representing the distribution plot.
+#'
 create_distribution_plot <- function(data, column) {
 
     hover_label_settings <- list(
