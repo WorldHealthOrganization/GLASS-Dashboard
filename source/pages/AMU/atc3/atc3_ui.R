@@ -29,6 +29,7 @@ AMU_Use_By_ATC3_UI <- function(id) {
         generate_amu_section_layout(
             id, "Use of antibiotics by pharmacological subgroups (ATC3)",
             tags$span(class = "amuAtc3More"),
+            uiOutput(ns("dist_plot"), height = "100%"),
             uiOutput(ns("amc_fig3"), height = "100%")
         ),
         generate_amu_section_layout(

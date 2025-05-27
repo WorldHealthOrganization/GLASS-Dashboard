@@ -57,6 +57,42 @@ amu_use_by_atc3_server <- function(id) {
             "#650D0E" = "Agents against amoebiasis and other protozoal diseases (P01A)"
         )
 
+        dist_data <- reactive({
+            DATA_ATC3 <- reactive_vals$data_filtered() %>%
+                inner_join(reactive_vals$DS()) %>%
+                ungroup() %>%
+                filter(am_groups %like% "Antibacterials") %>%
+                mutate(ATC3 = substr(ATC5, 1, 4)) %>%
+                group_by(COUNTRY, YEAR) %>%
+                dplyr::mutate(TOTAL_DID = sum(DID)) %>%
+                ungroup() %>%
+                group_by(COUNTRY, YEAR, ATC3, TOTAL_DID) %>%
+                dplyr::summarise(DID = sum(DID)) %>%
+                ungroup() %>%
+                mutate(PROP = (100 * DID) / TOTAL_DID) %>%
+                left_join(atc_classification, by = c("ATC3" = "CODE")) %>%
+                select(-c(NAME, LEVEL)) %>%
+                left_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
+
+            baseDF <- DATA_ATC3 %>%
+                left_join(atc_colors, by = c("ATC3" = "ATC")) %>%
+                select(COUNTRY, ATC3, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP)
+
+
+            baseDF
+        })
+
+        output$dist_plot <- renderUI({
+            req(reactive_vals$inputsReady())
+            div(
+                style = "display: flex; flex-wrap: wrap;",
+                div(
+                    class = "col-md-9",
+                    create_distribution_plot(dist_data(), "ATC3")
+                )
+            )
+        })
+
         fig3_data <- reactive({
             fig_data <- amc_fig3_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
             list("data" = fig_data, colors = names(legendCategory))

@@ -28,8 +28,9 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
             upper_quartile = round(quantile(!!sym(value_col), 0.75), digits = 2)
         )
 
+    plot_height <- 100 * length(unique(data[[category_col]]))
 
-    plot <- plot_ly() %>%
+    plot <- plot_ly(height = 2000) %>%
 
         layout(
             xaxis = list(
@@ -53,11 +54,11 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
             boxpoints = "all", # show all points for the category
             pointpos = 1, # move the points 1 unit above the line
             jitter = 0.5,
-            marker = list(color = "rgb(70, 130, 180)", size = 8),
-
+            marker = list(size = 8),
+            color = ~COLOR,
             hoveron = "points",
             hoverinfo = "text",
-            text = ~paste0(sym(category_col), ": ", sym(value_col), "%"),
+            text = ~paste0(COUNTRY, "<br>", sym(category_col), ": ", sym(value_col), "%"),
             hoverlabel = hover_label_settings
         ) %>%
 
