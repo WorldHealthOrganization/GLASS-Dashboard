@@ -17,20 +17,27 @@
 #'
 #' @return A plotly object representing the distribution plot.
 #'
-create_distribution_plot <- function(data, category_col, value_col = "DID") {
+create_distribution_plot <- function(data, category_col, use_did = FALSE) {
+    value_col <- if (use_did) "DID" else "PROP"
+
     data <- as.data.frame(data) %>%
-        mutate(hovertext = sprintf("<b>%s</b><br>%s: %.2f%%", CountryTerritoryArea, !!sym(category_col), !!sym(value_col)))
+        mutate(hovertext = sprintf(
+            if (use_did) "<b>%s</b><br>%s: %.2f DID" else "<b>%s</b><br>%s: %.2f%%",
+            CountryTerritoryArea, !!sym(category_col), !!sym(value_col)
+        ))
 
     quartile_data <- data %>%
         group_by(!!sym(category_col)) %>%
         summarize(
+            min            = round(min(!!sym(value_col)), digits = 2),
             lower_quartile = round(quantile(!!sym(value_col), 0.25), digits = 2),
-            median =         round(quantile(!!sym(value_col), 0.50), digits = 2),
-            upper_quartile = round(quantile(!!sym(value_col), 0.75), digits = 2)
+            median         = round(quantile(!!sym(value_col), 0.50), digits = 2),
+            upper_quartile = round(quantile(!!sym(value_col), 0.75), digits = 2),
+            max            = round(max(!!sym(value_col)), digits = 2)
         ) %>%
         mutate(hovertext = sprintf(
-            "%s: median (IQR): %.2f (%.2f, %.2f)",
-            !!sym(category_col), median, lower_quartile, upper_quartile
+            if (use_did) "%s: median (IQR): %.2f DID (%.2f, %.2f)<br>min-max DID: %.2f-%.2f DID" else "%s: median (IQR): %.2f%% (%.2f, %.2f)<br>min-max: %.2f-%.2f%%",
+            !!sym(category_col), median, lower_quartile, upper_quartile, min, max
         ))
 
     plot_height <- 100 * length(unique(data[[category_col]]))
@@ -105,7 +112,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
 
         layout(
             xaxis = list(
-                title = "Percentage",
+                title = if (use_did) "DDD/1000 inh./day" else "Percentage (%)",
                 gridcolor = "#C9C9C9",
                 range = c(0, upperBounds),
                 tickfont = list(
@@ -144,4 +151,32 @@ create_distribution_plot <- function(data, category_col, value_col = "DID") {
         )
 
     return(plot)
+}
+
+distribution_plot_ui <- function(id, with_download_controls = TRUE, with_switch = TRUE, sort_options = NULL) {
+    ns <- NS(id)
+
+    div(
+        style = "display: flex; flex-wrap: wrap;",
+        div(
+            class = "col-md-9",
+            plotlyOutput(ns("dist_plot"), height = "100%")
+        ),
+        div(
+            class = "col-md-3",
+            amu_plot_subcontrols(ns, with_download_controls, with_switch, sort_options)
+        )
+    )
+}
+
+
+distribution_plot_server <- function(id, reactive_vals, plot_data, category_col, plot_controls) {
+    moduleServer(id, function(input, output, session) {
+        ns <- session$ns
+
+        output$dist_plot <- renderPlotly({
+            req(reactive_vals$inputsReady(), !is.null(input$use_did))
+            create_distribution_plot(plot_data(), category_col, input$use_did)
+        })
+    })
 }

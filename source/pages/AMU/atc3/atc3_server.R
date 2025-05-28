@@ -82,16 +82,7 @@ amu_use_by_atc3_server <- function(id) {
             baseDF
         })
 
-        output$dist_plot <- renderUI({
-            req(reactive_vals$inputsReady())
-            div(
-                style = "display: flex; flex-wrap: wrap;",
-                div(
-                    class = "col-md-9",
-                    create_distribution_plot(dist_data(), "ATC_NAME", "PROP")
-                )
-            )
-        })
+        distribution_plot_server("distribution_plot", reactive_vals, dist_data, "ATC_NAME")
 
         fig3_data <- reactive({
             fig_data <- amc_fig3_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
