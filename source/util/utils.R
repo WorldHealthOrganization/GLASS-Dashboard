@@ -1204,6 +1204,112 @@ addHorizontalSpacing <- function(text) {
     return(paste0(text, "     "))
 }
 
+amu_plot_layout <- function(
+    id,
+    title,
+    with_legend = FALSE,
+    with_footnotes = FALSE,
+    with_download_controls = TRUE,
+    with_switch = TRUE,
+    sort_options = NULL,
+    padding_bottom = 100
+) {
+    ns <- NS(id)
+
+    div(
+        id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+        div(class = "section-head-sub", title),
+        div(
+            class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+            div(
+                class = "col-10",
+                plotlyOutput(ns("plot"), height = "100%")
+            ),
+            div(
+                class = "col-md-2 d-flex flex-column gap-5 pt-3",
+                if (with_download_controls) {
+                    div(
+                        class = "d-flex flex-column gap-2",
+                        downloadLink(
+                            ns("dl_img"),
+                            class = "download-link",
+                            label = tags$span(
+                                tags$img(src = "img/icons/download.svg"),
+                                tags$span(class = "download-text", "Download image")
+                            )
+                        ),
+                        downloadLink(
+                            ns("dl_data"),
+                            class = "download-link",
+                            label = tags$span(
+                                tags$img(src = "img/icons/download.svg"),
+                                tags$span(class = "download-text", "Download data")
+                            )
+                        )
+                    )
+                },
+                if (with_switch) {
+                    div(
+                        class = "amu-relative-did-switch",
+                        span(class = "switch-text on-label", "Relative use (%)"),
+                        materialSwitch(ns("use_did")),
+                        span(class = "switch-text off-label", "DID")
+                    )
+                },
+                if (!is.null(sort_options)) {
+                    selectInput(
+                        ns("sort_select"), "Sort",
+                        sort_options
+                    )
+                },
+                if (with_legend) {
+                    tagList(
+                        hr(),
+                        uiOutput(ns("legend"))
+                    )
+                }
+            )
+        ),
+        if (with_footnotes) {
+            tagList(
+                tags$p("YEEEEHAW"),
+                uiOutput(ns("footnotes"))
+            )
+        }
+    )
+}
+
+NEW_generate_amu_section_layout <- function(
+    id,
+    title,
+    summary = "",
+    plot_section_ui = NULL,
+    padding_bottom = 100,
+    summary_padding_bottom = 0
+) {
+    ns <- NS(id)
+
+    summary_style <- sprintf(
+        "text-align: justify; padding-bottom: %spx;", summary_padding_bottom
+    )
+
+    div(
+        id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+        div(class = "section-head", title),
+        div(
+            class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+            div(
+                class = "col-md-8", style = summary_style,
+                summary
+            )
+        ),
+        uiOutput(ns("filters_bar")),
+        if (!is.null(plot_section_ui)) {
+            plot_section_ui
+        }
+    )
+}
+
 generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL, legend = NULL, footnotes = NULL,
                                         padding_bottom = 100, has_img_dl = TRUE, has_dat_dl = TRUE,
                                         summary_padding_bottom = 0, layout_type = 1, select_ns = "") {
@@ -1243,65 +1349,64 @@ generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL,
     download_style <- ifelse((has_img_dl | has_dat_dl), "", "width: 0%;")
 
     if (layout_type == 1) {
-      div(
-        id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
-        div(class = "section-head", title),
         div(
-          class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
-          div(
-            class = "col-md-8", style = summary_style,
-            summary
-          ),
-          div(
-            class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
-            img_dl,
-            dat_dl
-          )
-        ),
-        uiOutput(ns("filters_bar")),
-        if (!is.null(plot_ui)) {
-          plot_ui
-        }
-      )
-    } else {
-      plot_class <- ifelse(layout_type == 2, "offset-lg-2 col-lg-8 col-md-10", "col-md-10")
-      
-      div(
-        id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
-        div(class = "section-head-sub", title),
-        div(
-          class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
-          div(
-            class = plot_class,
-            plot_ui
-          ),
-          div(
-            class = "col-md-2 d-flex flex-column gap-5 pt-3",
+            id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+            div(class = "section-head", title),
             div(
-              class = "d-flex flex-column gap-2", style = download_style,
-              img_dl,
-              dat_dl,
+                class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+                div(
+                    class = "col-md-8", style = summary_style,
+                    summary
+                ),
+                div(
+                    class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
+                    img_dl,
+                    dat_dl
+                )
             ),
             uiOutput(ns("filters_bar")),
-            if (!is.null(legend)) {
-              tagList(
-                hr(),
-                legend
-              )
+            if (!is.null(plot_ui)) {
+                plot_ui
             }
-          )
-        ),
-        if (!is.null(footnotes)) {
-          footnotes
-        }
-      )
+        )
+    } else {
+        plot_class <- ifelse(layout_type == 2, "offset-lg-2 col-lg-8 col-md-10", "col-md-10")
+
+        div(
+            id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+            div(class = "section-head-sub", title),
+            div(
+                class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+                div(
+                    class = plot_class,
+                    plot_ui
+                ),
+                div(
+                    class = "col-md-2 d-flex flex-column gap-5 pt-3",
+                    div(
+                        class = "d-flex flex-column gap-2", style = download_style,
+                        img_dl,
+                        dat_dl,
+                    ),
+                    uiOutput(ns("filters_bar")),
+                    if (!is.null(legend)) {
+                        tagList(
+                            hr(),
+                            legend
+                        )
+                    }
+                )
+            ),
+            if (!is.null(footnotes)) {
+                footnotes
+            }
+        )
     }
-    
 }
 
 generateAMCSectionLayout <- function(section_id, title, summary, dl_ns, plot_ui,
                                      padding_bottom = 100, has_img_dl = TRUE, has_dat_dl = TRUE,
-                                     summary_padding_bottom = 0, layout_type = 1, select_ns = "") {
+                                     summary_padding_bottom = 0, select_ns = "") {
     # Generate ids for download buttons
     dl_img <- paste0(dl_ns, "_img")
     dl_data <- paste0(dl_ns, "_data")
@@ -1339,52 +1444,24 @@ generateAMCSectionLayout <- function(section_id, title, summary, dl_ns, plot_ui,
     download_style <- ifelse((has_img_dl | has_dat_dl), "", "width: 0%;")
 
     # Generate layout for section (handles different layout with side section)
-    if (layout_type == 1) {
+    div(
+        id = section_id, class = "map-container", style = sprintf("padding-bottom: %spx", padding_bottom),
+        div(class = "section-head", title),
         div(
-            id = section_id, class = "map-container", style = sprintf("padding-bottom: %spx", padding_bottom),
-            div(class = "section-head", title),
+            class = "d-flex flex-md-row flex-column", style = "padding-bottom: 20px;",
             div(
-                class = "d-flex flex-md-row flex-column", style = "padding-bottom: 20px;",
-                div(
-                    class = "col-md-8", style = summary_style,
-                    summary
-                ),
-                div(
-                    class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
-                    img_dl,
-                    dat_dl
-                )
+                class = "col-md-8", style = summary_style,
+                summary
             ),
-            plot_ui
-        )
-    } else {
-        div(
-            id = section_id, class = "map-container", style = sprintf("padding-bottom: %spx", padding_bottom),
-            div(class = "section-head", title),
             div(
-                class = "d-flex justify-content-between map-table map-table-font",
-                div(
-                    style = "width: 30.33333333%; text-align: justify;",
-                    summary
-                ),
-                div(
-                    style = "width: 63.66666667%;",
-                    div(
-                        class = "d-flex flex-md-row flex-column",
-                        div(
-                            style = "width: 60.66666667%",
-                            uiOutput(select_ns)
-                        ),
-                        div(
-                            class = "d-flex flex-column gap-2 mt-3 mt-md-0",
-                            dat_dl
-                        )
-                    ),
-                    plot_ui
-                )
+                class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
+                img_dl,
+                dat_dl
             )
-        )
-    }
+        ),
+        plot_ui
+    )
+
 }
 
 getWhoLegends <- function(dataDF) {
