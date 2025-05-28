@@ -161,7 +161,7 @@ amc_fig2_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NUL
     }
 
     x_tick_angle <- ifelse(isPDF, 90, 0)
-
+    
     # The median line needs to be a trace in order to have hover text.
     # However, there are issues with using a discrete y-axis (for the CTAs),
     # and a continuous y-axis (for a scatter graph with lines for median).
@@ -186,41 +186,6 @@ amc_fig2_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NUL
             )
         )
     ) %>%
-        # Horrible hack to get hover on median line working well
-        # For some reason, plotly requires the y axis to be same dimension for all traces
-        # In order to fix hover behaviour when a low-value median line overlaps low-value bars,
-        # plot each 'point' of the median line in between each CTA bar.
-        # Then need a second trace to fill the rest of the y-axis.
-        add_trace(
-            y = seq(0.5, num_rows - 0.5, length = num_rows),
-            x = medianDID,
-            name = "median use",
-            type = "scatter",
-            mode = "lines",
-            line = list(
-                color = "black",
-                dash = "dash",
-                width = 1
-            ),
-            marker = list(color = "transparent"),
-            zorder = 0,
-            hovertemplate = medianHoverText
-        ) %>%
-        add_trace(
-            y = c(num_rows - 0.5, num_rows + 0.4, seq(num_rows + 0.4, num_rows + 0.5, length = num_rows - 2)),
-            x = medianDID,
-            name = "median use",
-            type = "scatter",
-            mode = "lines",
-            line = list(
-                color = "black",
-                dash = "2px,8px,8px,8px", # seamless merging of the two dashed lines (arbitrary numbers, just seems to work)
-                width = 1
-            ),
-            marker = list(color = "transparent"),
-            zorder = 0,
-            hovertemplate = medianHoverText
-        ) %>%
         layout(
             yaxis = list(
                 title = "",
@@ -289,6 +254,62 @@ amc_fig2_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NUL
         config(
             displayModeBar = FALSE
         )
+    
+    if (num_rows > 1) {
+      fig <- fig %>%
+        # Horrible hack to get hover on median line working well
+        # For some reason, plotly requires the y axis to be same dimension for all traces
+        # In order to fix hover behaviour when a low-value median line overlaps low-value bars,
+        # plot each 'point' of the median line in between each CTA bar.
+        # Then need a second trace to fill the rest of the y-axis.
+        add_trace(
+          y = seq(0.5, num_rows - 0.5, length = num_rows),
+          x = medianDID,
+          name = "median use",
+          type = "scatter",
+          mode = "lines",
+          line = list(
+            color = "black",
+            dash = "dash",
+            width = 1
+          ),
+          marker = list(color = "transparent"),
+          zorder = 0,
+          hovertemplate = medianHoverText
+        ) %>%
+        add_trace(
+          y = c(num_rows - 0.5, num_rows + 0.4, seq(num_rows + 0.4, num_rows + 0.5, length = num_rows - 2)),
+          x = medianDID,
+          name = "median use",
+          type = "scatter",
+          mode = "lines",
+          line = list(
+            color = "black",
+            dash = "2px,8px,8px,8px", # seamless merging of the two dashed lines (arbitrary numbers, just seems to work)
+            width = 1
+          ),
+          marker = list(color = "transparent"),
+          zorder = 0,
+          hovertemplate = medianHoverText
+        )
+    } else {
+      fig <- fig %>%
+        add_trace(
+          y = c(0, 1.5),
+          x = medianDID,
+          name = "median use",
+          type = "scatter",
+          mode = "lines",
+          line = list(
+            color = "black",
+            dash = "dash",
+            width = 1
+          ),
+          marker = list(color = "transparent"),
+          zorder = 0,
+          hovertemplate = medianHoverText
+        )
+    }
 
     if (!isDownload) {
         fig <- fig %>%

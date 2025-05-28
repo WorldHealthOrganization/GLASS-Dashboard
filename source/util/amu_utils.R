@@ -43,8 +43,14 @@ amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, ext
         dat_fn <- footnote_text %>%
             select(YEAR, "footnote" = fn_l, "note" = text_fn)
     } else {
-        dat_fn <- footnote_text %>%
-            select("footnote" = fn_l, "note" = text_fn)
+        if ("text_fn" %in% colnames(footnote_text)) {
+            dat_fn <- footnote_text %>%
+                select("footnote" = fn_l, "note" = text_fn)
+        } else {
+            dat_fn <- footnote_text %>%
+                select("footnote" = fn_l, "note" = fnText)
+        }
+        
 
         if (extraFN) {
             dat_fn <- dat_fn %>%
