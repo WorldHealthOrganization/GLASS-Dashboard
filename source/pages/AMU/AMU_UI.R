@@ -66,8 +66,8 @@ AMU_UI <- function(id) {
             tabPanel("Use by antimicrobial classes", AMU_Antimicrobial_Classes_UI(ns("am-classes"))),
             tabPanel("Antibiotic use by AWaRe", AMU_Use_By_Aware_UI(ns("aware"))),
             tabPanel("Antibiotic use by ATC3", AMU_Use_By_ATC3_UI(ns("atc3"))),
-            tabPanel("Antibiotic use by ATC4", amu_use_by_atc4_ui(ns("atc4"))),
-            tabPanel("Antibiotic use by route of administration", amu_use_roa_ui(ns("roa")))
+            tabPanel("Antibiotic use by route of administration", amu_use_roa_ui(ns("roa"))),
+            tabPanel("Antimicrobial use by ATC4", amu_use_by_atc4_ui(ns("atc4")))
         ))
     )
 }
