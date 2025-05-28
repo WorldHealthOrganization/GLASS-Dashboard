@@ -180,28 +180,12 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE) {
     return(plot)
 }
 
-distribution_plot_ui <- function(id, with_download_controls = TRUE, with_switch = TRUE, sort_options = NULL) {
-    ns <- NS(id)
-
-    div(
-        style = "display: flex; flex-wrap: wrap;",
-        div(
-            class = "col-md-9",
-            plotlyOutput(ns("dist_plot"), height = "100%")
-        ),
-        div(
-            class = "col-md-3",
-            amu_plot_subcontrols(ns, with_download_controls, with_switch, sort_options)
-        )
-    )
-}
-
 
 distribution_plot_server <- function(id, reactive_vals, plot_data, category_col, plot_controls) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
 
-        output$dist_plot <- renderPlotly({
+        output$plot <- renderPlotly({
             req(reactive_vals$inputsReady(), !is.null(input$use_did))
             create_distribution_plot(plot_data(), category_col, input$use_did)
         })

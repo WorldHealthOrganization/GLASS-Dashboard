@@ -37,10 +37,18 @@ amu_use_by_atc3_server <- function(id) {
 
         sort_options <- c("Alphabetical", atc_codes)
 
-        output$filters_bar <- renderUI({
-            generateFilterBar(ns, sort_options = sort_options)
+        observe({
+            updateSelectInput(
+                session,
+                "amc_fig3-sort_select",
+                choices = sort_options,
+            )
         })
-        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select))
+
+        output$filters_bar <- renderUI({
+            generateFilterBar(ns, has_switch = FALSE)
+        })
+        reactive_vals <- amu_filter_reactive_values(input)
 
         legendCategory <- c(
             "#EE30A7" = "Intestinal antiinfectives (A07AA)",
@@ -85,36 +93,34 @@ amu_use_by_atc3_server <- function(id) {
         distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME")
 
         fig3_data <- reactive({
-            fig_data <- atc3_usage_plot_data(base_data, sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
+            sort <- input[["amc_fig3-sort_select"]]
+            showDIDPlot <- input[["amc_fig3-use_did"]]
+            fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot, reactive_vals$fn_titles(), reactive_vals$DS())
             list("data" = fig_data, colors = names(legendCategory))
         })
 
-        output$amc_fig3 <- renderUI({
+        output[["amc_fig3-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
+            showDIDPlot <- input[["amc_fig3-use_did"]]
 
-            legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
-            showDIDPlot <- input$display_switch
+            atc3_usage_plot(fig3_data(), blankFN, showDIDPlot)
+        })
 
+
+        output[["amc_fig3-legend"]] <- renderUI({
+            generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+        })
+
+        output[["amc_fig3-footnotes"]] <- renderUI({
             div(
-                style = "display: flex; flex-wrap: wrap;",
-                div(
-                    class = "col-md-9",
-                    atc3_usage_plot(fig3_data(), blankFN, showDIDPlot)
-                ),
-                div(
-                    class = "col-md-3",
-                    legendElements
-                ),
-                div(
-                    class = "amc-plot-footer",
-                    fn_plot_html(reactive_vals$fn_text())
-                )
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text())
             )
         })
 
         # Download data
-        output$plot_amu_dl_data <- downloadHandler(
+        output[["amc_fig3-dl_data"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".csv"))
             },
@@ -134,7 +140,7 @@ amu_use_by_atc3_server <- function(id) {
         )
 
         # Download image
-        output$plot_amu_dl_img <- downloadHandler(
+        output[["amc_fig3-dl_img"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".png"))
             },
