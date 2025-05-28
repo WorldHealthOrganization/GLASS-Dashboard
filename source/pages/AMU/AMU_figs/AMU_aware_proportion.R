@@ -17,7 +17,12 @@
 
 amu_aware_proportion_data <- function(filtered_data) {
     filtered_data <- filtered_data %>% 
-      count(AWR_NAME) %>% 
+      group_by(AWR_NAME) %>%
+      summarise(
+        n = n(),
+        DDD = sum(DDD),
+        .groups = 'drop'
+      ) %>%
       mutate(
         n = n/nrow(filtered_data) * 100
       ) %>%
@@ -43,7 +48,7 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
       mutate(
         hovertext = getHoverTemplate(
           AWR_NAME,
-          paste0("Percentage: ", round(`Percentage (%)`, 2), "%")
+          sprintf("Percentage: %.2f%% (%s DDD)", `Percentage (%)`, comma(DDD))
         ),
         AWR_NAME = case_when(
           AWR_NAME == "Not classified/Not recommended" ~ "Not classified/<br />Not recommended",
