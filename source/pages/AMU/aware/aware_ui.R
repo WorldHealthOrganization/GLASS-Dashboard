@@ -42,7 +42,7 @@ AMU_Use_By_Aware_UI <- function(id) {
             layout_type = 2
         ),
         generate_amu_section_layout(
-            ns("antibiotic_useably"), uiOutput(ns("amc_fig5_title")),
+            ns("antibiotic_use_by"), uiOutput(ns("amc_fig5_title")),
             plot_ui = uiOutput(ns("amc_fig5"), height = "100%"),
             legend = uiOutput(ns("amc_fig5_legend")), footnotes = uiOutput(ns("amc_fig5_footnotes")),
             layout_type = 3

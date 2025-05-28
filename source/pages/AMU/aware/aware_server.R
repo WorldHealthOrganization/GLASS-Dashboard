@@ -98,7 +98,7 @@ amu_use_by_aware_server <- function(id) {
         
         awareClasses <- c("Access" = "A", "Watch" = "W", "Reserve" = "R", "Not classified/Not recommended" = "N")
         sort_options <- c("Alphabetical", awareClasses)
-        output[["antibiotic_useably-filters_bar"]] <- renderUI({
+        output[["antibiotic_use_by-filters_bar"]] <- renderUI({
             generateFilterBar(ns, primary_filters = c(), sort_options = sort_options)
         })
 
@@ -114,7 +114,7 @@ amu_use_by_aware_server <- function(id) {
           req(reactive_vals$inputsReady())
           
           sprintf(
-            "Antibiotic useably AWAREe classification in %s by %s CTAs in %s",
+            "Antibiotic use by AWAREe classification in %s by %s CTAs in %s",
             input$year_select, 
             input$region_select, 
             ifelse(input$income_select == "All", "All income", input$income_select)
@@ -163,7 +163,7 @@ amu_use_by_aware_server <- function(id) {
         })
 
         # Download data 
-        output[["antibiotic_useably-plot_amu_dl_data"]] <- downloadHandler(
+        output[["antibiotic_use_by-plot_amu_dl_data"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".csv"))
             },
@@ -184,7 +184,7 @@ amu_use_by_aware_server <- function(id) {
         )
 
         # Download image
-        output[["antibiotic_useably-plot_amu_dl_img"]] <- downloadHandler(
+        output[["antibiotic_use_by-plot_amu_dl_img"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".png"))
             },
