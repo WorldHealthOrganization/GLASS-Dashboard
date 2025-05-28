@@ -114,7 +114,7 @@ amu_use_by_aware_server <- function(id) {
           req(reactive_vals$inputsReady())
           
           sprintf(
-            "Antibiotic use by AWAREe classification in %s by %s CTAs in %s",
+            "Antibiotic use by AWaRe classification in %s by %s CTAs in %s",
             input$year_select, 
             input$region_select, 
             ifelse(input$income_select == "All", "All income", input$income_select)
@@ -127,9 +127,9 @@ amu_use_by_aware_server <- function(id) {
           legendCategory <- c("#53AF32" = "Access", "#FFCC00" = "Watch", "#E30614" = "Reserve", "#9A9A9A" = "Not classified/Not recommended")
           showDIDPlot <- input$display_switch
           
-          line_60_legend <- NULL
+          line_70_legend <- NULL
           if (!showDIDPlot) {
-            line_60_legend <- tagList(
+            line_70_legend <- tagList(
               div(
                 class = "d-flex justify-items-center",
                 div(class = "simple-legend-indicator", style = "border-bottom: 2px #313333 solid; padding-right: 5px; height: 50%; width: 15px;"),
@@ -138,7 +138,7 @@ amu_use_by_aware_server <- function(id) {
             )
           }
           
-          generateHorizontalLegends(legendCategory, "AWaRe categories", additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = line_60_legend)
+          generateHorizontalLegends(legendCategory, "AWaRe categories", additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = line_70_legend)
         })
         
         output$amc_fig5_footnotes <- renderUI({
@@ -202,9 +202,9 @@ amu_use_by_aware_server <- function(id) {
                     "#E30614" = "Reserve",
                     "#9A9A9A" = "Not classified/Not recommended"
                 )
-                line_60_legend <- NULL
+                line_70_legend <- NULL
                 if (!input$display_switch) {
-                    line_60_legend <- tagList(
+                    line_70_legend <- tagList(
                         div(
                             class = "d-flex justify-items-center",
                             div(class = "simple-legend-indicator", style = "border-bottom: 2px #818383 solid; padding-right: 5px; height: 50%; width: 15px;"),
@@ -214,7 +214,7 @@ amu_use_by_aware_server <- function(id) {
                 }
 
                 legendElements <- tagList(
-                    generateHorizontalLegends(legendCategory, "AWaRe categories", additionalElements = line_60_legend)
+                    generateHorizontalLegends(legendCategory, "AWaRe categories", additionalElements = line_70_legend)
                 )
 
                 graph_height <- 30 * length(unique(fig5_data()$CountryTerritoryArea)) + 160
