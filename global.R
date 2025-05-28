@@ -90,23 +90,6 @@ library(grDevices) # Required for Cairo to work correctly
 plan(multisession, workers = length(future::availableWorkers()))
 
 
-source("source/util/utils.R")
-source("source/util/lightbox.R")
-source("source/util/readmore_util.R")
-source("source/util/image-export.R")
-
-source("source/pages/homepage.R")
-
-source("source/pages/AMR/AMR_UI.R")
-source("source/pages/AMR/AMR_Server.R")
-source("source/pages/AMU/AMU_UI.R")
-source("source/pages/AMU/AMU_Server.R")
-source("source/pages/CTA/CTAProfiles_UI.R")
-source("source/pages/CTA/CTAProfiles_Server.R")
-
-source("source/pages/CTA/AMR_module/AMR_module_server.R")
-source("source/pages/CTA/AMR_module/AMR_module_ui.R")
-
 # Set locale to C to avoid issues with decimal points on Ubuntu
 Sys.setlocale("LC_ALL", "C")
 
@@ -292,6 +275,27 @@ g_enrolledColours <- c(
     "#9900CC" = "Enrolled in GLASS-AMR",
     "#FF9900" = "Enrolled in GLASS-AMU"
 )
+
+# source files
+
+source("source/util/utils.R")
+source("source/util/lightbox.R")
+source("source/util/readmore_util.R")
+source("source/util/image-export.R")
+
+source("source/pages/homepage.R")
+
+source("source/pages/AMR/AMR_UI.R")
+source("source/pages/AMR/AMR_Server.R")
+source("source/pages/AMU/AMU_UI.R")
+source("source/pages/AMU/AMU_Server.R")
+source("source/pages/CTA/CTAProfiles_UI.R")
+source("source/pages/CTA/CTAProfiles_Server.R")
+
+source("source/pages/CTA/AMR_module/AMR_module_server.R")
+source("source/pages/CTA/AMR_module/AMR_module_ui.R")
+
+
 
 
 # Set up navigation -------------------------------------------------------
