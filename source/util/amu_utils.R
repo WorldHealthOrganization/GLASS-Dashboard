@@ -70,10 +70,18 @@ amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, ext
     data_dl_helper(con, dat, filters = filters, fn_df = dat_fn, isTimeSeries = isTimeSeries)
 }
 
-generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"), has_switch = TRUE, sort_options = NULL, additional_filter = NULL) {
-    return(
+generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"), 
+                              has_switch = TRUE, sort_options = NULL, additional_filter = NULL, additional_filter_first = FALSE) {
+  return(
         tagList(div(
             class = "filters-bar-inverted",
+            if (!is.null(additional_filter)) {
+              class <- ifelse(additional_filter_first, "", "order-2")
+              div(
+                class = class,
+                additional_filter
+              )
+            },
             if ("year" %in% primary_filters) {
                 selectInput(
                     ns("year_select"), "Year",
@@ -105,9 +113,6 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
                     ns("sort_select"), "Sort",
                     sort_options
                 )
-            },
-            if (!is.null(additional_filter)) {
-                additional_filter
             }
         ))
     )
