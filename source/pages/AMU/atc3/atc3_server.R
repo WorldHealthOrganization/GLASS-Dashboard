@@ -57,7 +57,7 @@ amu_use_by_atc3_server <- function(id) {
             "#650D0E" = "Agents against amoebiasis and other protozoal diseases (P01A)"
         )
 
-        dist_data <- reactive({
+        base_data <- reactive({
             DATA_ATC3 <- reactive_vals$data_filtered() %>%
                 inner_join(reactive_vals$DS()) %>%
                 ungroup() %>%
@@ -82,10 +82,10 @@ amu_use_by_atc3_server <- function(id) {
             baseDF
         })
 
-        distribution_plot_server("distribution_plot", reactive_vals, dist_data, "ATC_NAME")
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME")
 
         fig3_data <- reactive({
-            fig_data <- amc_fig3_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
+            fig_data <- amc_fig3_data(base_data, sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
             list("data" = fig_data, colors = names(legendCategory))
         })
 

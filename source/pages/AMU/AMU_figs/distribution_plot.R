@@ -22,7 +22,11 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE) {
 
     data <- as.data.frame(data) %>%
         mutate(hovertext = sprintf(
-            if (use_did) "<b>%s</b><br>%s: %.2f DID" else "<b>%s</b><br>%s: %.2f%%",
+            if (use_did) {
+                "<b>%s</b><br>%s: %.2f DID"
+            } else {
+                "<b>%s</b><br>%s: %.2f%%"
+            },
             CountryTerritoryArea, !!sym(category_col), !!sym(value_col)
         ))
 
@@ -36,12 +40,31 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE) {
             max            = round(max(!!sym(value_col)), digits = 2)
         ) %>%
         mutate(hovertext = sprintf(
-            if (use_did) "%s: median (IQR): %.2f DID (%.2f, %.2f)<br>min-max DID: %.2f-%.2f DID" else "%s: median (IQR): %.2f%% (%.2f, %.2f)<br>min-max: %.2f-%.2f%%",
+            if (use_did) {
+                "%s: median (IQR): %.2f DID (%.2f, %.2f)<br>min-max DID: %.2f-%.2f DID"
+            } else {
+                "%s: median (IQR): %.2f%% (%.2f, %.2f)<br>min-max: %.2f-%.2f%%"
+            },
             !!sym(category_col), median, lower_quartile, upper_quartile, min, max
         ))
 
     plot_height <- 100 * length(unique(data[[category_col]]))
-    upperBounds <- 100
+
+
+    if (use_did) {
+        maxDID <- max(quartile_data$max)
+
+        upperBounds <- getUpperBounds(maxDID, 20)
+        x_axis_text <- "DDD/1000 inh./day"
+        x_axis_tickvals <- seq(0, upperBounds, by = getGraphtick(upperBounds))
+        x_axis_gridcolor <- ifelse(x_axis_tickvals %% 10 == 0 & x_axis_tickvals != 20, "grey", "transparent")
+    } else {
+        upperBounds <- 100
+        x_axis_text <- "Percentage (%)"
+        x_axis_tickvals <- seq(0, 100, by = 10)
+        x_axis_gridcolor <- ifelse(x_axis_tickvals %% 20 == 0, "grey", "transparent")
+    }
+
 
     plot <- plot_ly(
         showlegend = FALSE,
@@ -112,13 +135,17 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE) {
 
         layout(
             xaxis = list(
-                title = if (use_did) "DDD/1000 inh./day" else "Percentage (%)",
+                title = x_axis_text,
                 gridcolor = "#C9C9C9",
                 range = c(0, upperBounds),
+                tickmode = "array",
+                tickvals = x_axis_tickvals,
                 tickfont = list(
                     size = P_TICK_FONTSIZE,
                     family = P_FONT_FAMILY
-                )
+                ),
+                gridcolor = x_axis_gridcolor,
+                fixedrange = TRUE
             ),
             yaxis = list(
                 title = "",
