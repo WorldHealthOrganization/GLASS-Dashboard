@@ -15,7 +15,7 @@
 #
 #
 
-amc_fig3_data <- function(base_data, sort, sortByDID = FALSE, fn_c, DS) {
+atc3_usage_plot_data <- function(base_data, sort, sortByDID = FALSE, fn_c, DS) {
     baseDF <- base_data()
 
     # add region row to be plotted in plotly as well
@@ -79,7 +79,7 @@ amc_fig3_data <- function(base_data, sort, sortByDID = FALSE, fn_c, DS) {
     return(tmpDF)
 }
 
-amc_fig3_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+atc3_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
     tmpDF <- dat$data
     colorOrder <- dat$colors
 

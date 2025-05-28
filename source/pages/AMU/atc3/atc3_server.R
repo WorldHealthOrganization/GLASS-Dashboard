@@ -17,7 +17,7 @@
 
 amu_use_by_atc3_server <- function(id) {
     source("source/util/amu_utils.R")
-    source("source/pages/AMU/AMU_figs/AMU_fig3.R")
+    source("source/pages/AMU/atc3/usage_plot.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
@@ -85,7 +85,7 @@ amu_use_by_atc3_server <- function(id) {
         distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME")
 
         fig3_data <- reactive({
-            fig_data <- amc_fig3_data(base_data, sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
+            fig_data <- atc3_usage_plot_data(base_data, sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
             list("data" = fig_data, colors = names(legendCategory))
         })
 
@@ -100,7 +100,7 @@ amu_use_by_atc3_server <- function(id) {
                 style = "display: flex; flex-wrap: wrap;",
                 div(
                     class = "col-md-9",
-                    amc_fig3_plot(fig3_data(), blankFN, showDIDPlot)
+                    atc3_usage_plot(fig3_data(), blankFN, showDIDPlot)
                 ),
                 div(
                     class = "col-md-3",
@@ -139,7 +139,7 @@ amu_use_by_atc3_server <- function(id) {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amc_fig3_plot(fig3_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- atc3_usage_plot(fig3_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
