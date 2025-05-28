@@ -32,14 +32,20 @@ AMU_Use_By_Aware_UI <- function(id) {
     tagList(
         tags$script(HTML(discriptionJS_aware)),
         generate_amu_section_layout(
-          ns("proportion_volume"), "Use of antibiotics by AWaRe classification",
-          tags$span(class = "amuAwareMore"),
-          uiOutput(ns("amu_aware_proportion"), height = "100%")
+            id, "Use of antibiotics by AWaRe classification",
+            tags$span(class = "amuAwareMore"),
+            padding_bottom = 0, has_img_dl = FALSE, has_dat_dl = FALSE
         ),
         generate_amu_section_layout(
-            id, "Use of antibiotics by AWaRe classification",
-            tags$span(class = ""),
-            uiOutput(ns("amc_fig5"), height = "100%")
+            ns("proportion_volume"), uiOutput(ns("amu_aware_proportion_title")),
+            plot_ui = uiOutput(ns("amu_aware_proportion"), height = "100%"),
+            layout_type = 2
+        ),
+        generate_amu_section_layout(
+            ns("antibiotic_use_by"), uiOutput(ns("amc_fig5_title")),
+            plot_ui = uiOutput(ns("amc_fig5"), height = "100%"),
+            legend = uiOutput(ns("amc_fig5_legend")), footnotes = uiOutput(ns("amc_fig5_footnotes")),
+            layout_type = 3
         ),
         generate_amu_section_layout(
             ns("time_series"), "Time series of antibiotic use by AWaRe",
