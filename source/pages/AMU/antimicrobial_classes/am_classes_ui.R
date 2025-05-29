@@ -24,16 +24,23 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
         generate_amu_section_layout(
             id, "Use by antimicrobial classes",
             HTML(
-                "GLASS collects AMU data for antibiotics (ATC classes J01, A07AA, P01AB).
-            <br><br>GLASS also invites CTAs to report AMU data for other antimicrobials, notably: <br><ul>
-            <li>antifungals (ATC class J02 'antimycotics for systemic use' and ATC class D01B 'antifungals for systemic use'), </li>
-            <li>antivirals (ATC class J05 'antivirals for systemic use'), </li>
-            <li>antituberculosis medicines (ATC class J04A 'drugs for the treatment of tuberculosis'), and </li>
-            <li>antimalarials (ATC class P01AB)</li></ul>
-            This section shows the total AMU by antimicrobial class expressed as DDD per 1,000 inhabitants per day. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes."
+              "GLASS collects AMU data for antibiotics (ATC classes J01, A07AA, P01AB).
+              <br><br>GLASS also invites CTAs to report AMU data for other antimicrobials, notably: <br><ul>
+              <li>antifungals (ATC class J02 'antimycotics for systemic use' and ATC class D01B 'antifungals for systemic use'), </li>
+              <li>antivirals (ATC class J05 'antivirals for systemic use'), </li>
+              <li>antituberculosis medicines (ATC class J04A 'drugs for the treatment of tuberculosis'), and </li>
+              <li>antimalarials (ATC class P01AB)</li></ul>
+              This section shows the total AMU by antimicrobial class expressed as DDD per 1,000 inhabitants per day. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes."
             ),
-            uiOutput(ns("amc_fig2"), height = "100%"),
-            # padding_bottom = 50
+            padding_bottom = 0, has_img_dl = FALSE, has_dat_dl = FALSE
+        ),
+        generate_amu_section_layout(
+            ns("total_antibiotic_use"), uiOutput(ns("amc_fig2_title")),
+            "",
+            plot_ui = uiOutput(ns("amc_fig2"), height = "100%"),
+            legend = uiOutput(ns("amc_fig2_legend")), 
+            footnotes = uiOutput(ns("amc_fig2_footnotes")),
+            layout_type = 3
         ),
         generate_amu_section_layout(
             ns("time_series"), "Time series of antibiotic use",
