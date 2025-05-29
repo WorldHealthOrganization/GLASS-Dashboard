@@ -23,14 +23,35 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
 
-        sort_options <- c("Alphabetical", "Total Use")
         output$filters_bar <- renderUI({
-            generateFilterBar(ns, has_switch = FALSE, sort_options = sort_options)
+            generateFilterBar(
+                ns, 
+                has_switch = FALSE, 
+                additional_filter = selectInput(
+                    ns("antimicrobial_select"), 
+                    "Antimicrobial class",
+                    names(amGroupsAvailable)
+                ),
+                additional_filter_first = TRUE
+            )
         })
-        reactive_vals <- amu_filter_reactive_values(input, c(input$sort_select))
+        
+        reactive_vals <- amu_filter_reactive_values(input, c(input$sort_select, input$antimicrobial_select))
+        
+        antimicrobial_class_data <- reactive({
+            reactive_vals$data_filtered() %>%
+                filter(am_groups == amGroupsAvailable[input$antimicrobial_select])
+        })
+        
+        # ----- Total antibiotic use ---------
+        
+        sort_options <- c("Alphabetical", "Total Use")
+        output[["total_antibiotic_use-filters_bar"]] <- renderUI({
+            generateFilterBar(ns, primary_filters = c(), has_switch = FALSE, sort_options = sort_options)
+        })
 
         fn_text_fig2 <- reactive({
-            fig2_fn_data <- footnote_data_for_plot(reactive_vals$data_filtered(), reactive_vals$country_filtered())
+            fig2_fn_data <- footnote_data_for_plot(antimicrobial_class_data(), reactive_vals$country_filtered())
             if (nrow(fig2_fn_data) == 0) {
                 fig2_fn_text <- blankFN
             } else {
@@ -44,102 +65,93 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             req(length(input$year_select) != 0)
 
             # Handle different footnote case
-            fig2_fn_data <- footnote_data_for_plot(reactive_vals$data_filtered(), reactive_vals$country_filtered())
+            fig2_fn_data <- footnote_data_for_plot(antimicrobial_class_data(), reactive_vals$country_filtered())
             if (nrow(fig2_fn_data) == 0) {
                 fig2_fn_titles <- blankFNC
             } else {
                 fig2_fn_titles <- get_footnote_titles(fig2_fn_data, fn_text_fig2())
             }
 
-            amc_fig2_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), fig2_fn_titles, reactive_vals$DS(), sort = input$sort_select)
+            amc_fig2_data(reactive_vals$country_filtered(), antimicrobial_class_data(), fig2_fn_titles, reactive_vals$DS(), sort = input$sort_select)
+        })
+        
+        output$amc_fig2_title <- renderUI({
+          req(reactive_vals$inputsReady())
+          
+          sprintf(
+              "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
+              input$year_select, 
+              input$region_select
+          )
         })
 
-        legendCategory <- c(
-            "#4574C7" = "Antibiotics",
-            "#EE7D31" = "Antifungals",
-            "#00B050" = "Antivirals",
-            "#FF0000" = "Antituberculosis medicines",
-            "#9467BD" = "Antimalarials"
-        )
-        medianLegend <- tagList(
+        output$amc_fig2_legend <- renderUI({
+            req(reactive_vals$inputsReady())
+          
             div(
                 class = "d-flex justify-items-center",
                 style = "flex: 1 0 100%;",
                 div(class = "simple-legend-indicator", style = "border-bottom: 2px #313333 dashed; padding-right: 5px; height: 50%; width: 15px;"),
                 div(class = "simple-legend-text", "Median use")
             )
-        )
-        legendElements <- tagList(
-            generateHorizontalLegends(legendCategory, "Antimicrobial classes", additionalElements = medianLegend)
-        )
+        })
+        
+        output$amc_fig2_footnotes <- renderUI({
+          req(reactive_vals$inputsReady())
+          
+          div(
+              class = "amc-plot-footer",
+              fn_plot_html(fn_text_fig2())
+          )
+        })
 
         output$amc_fig2 <- renderUI({
             req(reactive_vals$inputsReady())
-            validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
+            validate(errorClass = "no-data-plot", need(!is.null(fig2_data()) && nrow(fig2_data()) > 0, "No data for selected filters"))
 
-            tagList(
-                div(
-                    class = "mt-5", style = "padding-bottom: 20px;",
-                    legendElements
-                ),
-                amc_fig2_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth),
-                div(
-                    class = "amc-plot-footer",
-                    fn_plot_html(fn_text_fig2())
-                )
+            div(
+                class = "pt-4 pr-4",
+                amc_fig2_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth)
             )
         })
 
         # Download data
-        output$plot_amu_dl_data <- downloadHandler(
+        output[["total_antibiotic_use-plot_amu_dl_data"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_antimicrobials-classes_", as.numeric(Sys.time()), ".csv"))
             },
             content = function(con) {
                 # Get base data, list of country
                 fig_dat <- fig2_data()
-                base_dat <- fig_dat[[1]]
 
-                dat <- base_dat %>%
+                dat <- fig_dat %>%
                     select(COUNTRY, CountryTerritoryAreaLabel) %>%
                     filter(!is.na(COUNTRY))
 
                 # Merge DID from each plot
                 dat <- dat %>%
-                    left_join(base_dat, by = "COUNTRY") %>%
+                    left_join(fig_dat, by = "COUNTRY") %>%
                     mutate(
-                        DID = ifelse(is.na(DID), "NR", DID),
                         fn_l = ifelse(is.na(fn_l), "", fn_l)
                     ) %>%
                     select(CountryTerritoryArea, COUNTRY, WHORegionName, "footnotes" = fn_l, "DID_antibiotics" = DID)
 
-                dat_AAS <- fig_dat[[2]] %>%
-                    mutate(DID = ifelse(is.na(DID), "NR", DID)) %>%
-                    select(COUNTRY, "DID_antimycotic_antifungals" = DID)
-                dat <- dat %>% left_join(dat_AAS, by = "COUNTRY")
-
-                dat_AVS <- fig_dat[[3]] %>%
-                    mutate(DID = ifelse(is.na(DID), "NR", DID)) %>%
-                    select(COUNTRY, "DID_antivirals" = DID)
-                dat <- dat %>% left_join(dat_AVS, by = "COUNTRY")
-
-                dat_DTT <- fig_dat[[4]] %>%
-                    mutate(DID = ifelse(is.na(DID), "NR", DID)) %>%
-                    select(COUNTRY, "DID_treatment_tuberculosis" = DID)
-                dat <- dat %>% left_join(dat_DTT, by = "COUNTRY")
-
-                dat_AM <- fig_dat[[5]] %>%
-                    mutate(DID = ifelse(is.na(DID), "NR", DID)) %>%
-                    select(COUNTRY, "DID_antimalarials" = DID)
-                dat <- dat %>% left_join(dat_AM, by = "COUNTRY")
-
                 # Generate fn, filters and csv export
-                amc_data_dl_helper(con, dat, input, fn_text_fig2(), extraFN = TRUE)
+                amc_data_dl_helper(
+                  con, dat, input, fn_text_fig2(), 
+                  filters_override = purrr::compact(list(
+                      "Antimicrobial class" = input$antimicrobial_select,
+                      "Year" = input$year_select,
+                      "Region" = input$region_select,
+                      "Income" = input$income_select,
+                      "ATC4 Class" = input$atc4_select
+                  ))
+                )
             }
         )
 
         # Download image
-        output$plot_amu_dl_img <- downloadHandler(
+        output[["total_antibiotic_use-plot_amu_dl_img"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_antimicrobials-classes_", as.numeric(Sys.time()), ".png"))
             },
@@ -147,26 +159,25 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 fig <- amc_fig2_plot(fig2_data(), blankFN, hasLegend = FALSE, windowWidth = screenDims$windowWidth, isDownload = TRUE)
 
                 filters <- list(
+                    "Antimicrobial class" = input$antimicrobial_select,
                     "Region" = input$region_select,
                     "Year" = input$year_select
                 )
 
-                graph_height <- 30 * length(unique(fig2_data()[[1]]$CountryTerritoryArea)) + 180
+                graph_height <- 30 * length(unique(fig2_data()$CountryTerritoryArea)) + 180
 
-                includes_uk <- "GBR" %in% fig2_data()[[1]]$COUNTRY
+                includes_uk <- "GBR" %in% fig2_data()$COUNTRY
                 footnote <- fn_text_fig2() %>%
-                    handle_img_uk_footnote_adjust(includes_uk) %>%
-                    add_row(
-                        fnText = "NR: Not reported",
-                        fn_l = ""
-                    )
+                    handle_img_uk_footnote_adjust(includes_uk)
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Use by antimicrobials classes",
-                    filters = filters, width = 2500, height = graph_height, fn = footnote, legend = legendElements, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
+                    filters = filters, width = 2500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
                 )
             }
         )
+        
+        # ----- Time series --------
 
         time_series_data <- reactive({
             data_AMU %>%

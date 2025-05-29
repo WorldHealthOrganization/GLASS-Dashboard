@@ -215,6 +215,13 @@ filter_ctas_raw <- EI_Countrydta %>%
     arrange(ctasPlain)
 filter_ctas <- as.character(filter_ctas_raw$Iso3)
 names(filter_ctas) <- filter_ctas_raw$CountryTerritoryArea
+amGroupsAvailable <- c(
+    "Antibiotics" = "Antibacterials (ATC J01, A07AA, P01AB)",
+    "Antifungals" = "Antimycotics and antifungals for systemic use (J02, D01B)",
+    "Antivirals" = "Antivirals for systemic use (ATC J05)",
+    "Antituberculosis medicines" = "Drugs for the treatment of tuberculosis (ATC J04A)",
+    "Antimalarials" = "Antimalarials (ATC P01B)"
+)
 
 # filter_regions is used for the AMU data only, as global AMR now uses XMART source
 amu_filter_regions <- EI_Countrydta$WHORegionName %>%
