@@ -25,29 +25,29 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
         output$filters_bar <- renderUI({
             generateFilterBar(
-              ns, 
-              has_switch = FALSE, 
-              additional_filter = selectInput(
-                ns("antimicrobial_select"), 
-                "Antimicrobial class",
-                names(amGroupsAvailable)
-              ),
-              additional_filter_first = TRUE
+                ns, 
+                has_switch = FALSE, 
+                additional_filter = selectInput(
+                    ns("antimicrobial_select"), 
+                    "Antimicrobial class",
+                    names(amGroupsAvailable)
+                ),
+                additional_filter_first = TRUE
             )
         })
         
         reactive_vals <- amu_filter_reactive_values(input, c(input$sort_select, input$antimicrobial_select))
         
         antimicrobial_class_data <- reactive({
-          reactive_vals$data_filtered() %>%
-            filter(am_groups == amGroupsAvailable[input$antimicrobial_select])
+            reactive_vals$data_filtered() %>%
+                filter(am_groups == amGroupsAvailable[input$antimicrobial_select])
         })
         
         # ----- Total antibiotic use ---------
         
         sort_options <- c("Alphabetical", "Total Use")
         output[["total_antibiotic_use-filters_bar"]] <- renderUI({
-          generateFilterBar(ns, primary_filters = c(), has_switch = FALSE, sort_options = sort_options)
+            generateFilterBar(ns, primary_filters = c(), has_switch = FALSE, sort_options = sort_options)
         })
 
         fn_text_fig2 <- reactive({
@@ -79,9 +79,9 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
           req(reactive_vals$inputsReady())
           
           sprintf(
-            "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
-            input$year_select, 
-            input$region_select
+              "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
+              input$year_select, 
+              input$region_select
           )
         })
 
@@ -100,8 +100,8 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
           req(reactive_vals$inputsReady())
           
           div(
-            class = "amc-plot-footer",
-            fn_plot_html(fn_text_fig2())
+              class = "amc-plot-footer",
+              fn_plot_html(fn_text_fig2())
           )
         })
 
@@ -110,8 +110,8 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             validate(errorClass = "no-data-plot", need(!is.null(fig2_data()) && nrow(fig2_data()) > 0, "No data for selected filters"))
 
             div(
-              class = "pt-4 pr-4",
-              amc_fig2_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth)
+                class = "pt-4 pr-4",
+                amc_fig2_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth)
             )
         })
 
@@ -140,11 +140,11 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 amc_data_dl_helper(
                   con, dat, input, fn_text_fig2(), 
                   filters_override = purrr::compact(list(
-                    "Antimicrobial class" = input$antimicrobial_select,
-                    "Year" = input$year_select,
-                    "Region" = input$region_select,
-                    "Income" = input$income_select,
-                    "ATC4 Class" = input$atc4_select
+                      "Antimicrobial class" = input$antimicrobial_select,
+                      "Year" = input$year_select,
+                      "Region" = input$region_select,
+                      "Income" = input$income_select,
+                      "ATC4 Class" = input$atc4_select
                   ))
                 )
             }

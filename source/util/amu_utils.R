@@ -82,11 +82,11 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
         tagList(div(
             class = "filters-bar-inverted",
             if (!is.null(additional_filter)) {
-              class <- ifelse(additional_filter_first, "", "order-2")
-              div(
-                class = class,
-                additional_filter
-              )
+                class <- ifelse(additional_filter_first, "", "order-2")
+                div(
+                  class = class,
+                  additional_filter
+                )
             },
             if ("year" %in% primary_filters) {
                 selectInput(
