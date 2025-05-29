@@ -19,12 +19,12 @@ amu_aware_proportion_data <- function(filtered_data) {
     filtered_data <- filtered_data %>% 
       group_by(AWR_NAME) %>%
       summarise(
-        n = n(),
-        DDD = sum(DDD),
-        .groups = 'drop'
+          n = n(),
+          DDD = sum(DDD),
+          .groups = 'drop'
       ) %>%
       mutate(
-        n = n/nrow(filtered_data) * 100
+          n = n/nrow(filtered_data) * 100
       ) %>%
       arrange(n) %>%
       rename("Percentage (%)" = n) 
@@ -45,16 +45,16 @@ amu_aware_proportion_data <- function(filtered_data) {
 amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
   
     tmpDF <- tmpDF %>%
-      mutate(
-        hovertext = getHoverTemplate(
-          AWR_NAME,
-          sprintf("Percentage: %.2f%% (%s DDD)", `Percentage (%)`, comma(DDD))
-        ),
-        AWR_NAME = case_when(
-          AWR_NAME == "Not classified/Not recommended" ~ "Not classified/<br />Not recommended",
-          TRUE ~ as.character(AWR_NAME)
+        mutate(
+            hovertext = getHoverTemplate(
+                AWR_NAME,
+                sprintf("Percentage: %.2f%% (%s DDD)", `Percentage (%)`, comma(DDD))
+            ),
+            AWR_NAME = case_when(
+                AWR_NAME == "Not classified/Not recommended" ~ "Not classified/<br />Not recommended",
+                TRUE ~ as.character(AWR_NAME)
+            )
         )
-      )
   
     TICK_FONTSIZE <- case_when(
         isDownload ~ P_DL_TICK_FONTSIZE,
