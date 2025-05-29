@@ -17,17 +17,17 @@
 
 amu_aware_proportion_data <- function(filtered_data) {
     filtered_data <- filtered_data %>% 
-      group_by(AWR_NAME) %>%
-      summarise(
-          n = n(),
-          DDD = sum(DDD),
-          .groups = 'drop'
-      ) %>%
-      mutate(
-          n = n/nrow(filtered_data) * 100
-      ) %>%
-      arrange(n) %>%
-      rename("Percentage (%)" = n) 
+        group_by(AWR_NAME) %>%
+        summarise(
+            n = n(),
+            DDD = sum(DDD),
+            .groups = 'drop'
+        ) %>%
+        mutate(
+            n = n/nrow(filtered_data) * 100
+        ) %>%
+        arrange(n) %>%
+        rename("Percentage (%)" = n) 
       
     
     # move "Not classified/Not recommended" to the end
