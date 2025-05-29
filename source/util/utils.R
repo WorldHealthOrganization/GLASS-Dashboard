@@ -1271,10 +1271,7 @@ amu_plot_layout <- function(
             )
         ),
         if (with_footnotes) {
-            tagList(
-                tags$p("YEEEEHAW"),
-                uiOutput(ns("footnotes"))
-            )
+            uiOutput(ns("footnotes"))
         }
     )
 }
