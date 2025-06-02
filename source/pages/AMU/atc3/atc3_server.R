@@ -46,7 +46,7 @@ amu_use_by_atc3_server <- function(id) {
         })
 
         output$filters_bar <- renderUI({
-            generateFilterBar(ns, has_switch = FALSE)
+            generateFilterBar(ns)
         })
         reactive_vals <- amu_filter_reactive_values(input)
 
@@ -145,7 +145,7 @@ amu_use_by_atc3_server <- function(id) {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- atc3_usage_plot(fig3_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- atc3_usage_plot(fig3_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,

@@ -137,7 +137,7 @@ amu_use_by_atc4_server <- function(id) {
                 filter(ATC4 %in% input$atc4_select)
         })
 
-        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select, input$atc4_select), data_filtered)
+        reactive_vals <- amu_filter_reactive_values(input, input$atc4_select, data_filtered)
 
         base_data <- reactive({
             DATA_ATC4 <- data_filtered() %>%
@@ -163,16 +163,14 @@ amu_use_by_atc4_server <- function(id) {
         })
 
         usage_plot_data <- reactive({
-            showDIDPlot <- input[["usage_plot-use_did"]]
-            plot_data <- atc4_usage_plot_data(base_data, reactive_vals$fn_titles())
-            plot_data
+            atc4_usage_plot_data(base_data, reactive_vals$fn_titles())
         })
 
         output[["usage_plot-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
 
-            showDIDPlot <- input$display_switch
+            showDIDPlot <- input[["usage_plot-use_did"]]
 
             atc4_usage_plot(usage_plot_data(), blankFN, showDIDPlot)
         })
@@ -218,7 +216,7 @@ amu_use_by_atc4_server <- function(id) {
                 return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- atc4_usage_plot(usage_plot_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- atc4_usage_plot(usage_plot_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
