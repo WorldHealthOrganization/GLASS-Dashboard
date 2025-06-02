@@ -1276,6 +1276,10 @@ amu_plot_layout <- function(
     )
 }
 
+#' This will eventually replace generate_amu_section_layout
+#' Once the ui has been fully switched over to this function,
+#' The previous function will be deleted, and this will be
+#' renamed to generate_amu_section_layout.
 NEW_generate_amu_section_layout <- function(
     id,
     title,
