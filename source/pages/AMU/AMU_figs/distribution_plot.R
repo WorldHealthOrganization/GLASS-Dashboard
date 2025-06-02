@@ -13,11 +13,13 @@
 #'
 #' @param data A data frame containing the data to be plotted.
 #' @param category_col The name of the column in the data frame to be used for the y-axis.
-#' @param value_col The name of the column in the data frame to be used for the x-axis. Defaults to "DID".
+#' @param use_did If TRUE, uses DID as x axis values. If FALSE, uses PROP as x axis values.
+#' @param sort_col The name of the column to sort the categories by.
+#' If not specified, the plot will be sorted by `category_col`.
 #'
 #' @return A plotly object representing the distribution plot.
 #'
-create_distribution_plot <- function(data, category_col, use_did = FALSE) {
+create_distribution_plot <- function(data, category_col, use_did = FALSE, sort_col = NULL) {
     value_col <- if (use_did) "DID" else "PROP"
 
     data <- as.data.frame(data) %>%
@@ -65,6 +67,18 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE) {
         x_axis_gridcolor <- ifelse(x_axis_tickvals %% 20 == 0, "grey", "transparent")
     }
 
+    # Handle sorting
+    if (is.null(sort_col)) {
+        sort_col <- category_col
+    }
+
+    category_order <- data %>%
+        select({{ category_col }}, {{ sort_col }}) %>%
+        unique() %>%
+        arrange(
+            desc(data[[sort_col]] %>% unique() %>% unlist())
+        ) %>%
+        pull({{ category_col }})
 
     plot <- plot_ly(
         showlegend = FALSE,
@@ -153,7 +167,9 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE) {
                 tickfont = list(
                     size = P_TICK_FONTSIZE,
                     family = P_FONT_FAMILY
-                )
+                ),
+                categoryorder = "array",
+                categoryarray = category_order
             ),
             margin = list(
                 pad = 15,
@@ -181,13 +197,13 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE) {
 }
 
 
-distribution_plot_server <- function(id, reactive_vals, plot_data, category_col, plot_controls) {
+distribution_plot_server <- function(id, reactive_vals, plot_data, category_col, sort_col = NULL) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
 
         output$plot <- renderPlotly({
             req(reactive_vals$inputsReady(), !is.null(input$use_did))
-            create_distribution_plot(plot_data(), category_col, input$use_did)
+            create_distribution_plot(plot_data(), category_col, use_did = input$use_did, sort_col = sort_col)
         })
     })
 }

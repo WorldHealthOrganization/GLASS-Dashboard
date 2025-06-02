@@ -90,7 +90,7 @@ amu_use_by_atc3_server <- function(id) {
             baseDF
         })
 
-        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME")
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC3")
 
         fig3_data <- reactive({
             sort <- input[["amc_fig3-sort_select"]]
