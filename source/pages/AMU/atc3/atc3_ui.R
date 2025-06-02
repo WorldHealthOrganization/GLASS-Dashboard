@@ -37,7 +37,7 @@ AMU_Use_By_ATC3_UI <- function(id) {
                     sort_options = c("Alphabetical")
                 ),
                 amu_plot_layout(
-                    ns("amc_fig3"),
+                    ns("usage_plot"),
                     "Fig. 2. Antibiotic use by subgroup (ATC3)",
                     with_legend = TRUE,
                     with_footnotes = TRUE,

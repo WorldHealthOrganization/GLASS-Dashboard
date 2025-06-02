@@ -40,7 +40,7 @@ amu_use_by_atc3_server <- function(id) {
         observe({
             updateSelectInput(
                 session,
-                "amc_fig3-sort_select",
+                "usage_plot-sort_select",
                 choices = sort_options,
             )
         })
@@ -93,26 +93,26 @@ amu_use_by_atc3_server <- function(id) {
         distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC3")
 
         fig3_data <- reactive({
-            sort <- input[["amc_fig3-sort_select"]]
-            showDIDPlot <- input[["amc_fig3-use_did"]]
+            sort <- input[["usage_plot-sort_select"]]
+            showDIDPlot <- input[["usage_plot-use_did"]]
             fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot, reactive_vals$fn_titles(), reactive_vals$DS())
             list("data" = fig_data, colors = names(legendCategory))
         })
 
-        output[["amc_fig3-plot"]] <- renderPlotly({
+        output[["usage_plot-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
-            showDIDPlot <- input[["amc_fig3-use_did"]]
+            showDIDPlot <- input[["usage_plot-use_did"]]
 
             atc3_usage_plot(fig3_data(), blankFN, showDIDPlot)
         })
 
 
-        output[["amc_fig3-legend"]] <- renderUI({
+        output[["usage_plot-legend"]] <- renderUI({
             generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
         })
 
-        output[["amc_fig3-footnotes"]] <- renderUI({
+        output[["usage_plot-footnotes"]] <- renderUI({
             div(
                 class = "amc-plot-footer",
                 fn_plot_html(reactive_vals$fn_text())
@@ -120,7 +120,7 @@ amu_use_by_atc3_server <- function(id) {
         })
 
         # Download data
-        output[["amc_fig3-dl_data"]] <- downloadHandler(
+        output[["usage_plot-dl_data"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".csv"))
             },
@@ -140,7 +140,7 @@ amu_use_by_atc3_server <- function(id) {
         )
 
         # Download image
-        output[["amc_fig3-dl_img"]] <- downloadHandler(
+        output[["usage_plot-dl_img"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".png"))
             },
