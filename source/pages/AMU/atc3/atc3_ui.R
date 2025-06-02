@@ -26,10 +26,24 @@ AMU_Use_By_ATC3_UI <- function(id) {
 
     tagList(
         tags$script(HTML(discriptionJS_atc3)),
-        generate_amu_section_layout(
-            id, "Use of antibiotics by pharmacological subgroups (ATC3)",
-            tags$span(class = "amuAtc3More"),
-            uiOutput(ns("amc_fig3"), height = "100%")
+        NEW_generate_amu_section_layout(
+            id,
+            "Use of antibiotics by pharmacological subgroups (ATC3)",
+            summary = tags$span(class = "amuAtc3More"),
+            plot_section_ui = tagList(
+                amu_plot_layout(
+                    ns("distribution_plot"),
+                    "Fig. 1. Distribution of antibiotic use by subgroup (ATC3)",
+                    sort_options = c("Alphabetical")
+                ),
+                amu_plot_layout(
+                    ns("usage_plot"),
+                    "Fig. 2. Antibiotic use by subgroup (ATC3)",
+                    with_legend = TRUE,
+                    with_footnotes = TRUE,
+                    sort_options = c("Alphabetical")
+                )
+            )
         ),
         generate_amu_section_layout(
             ns("time_series"), "Time series of antibiotic use by pharmacological subgroups (ATC3)",

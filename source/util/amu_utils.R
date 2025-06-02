@@ -124,6 +124,49 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
     )
 }
 
+amu_plot_subcontrols <- function(ns, with_download_controls = TRUE, with_switch = TRUE, sort_options = NULL) {
+    subcontrols <- tagList(
+        if (with_download_controls) {
+            div(
+                downloadLink(
+                    ns("plot_amu_dl_img"),
+                    class = "download-link",
+                    label = tags$span(
+                        tags$img(src = "img/icons/download.svg"),
+                        tags$span(class = "download-text", "Download image")
+                    )
+                ),
+                downloadLink(
+                    ns("plot_amu_dl_data"),
+                    class = "download-link",
+                    label = tags$span(
+                        tags$img(src = "img/icons/download.svg"),
+                        tags$span(class = "download-text", "Download data")
+                    )
+                )
+            )
+        },
+        if (with_switch) {
+            div(
+                class = "amu-relative-did-switch",
+                span(class = "switch-text on-label", "Relative use (%)"),
+                materialSwitch(ns("use_did")),
+                span(class = "switch-text off-label", "DID")
+            )
+        },
+        if (!is.null(sort_options)) {
+            selectInput(
+                ns("sort_select"), "Sort",
+                sort_options
+            )
+        }
+    )
+
+    return(subcontrols)
+
+}
+
+
 generateTimeSeriesFilterBar <- function(ns, filterSelect) {
     return(
         tagList(div(
