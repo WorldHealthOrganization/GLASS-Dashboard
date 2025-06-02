@@ -15,7 +15,7 @@
 #
 #
 
-amu_atc4_data <- function(Countrydta, dat, colors, fn_c, DS) {
+atc4_usage_plot_data <- function(Countrydta, dat, colors, fn_c, DS) {
     # Preparing the dataset for ggplot
     DATA_ATC4 <- dat %>%
         inner_join(DS) %>%
@@ -73,7 +73,7 @@ amu_atc4_data <- function(Countrydta, dat, colors, fn_c, DS) {
     return(dat)
 }
 
-amu_atc4_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+atc4_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
     tmpDF <- dat$data
     colorOrder <- dat$colors
 

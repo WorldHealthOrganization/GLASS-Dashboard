@@ -139,7 +139,7 @@ amu_use_by_atc4_server <- function(id) {
         reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select, input$atc4_select), data_filtered)
 
         atc4_fig_data <- reactive({
-            amu_atc4_data(reactive_vals$country_filtered(), data_filtered(), atc4Colors(), reactive_vals$fn_titles(), reactive_vals$DS())
+            atc4_usage_plot_data(reactive_vals$country_filtered(), data_filtered(), atc4Colors(), reactive_vals$fn_titles(), reactive_vals$DS())
         })
 
         output$amu_atc4_fig <- renderUI({
@@ -157,7 +157,7 @@ amu_use_by_atc4_server <- function(id) {
                 style = "display: flex; flex-wrap: wrap;",
                 div(
                     class = "col-md-9",
-                    amu_atc4_plot(atc4_fig_data(), blankFN, showDIDPlot)
+                    atc4_usage_plot(atc4_fig_data(), blankFN, showDIDPlot)
                 ),
                 div(
                     class = "col-md-3",
@@ -196,7 +196,7 @@ amu_use_by_atc4_server <- function(id) {
                 return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amu_atc4_plot(atc4_fig_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- atc4_usage_plot(atc4_fig_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
