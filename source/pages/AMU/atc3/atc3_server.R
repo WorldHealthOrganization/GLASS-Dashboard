@@ -95,7 +95,7 @@ amu_use_by_atc3_server <- function(id) {
         fig3_data <- reactive({
             sort <- input[["usage_plot-sort_select"]]
             showDIDPlot <- input[["usage_plot-use_did"]]
-            fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot, reactive_vals$fn_titles(), reactive_vals$DS())
+            fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot, reactive_vals$fn_titles())
             list("data" = fig_data, colors = names(legendCategory))
         })
 
