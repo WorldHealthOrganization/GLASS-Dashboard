@@ -168,31 +168,27 @@ amu_use_by_atc4_server <- function(id) {
             plot_data
         })
 
-        output$amu_atc4_fig <- renderUI({
+        output[["usage_plot-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
 
+            showDIDPlot <- input$display_switch
+
+            atc4_usage_plot(usage_plot_data(), blankFN, showDIDPlot)
+        })
+
+        output[["usage_plot-legend"]] <- renderUI({
             legendDF <- usage_plot_data()$data %>% distinct(ATC_NAME, COLOR)
             legendCategory <- legendDF$ATC_NAME
             names(legendCategory) <- legendDF$COLOR
 
-            legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
-            showDIDPlot <- input$display_switch
+            generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+        })
 
+        output[["usage_plot-footnotes"]] <- renderUI({
             div(
-                style = "display: flex; flex-wrap: wrap;",
-                div(
-                    class = "col-md-9",
-                    atc4_usage_plot(usage_plot_data(), blankFN, showDIDPlot)
-                ),
-                div(
-                    class = "col-md-3",
-                    legendElements
-                ),
-                div(
-                    class = "amc-plot-footer",
-                    fn_plot_html(reactive_vals$fn_text())
-                )
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text())
             )
         })
 
