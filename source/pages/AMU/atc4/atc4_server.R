@@ -17,7 +17,7 @@
 
 amu_use_by_atc4_server <- function(id) {
     source("source/util/amu_utils.R")
-    source("source/pages/AMU/AMU_figs/AMU_atc4.R")
+    source("source/pages/AMU/atc4/usage_plot.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
