@@ -169,7 +169,8 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE, sort_c
                     family = P_FONT_FAMILY
                 ),
                 categoryorder = "array",
-                categoryarray = category_order
+                categoryarray = category_order,
+                fixedrange = TRUE
             ),
             margin = list(
                 pad = 15,

@@ -1217,7 +1217,7 @@ amu_plot_layout <- function(
     ns <- NS(id)
 
     div(
-        id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+        id = ns("wrapper"), style = sprintf("padding-bottom: %spx;", padding_bottom),
         div(class = "section-head-sub", title),
         div(
             class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
