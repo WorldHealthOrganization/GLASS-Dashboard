@@ -24,7 +24,7 @@ amu_use_by_aware_server <- function(id) {
         ns <- session$ns
         base_data <- get_base_data()
 
-        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select))
+        reactive_vals <- amu_filter_reactive_values(input)
         filtered_data <- reactive({
             base_data %>%
                 filter(YEAR == input$year_select) %>%
@@ -76,7 +76,7 @@ amu_use_by_aware_server <- function(id) {
                 return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amc_fig6_plot(aware_proportion_data(), isDownload = TRUE)
+                fig <- amu_aware_proportion_plot(aware_proportion_data(), isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
@@ -101,12 +101,12 @@ amu_use_by_aware_server <- function(id) {
             generateFilterBar(ns, primary_filters = c(), sort_options = sort_options)
         })
 
-        fig5_data <- reactive({
-            amc_fig5_data(filtered_data(), sort = input$sort_select, sortByDID = input$display_switch)
+        usage_data <- reactive({
+            aware_usage_plot_data(filtered_data(), sort = input$sort_select, sortByDID = input$display_switch)
         })
 
         fn_info <- reactive({
-            get_footnote_info(fig5_data())
+            get_footnote_info(usage_data())
         })
 
         output$amc_fig5_title <- renderUI({
@@ -157,7 +157,7 @@ amu_use_by_aware_server <- function(id) {
 
             div(
                 class = "pt-4",
-                amc_fig5_plot(fig5_data(), fn_info(), blankFN, showDIDPlot = showDIDPlot)
+                aware_usage_plot(usage_data(), fn_info(), blankFN, showDIDPlot = showDIDPlot)
             )
         })
 
@@ -167,7 +167,7 @@ amu_use_by_aware_server <- function(id) {
                 return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".csv"))
             },
             content = function(con) {
-                fig_dat <- fig5_data()
+                fig_dat <- usage_data()
                 dat <- fig_dat %>%
                     left_join(fn_info()$footnote_titles, by = c("COUNTRY", "YEAR")) %>%
                     select(
@@ -188,7 +188,7 @@ amu_use_by_aware_server <- function(id) {
                 return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amc_fig5_plot(fig5_data(), fn_info(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- aware_usage_plot(usage_data(), fn_info(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
@@ -216,9 +216,9 @@ amu_use_by_aware_server <- function(id) {
                     generateHorizontalLegends(legendCategory, "AWaRe categories", additionalElements = line_70_legend)
                 )
 
-                graph_height <- 30 * length(unique(fig5_data()$CountryTerritoryArea)) + 160
+                graph_height <- 30 * length(unique(usage_data()$CountryTerritoryArea)) + 160
 
-                includes_uk <- "GBR" %in% fig5_data()$COUNTRY
+                includes_uk <- "GBR" %in% usage_data()$COUNTRY
                 footnote <- fn_info()$footnote_text %>%
                     handle_img_uk_footnote_adjust(includes_uk)
 

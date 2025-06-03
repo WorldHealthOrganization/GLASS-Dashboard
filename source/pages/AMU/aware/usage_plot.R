@@ -41,7 +41,13 @@ get_base_data <- function() {
             AWR == "R" ~ "Reserve",
             TRUE ~ "Not classified/Not recommended"
         )) %>%
-        replace_na(list(AWR = "N", AWR_NAME = "Not classified/Not recommended"))
+        replace_na(list(AWR = "N", AWR_NAME = "Not classified/Not recommended")) %>%
+        mutate(COLOR = case_when(
+            AWR == "A" ~ "#53AF32",
+            AWR == "W" ~ "#FFCC00",
+            AWR == "R" ~ "#E30614",
+            AWR == "N" ~ "#9A9A9A"
+        ))
 
     # set order of stacked bar chart
     DATA_AWR$AWR_NAME <- factor(DATA_AWR$AWR_NAME, levels = c("Access", "Watch", "Reserve", "Not classified/Not recommended"))
@@ -49,10 +55,10 @@ get_base_data <- function() {
     return(DATA_AWR)
 }
 
-amc_fig5_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALSE) {
+aware_usage_plot_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALSE) {
     filtered_data <- filtered_data %>%
         append_hover_text_to_data("AWR_NAME")
-  
+
     all_ctas <- filtered_data %>%
         select(CountryTerritoryArea) %>%
         distinct()
@@ -91,7 +97,7 @@ amc_fig5_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALS
     return(filtered_data)
 }
 
-amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+aware_usage_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
     tmpDF <- tmpDF %>%
         left_join(fn_info$footnote_titles, by = c("COUNTRY", "YEAR")) %>%
         mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
