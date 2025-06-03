@@ -140,10 +140,10 @@ hoverDIDformat <- function(country, year, groupname, did) {
     )
 }
 
-hoverDIDPropformat <- function(country, year, groupname, did, prop) {
+hoverDIDPropformat <- function(country, year, groupname, did, prop, consumptiontype = "antibiotics") {
     getHoverTemplate(
         paste0(country, ", ", year),
-        paste0(groupname, ": ", formatDecimalAsText(did), " DDD/1000 inh./day (", formatDecimalAsText(prop), "% of antibiotics use)")
+        paste0(groupname, ": ", formatDecimalAsText(did), " DDD/1000 inh./day (", formatDecimalAsText(prop), "% of ", consumptiontype, " use)")
     )
 }
 
