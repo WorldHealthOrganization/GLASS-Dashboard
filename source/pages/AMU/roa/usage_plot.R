@@ -15,35 +15,14 @@
 #
 #
 
-roa_usage_plot_data <- function(Countrydta, dat, fn_c, DS) {
-    # Preparing the dataset for ggplot
-    DATA_ROA <- dat %>%
-        # to filter the data for the report
-        inner_join(DS) %>%
-        # for the dashboard you will filter based on the selected year
-        filter(am_groups %like% "Antibacterials") %>%
-        group_by(COUNTRY, YEAR) %>%
-        dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR, ROA, TOTAL_DDD) %>%
-        dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
-        ungroup() %>%
-        mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
-        select(COUNTRY, ROA, DDD, DID, PROP) %>%
-        mutate(ROA_NAME = case_when(
-            ROA == "O" ~ "Oral",
-            ROA == "P" ~ "Parenteral",
-            ROA == "I" ~ "Inhalation",
-            ROA == "R" ~ "Rectal"
-        )) %>%
-        left_join(Countrydta, by = c("COUNTRY" = "Iso3")) %>%
-        select(COUNTRY, CountryTerritoryArea, ROA_NAME, WHORegionName, PROP, DID)
+roa_usage_plot_data <- function(base_data, fn_c) {
+    baseDF <- base_data()
 
     # create row for Region to be included on plotly
-    tmpDF <- DATA_ROA[FALSE, ]
-    regions <- unique(DATA_ROA$WHORegionName)
+    tmpDF <- baseDF[FALSE, ]
+    regions <- unique(baseDF$WHORegionName)
     for (RegionName in regions[!is.na(regions)]) {
-        cRegionGroupDF <- DATA_ROA %>% filter(WHORegionName == RegionName)
+        cRegionGroupDF <- baseDF %>% filter(WHORegionName == RegionName)
         tmpDF <- rbind(tmpDF, cRegionGroupDF)
     }
 

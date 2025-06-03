@@ -34,8 +34,44 @@ amu_use_roa_server <- function(id) {
             "#DFDD79" = "Rectal"
         )
 
+        base_data <- reactive({
+            # Preparing the dataset for ggplot
+            DATA_ROA <- reactive_vals$data_filtered() %>%
+                # to filter the data for the report
+                inner_join(reactive_vals$DS()) %>%
+                # for the dashboard you will filter based on the selected year
+                filter(am_groups %like% "Antibacterials") %>%
+                group_by(COUNTRY, YEAR) %>%
+                dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
+                ungroup() %>%
+                group_by(COUNTRY, YEAR, ROA, TOTAL_DDD) %>%
+                dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
+                ungroup() %>%
+                mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
+                select(COUNTRY, ROA, DDD, DID, PROP) %>%
+                filter(ROA %in% c("O", "P", "I", "R")) %>%
+                mutate(ROA_NAME = case_when(
+                    ROA == "O" ~ "Oral",
+                    ROA == "P" ~ "Parenteral",
+                    ROA == "I" ~ "Inhalation",
+                    ROA == "R" ~ "Rectal"
+                )) %>%
+                mutate(COLOR = case_when(
+                    ROA_NAME == "Oral" ~ "#89B9E1",
+                    ROA_NAME == "Parenteral" ~ "#869876",
+                    ROA_NAME == "Inhalation" ~ "#D37F58",
+                    ROA_NAME == "Rectal" ~ "#DFDD79"
+                )) %>%
+                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
+                select(COUNTRY, CountryTerritoryArea, ROA_NAME, COLOR, WHORegionName, PROP, DID)
+
+            return(DATA_ROA)
+        })
+
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ROA_NAME")
+
         usage_plot_data <- reactive({
-            roa_usage_plot_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), reactive_vals$fn_titles(), reactive_vals$DS())
+            roa_usage_plot_data(base_data, reactive_vals$fn_titles())
         })
 
         output[["usage_plot-legend"]] <- renderUI({
