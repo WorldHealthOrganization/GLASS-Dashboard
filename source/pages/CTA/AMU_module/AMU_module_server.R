@@ -132,6 +132,23 @@ AMU_module_server <- function(id, cta_select) {
                     left_join(atc_classification, by = c("ATC3" = "CODE")) %>%
                     select(-c(NAME, LEVEL))
             })
+            
+            Atc4 <- reactive({
+              data <- amcFiltered() %>%
+                filter(am_groups == amGroupsAvailable[input$antimicrobial_select]) %>%
+                mutate(ATC4 = substr(ATC5, 1, 5)) %>%
+                group_by(COUNTRY, YEAR) %>%
+                dplyr::mutate(TOTAL_DID = sum(DID)) %>%
+                ungroup() %>%
+                group_by(COUNTRY, YEAR, ATC4, TOTAL_DID) %>%
+                dplyr::summarise(DID = sum(DID)) %>%
+                ungroup() %>%
+                mutate(PROP = 100 * DID / TOTAL_DID) %>%
+                left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
+                select(-c(NAME, LEVEL))
+              
+              data
+            })
 
             amcConsuptionAdministration <- reactive({
                 amcFiltered() %>%
@@ -566,6 +583,136 @@ AMU_module_server <- function(id, cta_select) {
 
                 fig
             }
+            
+            atc4Plot <- function(download = FALSE, isPDF = FALSE) {
+              # generate hover template
+              data <- ATC4PlotData() %>%
+                mutate(
+                  hovertext = hoverDIDPropformat(YEAR, ATC_NAME, DID, PROP, "antimicrobials", groupLineBreak = TRUE),
+                  assure_names = 0
+                )
+              
+              colorOrder <- ATC4ColourData() %>%
+                select(COLOR) %>%
+                unlist() %>%
+                as.vector()
+              
+              # graph ranges
+              yearMin <- min(g_yearRange) - 0.5
+              yearMax <- max(g_yearRange) + 0.5
+              
+              TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
+              AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
+              
+              plot_height <- NULL
+              plot_width <- NULL
+              if (isPDF) {
+                plot_height <- P_PDF_PLOT_H
+                plot_width <- P_PDF_PLOT_W
+                TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
+                AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
+              }
+              
+              # generate graph
+              fig <- plot_ly(data,
+                             x = ~YEAR,
+                             y = ~DID,
+                             color = ~ATC4,
+                             colors = colorOrder,
+                             type = "bar",
+                             height = plot_height, width = plot_width,
+                             hoverinfo = ~hovertext,
+                             hovertemplate = ~hovertext,
+                             hoverlabel = list(
+                               bgcolor = "white",
+                               color = "black",
+                               font = list(
+                                 family = P_FONT_FAMILY,
+                                 size = TICK_FONTSIZE - 2
+                               )
+                             )
+              ) %>%
+                add_trace(x = ~YEAR, y = ~assure_names) %>%
+                layout(
+                  barmode = "stack", showlegend = FALSE,
+                  bargap = 0.6,
+                  xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
+                  yaxis = list(
+                    showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black",
+                    title = list(text = "DDD/1000 inh./day", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)),
+                    tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY)
+                  ),
+                  hoverlabel = list(align = "left")
+                ) %>%
+                config(displayModeBar = FALSE)
+              fig
+            }
+            
+            atc4PercentagePlot <- function(download = FALSE, isPDF = FALSE) {
+                # generate hover template
+                data <- ATC4PlotData() %>%
+                    mutate(
+                        hovertext = hoverPropDIDformat(YEAR, ATC_NAME, PROP, "antimicrobials", DID)
+                    )
+                
+                colorOrder <- ATC4ColourData() %>%
+                    select(COLOR) %>%
+                    unlist() %>%
+                    as.vector()
+
+                # graph ranges
+                yearMin <- min(g_yearRange) - 0.5
+                yearMax <- max(g_yearRange) + 0.5
+
+                TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
+                AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
+
+                plot_height <- NULL
+                plot_width <- NULL
+                if (isPDF) {
+                    plot_height <- P_PDF_PLOT_H
+                    plot_width <- P_PDF_PLOT_W
+                    TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
+                    AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
+                }
+
+                # generate graph
+                fig <- plot_ly(data,
+                    x = ~YEAR,
+                    y = ~PROP,
+                    color = ~ATC4,
+                    colors = colorOrder,
+                    type = "bar",
+                    height = plot_height, width = plot_width,
+                    hoverinfo = ~hovertext,
+                    hovertemplate = ~hovertext,
+                    hoverlabel = list(
+                        bgcolor = "white",
+                        color = "black",
+                        font = list(
+                            family = P_FONT_FAMILY,
+                            size = TICK_FONTSIZE - 2
+                        )
+                    )
+                ) %>%
+                    layout(
+                        barmode = "stack", showlegend = FALSE,
+                        bargap = 0.6,
+                        xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
+                        yaxis = list(
+                            showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black",
+                            title = list(text = "Percentage (%)", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)),
+                            tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY),
+                            dtick = 20, tick0 = 0,
+                            tickmode = "linear",
+                            range = c(0, 100)
+                        ),
+                        hoverlabel = list(align = "left")
+                    ) %>%
+                    config(displayModeBar = FALSE)
+
+                fig
+            }
 
             # Use by route of administration
             routeOfAdminPlot <- function(download = FALSE, isPDF = FALSE) {
@@ -898,6 +1045,13 @@ AMU_module_server <- function(id, cta_select) {
                         uiOutput(ns("consumptionAntiBSubGroups"))
                     ),
                     generateAMCSectionLayout(
+                      "plot-cta-amc-atc4",
+                      "Use by pharmacological subgroup (ATC4)",
+                      "",
+                      ns("plot_cta_amc_atc4_dl"),
+                      uiOutput(ns("atc4Section"))
+                    ),
+                    generateAMCSectionLayout(
                         "plot-cta-amc-rotueofadmin",
                         "Use by route of administration",
                         HTML("Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Use of oral formulations is a surrogate for use in the community (i.e., outside hospitals). Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages, for example avoidance of risks associated with vascular access lines (infections, thrombosis) and avoidance of hospitalization. Countries with a high relative use of parenteral antibiotics (e.g., >15-20%) should investigate the underlying reasons since it may reflect inappropriate use of parenteral antibiotics which could be a target for antibiotic stewardship interventions.
@@ -1227,6 +1381,136 @@ AMU_module_server <- function(id, cta_select) {
 
             output$consumptionAntiBSubGroupsPercentage <- renderPlotly({
                 atc3PercentagePlot()
+            })
+            
+            # ATC4 section
+            
+            ATC4TableData <- reactive({
+              data <- Atc4() %>%
+                filter(YEAR == max(Atc4()$YEAR)) %>%
+                select(ATC_NAME, DID, PROP) %>%
+                mutate(
+                  DID = case_when(DID < 0 ~ 0, TRUE ~ DID),
+                  PROP = case_when(PROP < 0 ~ 0, TRUE ~ PROP)
+                ) %>%
+                mutate( # Handle text formatting
+                  DID = formatDecimalAsText(DID),
+                  PROP = formatDecimalAsText(PROP, 1)
+                ) %>%
+                arrange(desc(DID))
+              
+              data
+            })
+            
+            ATC4ColourData <- reactive({
+              baseDF <- ATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
+              baseDF[!duplicated(baseDF$ATC4), ] %>%
+                arrange(ATC4)
+            })
+            
+            ATC4PlotData <- reactive({
+              data <- Atc4()
+              
+              if (input$antimicrobial_select == "Antibiotics") {
+                other_atcs <- Atc4() %>%
+                  group_by(ATC_NAME) %>%
+                  summarise(DID = sum(DID), PROP = sum(PROP)) %>%
+                  ungroup() %>%
+                  arrange(desc(DID)) %>% 
+                  mutate(id = row_number()) %>%
+                  filter(id >= 12) %>%
+                  pull(ATC_NAME)
+                
+                data <- data %>%
+                  mutate(
+                    ATC_NAME = ifelse(ATC_NAME %in% other_atcs, "Other", ATC_NAME),
+                    ATC4 = ifelse(ATC_NAME == "Other", "Other", ATC4)
+                  )
+              }
+              
+              data
+            })
+            
+            output$atc4Section <- renderUI({
+              div(
+                selectInput(
+                  ns("antimicrobial_select"), 
+                  "Antimicrobial class",
+                  names(amGroupsAvailable)
+                ),
+                uiOutput(ns("ATC4Outputs")),
+              )
+            })
+            
+            output$ATC4Outputs <- renderUI({
+              # Handle no data display
+              shiny::validate(errorClass = "no-data-plot", need(
+                (nrow(Atc4()) != 0),
+                "No data for selected filters"
+              ))
+              
+              max_year <- max(g_yearRange)
+              
+              tableFootnoteText <- ""
+              if (" NR" %in% consumptionATC3TableData()$DID) {
+                tableFootnoteText <- "NR: Not reported"
+              }
+              
+              div(
+                class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
+                div(
+                  style = "width: 47%;",
+                  div(class = "section-head-sub", paste0("Use of Antimicrobial by subgroup (ATC4) in ", max_year)),
+                  dataTableOutput(ns("ATC4Table")),
+                  tags$p(tableFootnoteText)
+                ),
+                div(
+                  style = "width: 47%;",
+                  div(class = "section-head-sub", paste0("Use of Antimicrobial by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
+                  div(
+                    class = "mt-5", style = "padding-bottom: 20px;",
+                    uiOutput(ns("ATC4Legend"))
+                  ),
+                  div("Fig.a DDD per 1000 inhabitants per day"),
+                  plotlyOutput(ns("ATC4Plot"), height = 300),
+                  div(style = "padding-bottom: 30px;"),
+                  div("Fig.b Relative use (%) over total Antimicrobial use"),
+                  plotlyOutput(ns("ATC4PercentagePlot"), height = 300)
+                )
+              )
+            })
+            
+            output$ATC4Table <- renderDataTable({
+              data <- ATC4TableData()
+              
+              # Output
+              datatable(
+                data,
+                colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
+                options = list(
+                  dom = "t",
+                  ordering = FALSE,
+                  pageLength = nrow(data),
+                  columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1)))
+                ),
+                rownames = FALSE,
+                selection = "none"
+              )
+            })
+            
+            output$ATC4Legend <- renderUI({
+              legendCategory <- ATC4ColourData()$ATC_NAME
+              names(legendCategory) <- ATC4ColourData()$COLOR
+              
+              generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC3)", legendWrap = TRUE, legendSplit = TRUE)
+            })
+            
+            output$ATC4Plot <- renderPlotly({
+              atc4Plot()
+            })
+            
+            output$ATC4PercentagePlot <- renderPlotly({
+              atc4PercentagePlot()
             })
 
             # Use by route of administration
