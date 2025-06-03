@@ -52,7 +52,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 group_by(COUNTRY, am_groups, YEAR) %>%
                 dplyr::summarize(DDD = sum(DDD), DID = sum(DID)) %>%
                 ungroup() %>%
-                left_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
+                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
                 select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, WHORegionName) %>%
                 mutate(COLOR = case_when(
                     am_groups == "Antibacterials (ATC J01, A07AA, P01AB)" ~ "#4574C7",

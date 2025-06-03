@@ -27,10 +27,23 @@ amu_use_roa_ui <- function(id) {
 
     tagList(
         tags$script(HTML(discriptionJS_roa)),
-        generate_amu_section_layout(
-            id, "Use of antibiotics by route of administration",
-            tags$span(class = "amuRoaMore"),
-            uiOutput(ns("amc_fig4"), height = "100%")
+        NEW_generate_amu_section_layout(
+            id,
+            "Use of antibiotics by route of administration",
+            summary = tags$span(class = "amuRoaMore"),
+            plot_section_ui = tagList(
+                amu_plot_layout(
+                    ns("distribution_plot"),
+                    "Fig. 1. Distribution of antibiotic use by route of administration",
+                    sort_options = c("Alphabetical")
+                ),
+                amu_plot_layout(
+                    ns("usage_plot"),
+                    "Fig. 2. Antibiotic use by subgroup route of administration",
+                    with_legend = TRUE,
+                    with_footnotes = TRUE
+                )
+            )
         )
     )
 }
