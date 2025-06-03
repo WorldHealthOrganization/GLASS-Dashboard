@@ -17,7 +17,7 @@
 
 amu_use_by_aware_server <- function(id) {
     source("source/util/amu_utils.R")
-    source("source/pages/AMU/AMU_figs/AMU_fig5.R")
+    source("source/pages/AMU/aware/usage_plot.R")
     source("source/pages/AMU/AMU_figs/AMU_aware_proportion.R")
 
     moduleServer(id, function(input, output, session) {
