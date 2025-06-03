@@ -25,41 +25,36 @@ amu_use_roa_server <- function(id) {
         output$filters_bar <- renderUI({
             generateFilterBar(ns)
         })
-        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch))
+        reactive_vals <- amu_filter_reactive_values(input)
 
-        fig4_data <- reactive({
+        legendCategory <- c(
+            "#89B9E1" = "Oral",
+            "#869876" = "Parenteral",
+            "#D37F58" = "Inhalation",
+            "#DFDD79" = "Rectal"
+        )
+
+        usage_plot_data <- reactive({
             roa_usage_plot_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), reactive_vals$fn_titles(), reactive_vals$DS())
         })
 
-        output$amc_fig4 <- renderUI({
+        output[["usage_plot-legend"]] <- renderUI({
+            generateHorizontalLegends(legendCategory, "Routes of administration", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+        })
+
+        output[["usage_plot-footnotes"]] <- renderUI({
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text())
+            )
+        })
+
+        output[["usage_plot-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
 
-            legendCategory <- c(
-                "#89B9E1" = "Oral",
-                "#869876" = "Parenteral",
-                "#D37F58" = "Inhalation",
-                "#DFDD79" = "Rectal"
-            )
-
-            legendElements <- generateHorizontalLegends(legendCategory, "Routes of administration", additionalTextStyle = "white-space: normal;", legendWrap = TRUE)
-            showDIDPlot <- input$display_switch
-
-            div(
-                style = "display: flex; flex-wrap: wrap;",
-                div(
-                    class = "col-md-9",
-                    roa_usage_plot(fig4_data(), blankFN, showDIDPlot)
-                ),
-                div(
-                    class = "col-md-3",
-                    legendElements
-                ),
-                div(
-                    class = "amc-plot-footer",
-                    fn_plot_html(reactive_vals$fn_text())
-                )
-            )
+            showDIDPlot <- input[["usage_plot-use_did"]]
+            roa_usage_plot(usage_plot_data(), blankFN, showDIDPlot)
         })
 
         # Download data
@@ -68,7 +63,7 @@ amu_use_roa_server <- function(id) {
                 return(paste0("plot-amu_route-of-administration_", as.numeric(Sys.time()), ".csv"))
             },
             content = function(con) {
-                fig_dat <- fig4_data()
+                fig_dat <- usage_plot_data()
                 dat <- fig_dat %>%
                     select(
                         WHORegionName, COUNTRY, CountryTerritoryArea,
@@ -87,7 +82,7 @@ amu_use_roa_server <- function(id) {
                 return(paste0("plot-amu_route-of-administration_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- roa_usage_plot(fig4_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- roa_usage_plot(usage_plot_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
@@ -102,9 +97,9 @@ amu_use_roa_server <- function(id) {
                 )
                 legendElements <- generateHorizontalLegends(legendCategory, "Routes of administration")
 
-                graph_height <- 30 * length(unique(fig4_data()$CountryTerritoryArea)) + 160
+                graph_height <- 30 * length(unique(usage_plot_data()$CountryTerritoryArea)) + 160
 
-                includes_uk <- "GBR" %in% fig4_data()$COUNTRY
+                includes_uk <- "GBR" %in% usage_plot_data()$COUNTRY
                 footnote <- reactive_vals$fn_text() %>%
                     handle_img_uk_footnote_adjust(includes_uk)
 
