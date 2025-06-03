@@ -1498,11 +1498,15 @@ AMU_module_server <- function(id, cta_select) {
               )
             })
             
-            output$ATC4Legend <- renderUI({
+            ATC4Legend <- reactive({
               legendCategory <- ATC4ColourData()$ATC_NAME
               names(legendCategory) <- ATC4ColourData()$COLOR
               
               generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC3)", legendWrap = TRUE, legendSplit = TRUE)
+            })
+            
+            output$ATC4Legend <- renderUI({
+              ATC4Legend()
             })
             
             output$ATC4Plot <- renderPlotly({
@@ -1739,8 +1743,10 @@ AMU_module_server <- function(id, cta_select) {
                     "Country selected" = country()
                 )
 
-                if (extraFilters != "") {
+                if (extraFilters == "route_filter") {
                     filters <- filters %>% c("Administration route filter" = input$du75)
+                } else if (extraFilters == "antimicrobial" ) {
+                    filters <- filters %>% c("Antimicrobial class filter" = input$antimicrobial_select)
                 }
 
                 data_dl_helper(con, dat, filters = filters, fn_df = NULL)
@@ -1793,6 +1799,23 @@ AMU_module_server <- function(id, cta_select) {
                     dat <- dat[, col_order]
 
                     amc_data_dl_helper(con, dat)
+                }
+            )
+
+            output$plot_cta_amc_atc4_dl_data <- downloadHandler(
+                filename = function() {
+                    return(paste0("plot-cta-amc_Antimicrobial-subgroups_", country(), "_", as.numeric(Sys.time()), ".csv"))
+                },
+                content = function(con) {
+                    dat <- Atc4() %>%
+                        select(
+                            COUNTRY, YEAR, ATC4, ATC_NAME, DID, PROP
+                        )
+
+                    col_order <- c("COUNTRY", "YEAR", "ATC4", "ATC_NAME", "DID", "PROP")
+                    dat <- dat[, col_order]
+
+                    amc_data_dl_helper(con, dat, extraFilters = "antimicrobial")
                 }
             )
 
@@ -1939,6 +1962,63 @@ AMU_module_server <- function(id, cta_select) {
                         filters = NULL, width = 1500, height = 400, legend = legendElements
                     )
                 }
+            )
+            
+            output$plot_cta_amc_atc4_dl_img <- downloadHandler(
+              filename = function() {
+                return(paste0("plot-cta-amc_antimicrobial-subgroups_", country(), "_", as.numeric(Sys.time()), ".png"))
+              },
+              content = function(con) {
+                atc4Plot <- atc4Plot(download = TRUE) %>%
+                  add_annotations(
+                    x = -0.09,
+                    y = 1.05,
+                    xref = "paper",
+                    yref = "paper",
+                    align = "left",
+                    xanchor = "left",
+                    yanchor = "bottom",
+                    text = "Fig.a DDD per 1000 inhabitants per day",
+                    showarrow = FALSE,
+                    font = list(
+                      size = P_GRAPH_TITLE_FONTSIZE,
+                      family = P_FONT_FAMILY
+                    )
+                  ) %>%
+                  layout(
+                    margin = list(t = 75)
+                  )
+                
+                atc4PercentagePlot <- atc4PercentagePlot(download = TRUE) %>%
+                  add_annotations(
+                    x = -0.09,
+                    y = 1.05,
+                    xref = "paper",
+                    yref = "paper",
+                    align = "left",
+                    xanchor = "left",
+                    yanchor = "bottom",
+                    text = "Fig.b Relative use (%) over total antimicrobial use",
+                    showarrow = FALSE,
+                    font = list(
+                      size = P_GRAPH_TITLE_FONTSIZE,
+                      family = P_FONT_FAMILY
+                    )
+                  ) %>%
+                  layout(
+                    margin = list(t = 75)
+                  )
+                
+                fig <- subplot(atc4Plot, atc4PercentagePlot, titleX = TRUE, titleY = TRUE, margin = c(0.04, 0.04, 0, 0))
+                
+                legendElements <- ATC4Legend()
+                
+                g_getImageDownloader(fig, con,
+                                     plotTitle = appendLocName(paste0("Use by pharmacological subgroup (ATC4) - ", input$antimicrobial_select)),
+                                     fn = fn_add_index_version(),
+                                     filters = NULL, width = 1500, height = 400, legend = legendElements
+                )
+              }
             )
 
             output$plot_cta_amc_route_admin_dl_img <- downloadHandler(
