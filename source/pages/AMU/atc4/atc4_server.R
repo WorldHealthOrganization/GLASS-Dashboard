@@ -193,7 +193,7 @@ amu_use_by_atc4_server <- function(id) {
         })
 
         # Download data
-        output$plot_amu_dl_data <- downloadHandler(
+        output[["usage_plot-dl_data"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".csv"))
             },
@@ -213,7 +213,7 @@ amu_use_by_atc4_server <- function(id) {
         )
 
         # Download image
-        output$plot_amu_dl_img <- downloadHandler(
+        output[["usage_plot-dl_img"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".png"))
             },

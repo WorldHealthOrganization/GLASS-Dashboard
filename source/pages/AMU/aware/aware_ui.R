@@ -29,23 +29,27 @@ AMU_Use_By_Aware_UI <- function(id) {
         class_name = "amuAwareMore"
     )
 
+    awareClasses <- c("Access" = "A", "Watch" = "W", "Reserve" = "R", "Not classified/Not recommended" = "N")
+    sort_options <- c("Alphabetical", awareClasses)
+
     tagList(
         tags$script(HTML(discriptionJS_aware)),
-        generate_amu_section_layout(
-            id, "Use of antibiotics by AWaRe classification",
-            tags$span(class = "amuAwareMore"),
-            padding_bottom = 0, has_img_dl = FALSE, has_dat_dl = FALSE
-        ),
-        generate_amu_section_layout(
-            ns("proportion_volume"), uiOutput(ns("amu_aware_proportion_title")),
-            plot_ui = uiOutput(ns("amu_aware_proportion"), height = "100%"),
-            layout_type = 2
-        ),
-        generate_amu_section_layout(
-            ns("antibiotic_use_by"), uiOutput(ns("amc_fig5_title")),
-            plot_ui = uiOutput(ns("amc_fig5"), height = "100%"),
-            legend = uiOutput(ns("amc_fig5_legend")), footnotes = uiOutput(ns("amc_fig5_footnotes")),
-            layout_type = 3
+        NEW_generate_amu_section_layout(
+            id,
+            "Use of antibiotics by AWaRe classification",
+            summary = tags$span(class = "amuAwareMore"),
+            plot_section_ui = tagList(
+                amu_plot_layout(
+                    ns("proportion_volume"),
+                    "Fig. 1. Proportion of the volume of antibiotics reported",
+                    with_switch = TRUE
+                ),
+                amu_plot_layout(
+                    ns("usage_plot"),
+                    "Fig. 2. Antibiotic use by AWaRe classification",
+                    sort_options = sort_options
+                )
+            )
         ),
         generate_amu_section_layout(
             ns("time_series"), "Time series of antibiotic use by AWaRe",
