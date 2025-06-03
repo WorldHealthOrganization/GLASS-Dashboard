@@ -15,42 +15,11 @@
 #
 #
 
-am_classes_usage_plot_data <- function(Countrydta, dat, fn_c, DS, sort = "Alphabetical") {
-    data <- dat %>%
-        # to filter the data for the report
-        inner_join(DS) %>%
-        # for the dashboard you will filter based on the selected year
-        arrange(desc(YEAR)) %>%
-        group_by(COUNTRY, am_groups, YEAR) %>%
-        dplyr::summarize(DDD = sum(DDD), DID = sum(DID)) %>%
-        ungroup() %>%
-        left_join(Countrydta, by = c("COUNTRY" = "Iso3")) %>%
-        select(COUNTRY, am_groups, YEAR, DID)
-
-    # fill the countries that doesnt submit anything with NA
-    baseDF <- data %>% complete(
-        COUNTRY = unique(data$COUNTRY),
-        am_groups = unique(data$am_groups),
-        fill = list(
-            DID = NA
-        )
-    )
-
-    # get country information
-    baseDF <- baseDF %>%
-        left_join(Countrydta, by = c("COUNTRY" = "Iso3")) %>%
-        select(COUNTRY, am_groups, DID, CountryTerritoryArea, WHORegionName)
-
-    # add region as a row, so it shows on plotly
-    tmpDF <- baseDF[FALSE, ]
-    regions <- unique(baseDF$WHORegionName)
-    for (RegionName in regions[!is.na(regions)]) {
-        cRegionGroupDF <- baseDF %>% filter(WHORegionName == RegionName)
-        tmpDF <- rbind(tmpDF, cRegionGroupDF)
-    }
+am_classes_usage_plot_data <- function(base_data, fn_c, sort = "Alphabetical") {
+    baseDF <- base_data()
 
     # attach footnote letter to the country
-    tmpDF <- tmpDF %>%
+    tmpDF <- baseDF %>%
         left_join(fn_c, by = c("COUNTRY")) %>%
         mutate(
             CountryTerritoryAreaLabel =
@@ -217,35 +186,35 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
                 b = bottom_margin
             ),
             shapes = list(
-              list(
-                type = rect,
-                yref = "paper",
-                x0 = -1,
-                x1 = maxBounds,
-                y0 = 0,
-                y1 = 1,
-                line = list(
-                  color = "#818383",
-                  width = 1
-                ),
-                fillcolor = bg_color,
-                layer = "below"
-              )
+                list(
+                    type = rect,
+                    yref = "paper",
+                    x0 = -1,
+                    x1 = maxBounds,
+                    y0 = 0,
+                    y1 = 1,
+                    line = list(
+                        color = "#818383",
+                        width = 1
+                    ),
+                    fillcolor = bg_color,
+                    layer = "below"
+                )
             ),
             annotations = list(
-              text = sprintf("DDD/1000 inh./day"),
-              xref = "x2 domain",
-              yref = "paper",
-              x = 0.5,
-              y = xAxisTitle_loc,
-              showarrow = FALSE,
-              xanchor = "center",
-              yanchor = "top",
-              align = "center",
-              font = list(
-                family = P_FONT_FAMILY,
-                size = AXES_TITLE_FONTSIZE
-              )
+                text = sprintf("DDD/1000 inh./day"),
+                xref = "x2 domain",
+                yref = "paper",
+                x = 0.5,
+                y = xAxisTitle_loc,
+                showarrow = FALSE,
+                xanchor = "center",
+                yanchor = "top",
+                align = "center",
+                font = list(
+                    family = P_FONT_FAMILY,
+                    size = AXES_TITLE_FONTSIZE
+                )
             ),
             uniformtext = list(minsize = 14, mode = "overflow"),
             showlegend = FALSE,
@@ -263,51 +232,51 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
             # plot each 'point' of the median line in between each CTA bar.
             # Then need a second trace to fill the rest of the y-axis.
             add_trace(
-              y = seq(0.5, num_rows - 0.5, length = num_rows),
-              x = medianDID,
-              name = "median use",
-              type = "scatter",
-              mode = "lines",
-              line = list(
-                color = "black",
-                dash = "dash",
-                width = 1
-              ),
-              marker = list(color = "transparent"),
-              zorder = 0,
-              hovertemplate = medianHoverText
+                y = seq(0.5, num_rows - 0.5, length = num_rows),
+                x = medianDID,
+                name = "median use",
+                type = "scatter",
+                mode = "lines",
+                line = list(
+                    color = "black",
+                    dash = "dash",
+                    width = 1
+                ),
+                marker = list(color = "transparent"),
+                zorder = 0,
+                hovertemplate = medianHoverText
             ) %>%
             add_trace(
-              y = c(num_rows - 0.5, num_rows + 0.4, seq(num_rows + 0.4, num_rows + 0.5, length = num_rows - 2)),
-              x = medianDID,
-              name = "median use",
-              type = "scatter",
-              mode = "lines",
-              line = list(
-                color = "black",
-                dash = "2px,8px,8px,8px", # seamless merging of the two dashed lines (arbitrary numbers, just seems to work)
-                width = 1
-              ),
-              marker = list(color = "transparent"),
-              zorder = 0,
-              hovertemplate = medianHoverText
+                y = c(num_rows - 0.5, num_rows + 0.4, seq(num_rows + 0.4, num_rows + 0.5, length = num_rows - 2)),
+                x = medianDID,
+                name = "median use",
+                type = "scatter",
+                mode = "lines",
+                line = list(
+                    color = "black",
+                    dash = "2px,8px,8px,8px", # seamless merging of the two dashed lines (arbitrary numbers, just seems to work)
+                    width = 1
+                ),
+                marker = list(color = "transparent"),
+                zorder = 0,
+                hovertemplate = medianHoverText
             )
     } else {
         fig <- fig %>%
             add_trace(
-              y = c(0, 1.5),
-              x = medianDID,
-              name = "median use",
-              type = "scatter",
-              mode = "lines",
-              line = list(
-                color = "black",
-                dash = "dash",
-                width = 1
-              ),
-              marker = list(color = "transparent"),
-              zorder = 0,
-              hovertemplate = medianHoverText
+                y = c(0, 1.5),
+                x = medianDID,
+                name = "median use",
+                type = "scatter",
+                mode = "lines",
+                line = list(
+                    color = "black",
+                    dash = "dash",
+                    width = 1
+                ),
+                marker = list(color = "transparent"),
+                zorder = 0,
+                hovertemplate = medianHoverText
             )
     }
 
