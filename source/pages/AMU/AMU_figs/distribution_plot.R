@@ -19,8 +19,8 @@
 #'
 #' @return A plotly object representing the distribution plot.
 #'
-create_distribution_plot <- function(data, category_col, use_did = FALSE, sort_col = NULL) {
-    value_col <- if (use_did) "DID" else "PROP"
+create_distribution_plot <- function(data, category_col, value_col = "DID", sort_col = NULL) {
+    use_did <- value_col == "DID"
 
     data <- as.data.frame(data) %>%
         mutate(hovertext = sprintf(
@@ -50,7 +50,7 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE, sort_c
             !!sym(category_col), median, lower_quartile, upper_quartile, min, max
         ))
 
-    plot_height <- 100 * length(unique(data[[category_col]]))
+    plot_height <- 100 * length(unique(data[[category_col]])) + 200
 
 
     if (use_did) {
@@ -198,13 +198,23 @@ create_distribution_plot <- function(data, category_col, use_did = FALSE, sort_c
 }
 
 
-distribution_plot_server <- function(id, reactive_vals, plot_data, category_col, sort_col = NULL) {
+distribution_plot_server <- function(id,
+    reactive_vals,
+    plot_data,
+    category_col,
+    sort_col = NULL,
+    DID_column_name = "DID",
+    prop_column_name = "PROP"
+) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
 
         output$plot <- renderPlotly({
             req(reactive_vals$inputsReady(), !is.null(input$use_did))
-            create_distribution_plot(plot_data(), category_col, use_did = input$use_did, sort_col = sort_col)
+
+            value_col <- if (input$use_did) DID_column_name else prop_column_name
+
+            create_distribution_plot(plot_data(), category_col, value_col = value_col, sort_col = sort_col)
         })
     })
 }

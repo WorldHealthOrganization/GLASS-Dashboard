@@ -162,6 +162,8 @@ amu_use_by_atc4_server <- function(id) {
             return(baseDF)
         })
 
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC4", prop_column_name = "OVERALL_PROP")
+
         usage_plot_data <- reactive({
             atc4_usage_plot_data(base_data, reactive_vals$fn_titles())
         })
