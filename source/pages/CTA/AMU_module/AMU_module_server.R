@@ -1451,18 +1451,18 @@ AMU_module_server <- function(id, cta_select) {
               
               max_year <- max(g_yearRange)
               
-              tableFootnoteText <- ""
-              if (" NR" %in% consumptionATC3TableData()$DID) {
-                tableFootnoteText <- "NR: Not reported"
-              }
+              # tableFootnoteText <- ""
+              # if (" NR" %in% consumptionATC3TableData()$DID) {
+              #   tableFootnoteText <- "NR: Not reported"
+              # }
               
               div(
                 class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                 div(
                   style = "width: 47%;",
                   div(class = "section-head-sub", paste0("Use of Antimicrobial by subgroup (ATC4) in ", max_year)),
-                  dataTableOutput(ns("ATC4Table")),
-                  tags$p(tableFootnoteText)
+                  dataTableOutput(ns("ATC4Table"))
+                  #tags$p(tableFootnoteText)
                 ),
                 div(
                   style = "width: 47%;",
