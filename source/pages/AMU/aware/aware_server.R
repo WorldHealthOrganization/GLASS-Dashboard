@@ -15,6 +15,46 @@
 #
 #
 
+get_base_data <- function() {
+    DATA_AWR <- data_AMU %>%
+        filter(am_groups %like% "Antibacterials") %>%
+        mutate(ATC5 = case_when(
+            ATC5 == "J01AA08" & ROA == "O" ~ "J01AA08_O",
+            ATC5 == "J01AA08" & ROA == "P" ~ "J01AA08_P",
+            ATC5 == "J01XX01" & ROA == "O" ~ "J01XX01_O",
+            ATC5 == "J01XX01" & ROA == "P" ~ "J01XX01_P",
+            TRUE ~ ATC5
+        )) %>%
+        mutate(ATC5 = as.character(ATC5)) %>%
+        left_join(atc_aware, by = c("ATC5")) %>%
+        group_by(COUNTRY, AWR, YEAR) %>%
+        dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
+        ungroup() %>%
+        group_by(COUNTRY, YEAR) %>%
+        dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
+        mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
+        ungroup() %>%
+        select(COUNTRY, AWR, DID, DDD, PROP, YEAR) %>%
+        mutate(AWR_NAME = case_when(
+            AWR == "A" ~ "Access",
+            AWR == "W" ~ "Watch",
+            AWR == "R" ~ "Reserve",
+            TRUE ~ "Not classified/Not recommended"
+        )) %>%
+        replace_na(list(AWR = "N", AWR_NAME = "Not classified/Not recommended")) %>%
+        mutate(COLOR = case_when(
+            AWR == "A" ~ "#53AF32",
+            AWR == "W" ~ "#FFCC00",
+            AWR == "R" ~ "#E30614",
+            AWR == "N" ~ "#9A9A9A"
+        ))
+
+    # set order of stacked bar chart
+    DATA_AWR$AWR_NAME <- factor(DATA_AWR$AWR_NAME, levels = c("Access", "Watch", "Reserve", "Not classified/Not recommended"))
+
+    return(DATA_AWR)
+}
+
 amu_use_by_aware_server <- function(id) {
     source("source/util/amu_utils.R")
     source("source/pages/AMU/aware/usage_plot.R")
@@ -92,6 +132,9 @@ amu_use_by_aware_server <- function(id) {
             }
         )
 
+        # ------------ Distribution plot ------------
+
+        distribution_plot_server("distribution_plot", reactive_vals, filtered_data, "AWR_NAME")
 
         # ------------ AWaRe classification ------------
 

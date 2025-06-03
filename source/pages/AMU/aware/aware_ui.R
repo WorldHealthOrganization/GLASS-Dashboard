@@ -45,8 +45,13 @@ AMU_Use_By_Aware_UI <- function(id) {
                     with_switch = TRUE
                 ),
                 amu_plot_layout(
+                    ns("distribution_plot"),
+                    "Fig. 2. Distribution of antibiotic use by AWaRe classification",
+                    sort_options = c("Alphabetical")
+                ),
+                amu_plot_layout(
                     ns("usage_plot"),
-                    "Fig. 2. Antibiotic use by AWaRe classification",
+                    "Fig. 3. Antibiotic use by AWaRe classification",
                     sort_options = sort_options
                 )
             )
