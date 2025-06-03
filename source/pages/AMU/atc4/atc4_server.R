@@ -17,7 +17,7 @@
 
 amu_use_by_atc4_server <- function(id) {
     source("source/util/amu_utils.R")
-    source("source/pages/AMU/AMU_figs/AMU_atc4.R")
+    source("source/pages/AMU/atc4/usage_plot.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
@@ -136,37 +136,59 @@ amu_use_by_atc4_server <- function(id) {
                 ungroup() %>%
                 filter(ATC4 %in% input$atc4_select)
         })
-        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select, input$atc4_select), data_filtered)
 
-        atc4_fig_data <- reactive({
-            amu_atc4_data(reactive_vals$country_filtered(), data_filtered(), atc4Colors(), reactive_vals$fn_titles(), reactive_vals$DS())
+        reactive_vals <- amu_filter_reactive_values(input, input$atc4_select, data_filtered)
+
+        base_data <- reactive({
+            DATA_ATC4 <- data_filtered() %>%
+                inner_join(reactive_vals$DS()) %>%
+                ungroup() %>%
+                group_by(COUNTRY, YEAR) %>%
+                dplyr::mutate(TOTAL_DID = sum(DID)) %>%
+                ungroup() %>%
+                group_by(COUNTRY, YEAR, ATC4, TOTAL_DID, OVERALL_TOTAL_DID) %>%
+                dplyr::summarise(DID = sum(DID)) %>%
+                ungroup() %>%
+                mutate(OVERALL_PROP = (100 * DID) / OVERALL_TOTAL_DID) %>%
+                mutate(PROP = (100 * DID) / TOTAL_DID) %>%
+                left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
+                select(-c(NAME, LEVEL)) %>%
+                left_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
+
+            baseDF <- DATA_ATC4 %>%
+                left_join(atc4Colors(), by = "ATC4") %>%
+                select(COUNTRY, ATC4, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP, OVERALL_PROP)
+
+            return(baseDF)
         })
 
-        output$amu_atc4_fig <- renderUI({
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC4", prop_column_name = "OVERALL_PROP")
+
+        usage_plot_data <- reactive({
+            atc4_usage_plot_data(base_data, reactive_vals$fn_titles())
+        })
+
+        output[["usage_plot-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
 
-            legendDF <- atc4_fig_data()$data %>% distinct(ATC_NAME, COLOR)
+            showDIDPlot <- input[["usage_plot-use_did"]]
+
+            atc4_usage_plot(usage_plot_data(), blankFN, showDIDPlot)
+        })
+
+        output[["usage_plot-legend"]] <- renderUI({
+            legendDF <- usage_plot_data()$data %>% distinct(ATC_NAME, COLOR)
             legendCategory <- legendDF$ATC_NAME
             names(legendCategory) <- legendDF$COLOR
 
-            legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
-            showDIDPlot <- input$display_switch
+            generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+        })
 
+        output[["usage_plot-footnotes"]] <- renderUI({
             div(
-                style = "display: flex; flex-wrap: wrap;",
-                div(
-                    class = "col-md-9",
-                    amu_atc4_plot(atc4_fig_data(), blankFN, showDIDPlot)
-                ),
-                div(
-                    class = "col-md-3",
-                    legendElements
-                ),
-                div(
-                    class = "amc-plot-footer",
-                    fn_plot_html(reactive_vals$fn_text())
-                )
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text())
             )
         })
 
@@ -176,7 +198,7 @@ amu_use_by_atc4_server <- function(id) {
                 return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".csv"))
             },
             content = function(con) {
-                fig_dat <- atc4_fig_data()$data
+                fig_dat <- usage_plot_data()$data
                 dat <- fig_dat %>%
                     select(
                         WHORegionName, COUNTRY, CountryTerritoryArea,
@@ -196,22 +218,22 @@ amu_use_by_atc4_server <- function(id) {
                 return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amu_atc4_plot(atc4_fig_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- atc4_usage_plot(usage_plot_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
                     "Year" = input$year_select
                 )
 
-                legendDF <- atc4_fig_data()$data %>% distinct(ATC_NAME, COLOR)
+                legendDF <- usage_plot_data()$data %>% distinct(ATC_NAME, COLOR)
                 legendCategory <- legendDF$ATC_NAME
                 names(legendCategory) <- legendDF$COLOR
 
                 legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", legendWrap = TRUE)
 
-                graph_height <- 30 * length(unique((atc4_fig_data()$data)$CountryTerritoryArea)) + 160
+                graph_height <- 30 * length(unique((usage_plot_data()$data)$CountryTerritoryArea)) + 160
 
-                includes_uk <- "GBR" %in% atc4_fig_data()$data$COUNTRY
+                includes_uk <- "GBR" %in% usage_plot_data()$data$COUNTRY
                 footnote <- reactive_vals$fn_text() %>%
                     handle_img_uk_footnote_adjust(includes_uk)
 

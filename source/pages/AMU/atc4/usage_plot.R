@@ -15,26 +15,8 @@
 #
 #
 
-amu_atc4_data <- function(Countrydta, dat, colors, fn_c, DS) {
-    # Preparing the dataset for ggplot
-    DATA_ATC4 <- dat %>%
-        inner_join(DS) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR) %>%
-        dplyr::mutate(TOTAL_DID = sum(DID)) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR, ATC4, TOTAL_DID, OVERALL_TOTAL_DID) %>%
-        dplyr::summarise(DID = sum(DID)) %>%
-        ungroup() %>%
-        mutate(OVERALL_PROP = (100 * DID) / OVERALL_TOTAL_DID) %>%
-        mutate(PROP = (100 * DID) / TOTAL_DID) %>%
-        left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
-        select(-c(NAME, LEVEL)) %>%
-        left_join(Countrydta, by = c("COUNTRY" = "Iso3"))
-
-    baseDF <- DATA_ATC4 %>%
-        left_join(colors, by = "ATC4") %>%
-        select(COUNTRY, ATC4, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP, OVERALL_PROP)
+atc4_usage_plot_data <- function(base_data, fn_c) {
+    baseDF <- base_data()
 
     # create order for color and label
     colorOrder <- unique(baseDF$COLOR)
@@ -73,7 +55,7 @@ amu_atc4_data <- function(Countrydta, dat, colors, fn_c, DS) {
     return(dat)
 }
 
-amu_atc4_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+atc4_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
     tmpDF <- dat$data
     colorOrder <- dat$colors
 

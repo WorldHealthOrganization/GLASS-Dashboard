@@ -15,7 +15,7 @@
 #
 #
 
-atc3_usage_plot_data <- function(base_data, sort, sortByDID = FALSE, fn_c, DS) {
+atc3_usage_plot_data <- function(base_data, sort, sortByDID = FALSE, fn_c) {
     baseDF <- base_data()
 
     # add region row to be plotted in plotly as well

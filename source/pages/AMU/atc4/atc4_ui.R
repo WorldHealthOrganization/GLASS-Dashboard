@@ -26,10 +26,22 @@ amu_use_by_atc4_ui <- function(id) {
 
     tagList(
         tags$script(HTML(discriptionJS_atc4)),
-        generate_amu_section_layout(
-            id, "Use of antibiotics by chemical subgroups (ATC4)",
-            tags$span(class = "amuAtc4More"),
-            uiOutput(ns("amu_atc4_fig"), height = "100%")
+        NEW_generate_amu_section_layout(
+            id,
+            "Use of antibiotics by chemical subgroups (ATC4)",
+            summary = tags$span(class = "amuAtc4More"),
+            plot_section_ui = tagList(
+                amu_plot_layout(
+                    ns("distribution_plot"),
+                    "Fig. 1. Distribution of antibiotic use by subgroup (ATC4)"
+                ),
+                amu_plot_layout(
+                    ns("usage_plot"),
+                    "Fig. 2. Antibiotic use by subgroup (ATC4)",
+                    with_legend = TRUE,
+                    with_footnotes = TRUE
+                )
+            )
         ),
         generate_amu_section_layout(
             ns("time_series"), "Use of antibiotics by chemical subgroups (ATC4)",
