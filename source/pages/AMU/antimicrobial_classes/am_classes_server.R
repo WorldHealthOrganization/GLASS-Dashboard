@@ -17,8 +17,8 @@
 
 AMU_Antimicrobial_Classes_Server <- function(id) {
     source("source/util/amu_utils.R")
-    source("source/pages/AMU/AMU_figs/AMU_fig2.R")
     source("source/pages/AMU/antimicrobial_classes/usage_plot.R")
+    source("source/pages/AMU/AMU_figs/AMU_time_series_server.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
@@ -36,7 +36,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             )
         })
 
-        reactive_vals <- amu_filter_reactive_values(input, c(input$sort_select, input$antimicrobial_select))
+        reactive_vals <- amu_filter_reactive_values(input, input$antimicrobial_select)
 
         antimicrobial_class_data <- reactive({
             reactive_vals$data_filtered() %>%
@@ -51,6 +51,8 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         })
 
         fn_text_fig2 <- reactive({
+            req(reactive_vals$inputsReady())
+
             fig2_fn_data <- footnote_data_for_plot(antimicrobial_class_data(), reactive_vals$country_filtered())
             if (nrow(fig2_fn_data) == 0) {
                 fig2_fn_text <- blankFN
@@ -62,8 +64,9 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         })
 
         fig2_data <- reactive({
-            req(length(input$year_select) != 0)
+            req(reactive_vals$inputsReady())
 
+            sort <- input[["usage_plot-sort_select"]]
             # Handle different footnote case
             fig2_fn_data <- footnote_data_for_plot(antimicrobial_class_data(), reactive_vals$country_filtered())
             if (nrow(fig2_fn_data) == 0) {
@@ -72,31 +75,28 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 fig2_fn_titles <- get_footnote_titles(fig2_fn_data, fn_text_fig2())
             }
 
-            am_classes_usage_plot_data(reactive_vals$country_filtered(), antimicrobial_class_data(), fig2_fn_titles, reactive_vals$DS(), sort = input$sort_select)
+            am_classes_usage_plot_data(reactive_vals$country_filtered(), antimicrobial_class_data(), fig2_fn_titles, reactive_vals$DS(), sort = sort)
         })
 
-        output$amc_fig2_title <- renderUI({
+        # output$amc_fig2_title <- renderUI({
+        #     req(reactive_vals$inputsReady())
+
+        #     sprintf(
+        #         "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
+        #         input$year_select,
+        #         input$region_select
+        #     )
+        # })
+
+        output[["usage_plot-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
+            validate(errorClass = "no-data-plot", need(!is.null(fig2_data()) && nrow(fig2_data()) > 0, "No data for selected filters"))
 
-            sprintf(
-                "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
-                input$year_select,
-                input$region_select
-            )
+            am_classes_usage_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth)
         })
 
-        output$amc_fig2_legend <- renderUI({
-            req(reactive_vals$inputsReady())
 
-            div(
-                class = "d-flex justify-items-center",
-                style = "flex: 1 0 100%;",
-                div(class = "simple-legend-indicator", style = "border-bottom: 2px #313333 dashed; padding-right: 5px; height: 50%; width: 15px;"),
-                div(class = "simple-legend-text", "Median use")
-            )
-        })
-
-        output$amc_fig2_footnotes <- renderUI({
+        output[["usage_plot-footnotes"]] <- renderUI({
             req(reactive_vals$inputsReady())
 
             div(
@@ -105,18 +105,9 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             )
         })
 
-        output$amc_fig2 <- renderUI({
-            req(reactive_vals$inputsReady())
-            validate(errorClass = "no-data-plot", need(!is.null(fig2_data()) && nrow(fig2_data()) > 0, "No data for selected filters"))
-
-            div(
-                class = "pt-4 pr-4",
-                am_classes_usage_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth)
-            )
-        })
 
         # Download data
-        output[["total_antibiotic_use-plot_amu_dl_data"]] <- downloadHandler(
+        output[["usage_plot-dl_data"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_antimicrobials-classes_", as.numeric(Sys.time()), ".csv"))
             },
@@ -151,7 +142,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         )
 
         # Download image
-        output[["total_antibiotic_use-plot_amu_dl_img"]] <- downloadHandler(
+        output[["usage_plot-dl_img"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_antimicrobials-classes_", as.numeric(Sys.time()), ".png"))
             },

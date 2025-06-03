@@ -1220,7 +1220,7 @@ amu_plot_layout <- function(
         id = ns("wrapper"), style = sprintf("padding-bottom: %spx;", padding_bottom),
         div(class = "section-head-sub", title),
         div(
-            class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+            class = "d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 60px;",
             div(
                 class = "col-10",
                 plotlyOutput(ns("plot"), height = "100%")
