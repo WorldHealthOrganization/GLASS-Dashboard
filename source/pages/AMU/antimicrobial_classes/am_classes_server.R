@@ -72,7 +72,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 fig2_fn_titles <- get_footnote_titles(fig2_fn_data, fn_text_fig2())
             }
 
-            usage_plot_data(reactive_vals$country_filtered(), antimicrobial_class_data(), fig2_fn_titles, reactive_vals$DS(), sort = input$sort_select)
+            am_classes_usage_plot_data(reactive_vals$country_filtered(), antimicrobial_class_data(), fig2_fn_titles, reactive_vals$DS(), sort = input$sort_select)
         })
 
         output$amc_fig2_title <- renderUI({
@@ -111,7 +111,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
             div(
                 class = "pt-4 pr-4",
-                amc_fig2_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth)
+                am_classes_usage_plot(fig2_data(), blankFN, windowWidth = screenDims$windowWidth)
             )
         })
 
@@ -156,7 +156,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 return(paste0("plot-amu_antimicrobials-classes_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amc_fig2_plot(fig2_data(), blankFN, hasLegend = FALSE, windowWidth = screenDims$windowWidth, isDownload = TRUE)
+                fig <- am_classes_usage_plot(fig2_data(), blankFN, hasLegend = FALSE, windowWidth = screenDims$windowWidth, isDownload = TRUE)
 
                 filters <- list(
                     "Antimicrobial class" = input$antimicrobial_select,

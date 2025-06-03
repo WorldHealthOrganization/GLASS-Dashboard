@@ -15,7 +15,7 @@
 #
 #
 
-amc_fig2_data <- function(Countrydta, dat, fn_c, DS, sort = "Alphabetical") {
+am_classes_usage_plot_data <- function(Countrydta, dat, fn_c, DS, sort = "Alphabetical") {
     data <- dat %>%
         # to filter the data for the report
         inner_join(DS) %>%
@@ -74,22 +74,22 @@ amc_fig2_data <- function(Countrydta, dat, fn_c, DS, sort = "Alphabetical") {
     return(tmpDF)
 }
 
-amc_fig2_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NULL, isDownload = FALSE, isPDF = FALSE) {
+am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NULL, isDownload = FALSE, isPDF = FALSE) {
     req(windowWidth)
 
     plot_colors <- c(
-        "Antibiotics" = "#4574C7", 
-        "Antifungals" = "#EE7D31", 
-        "Antivirals" = "#00B050", 
-        "Antituberculosis medicines" = "#FF0000", 
+        "Antibiotics" = "#4574C7",
+        "Antifungals" = "#EE7D31",
+        "Antivirals" = "#00B050",
+        "Antituberculosis medicines" = "#FF0000",
         "Antimalarials" = "#9467BD"
     )
-    
+
     bg_colors <- c(
-        "Antibiotics" = "#ECF1F9", 
-        "Antifungals" = "#FEF2EA", 
-        "Antivirals" = "#E5F7ED", 
-        "Antituberculosis medicines" = "#FFE5E5", 
+        "Antibiotics" = "#ECF1F9",
+        "Antifungals" = "#FEF2EA",
+        "Antivirals" = "#E5F7ED",
+        "Antituberculosis medicines" = "#FFE5E5",
         "Antimalarials" = "#F1FAFA"
     )
 
@@ -138,12 +138,12 @@ amc_fig2_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NUL
     }
 
     tmpDF$DID[is.na(tmpDF$DID)] <- -1
-    
+
     am_group <- unique(tmpDF$am_groups)
-    
+
     bar_color <- plot_colors[which(amGroupsAvailable == am_group)]
     bg_color <- bg_colors[which(amGroupsAvailable == am_group)]
-    
+
     maxBounds <- ifelse(amGroupsAvailable["Antibiotics"] == am_group, upperBoundsFirstGraph, 20)
     tickFreq <- ifelse(amGroupsAvailable["Antibiotics"] == am_group, getGraphtick(upperBoundsFirstGraph), 5)
     showVline <- ifelse(amGroupsAvailable["Antibiotics"] == am_group, "lightgrey", "transparent")
@@ -161,7 +161,7 @@ amc_fig2_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NUL
     }
 
     x_tick_angle <- ifelse(isPDF, 90, 0)
-    
+
     # The median line needs to be a trace in order to have hover text.
     # However, there are issues with using a discrete y-axis (for the CTAs),
     # and a continuous y-axis (for a scatter graph with lines for median).
@@ -254,7 +254,7 @@ amc_fig2_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWidth = NUL
         config(
             displayModeBar = FALSE
         )
-    
+
     if (num_rows > 1) {
         fig <- fig %>%
             # Horrible hack to get hover on median line working well
