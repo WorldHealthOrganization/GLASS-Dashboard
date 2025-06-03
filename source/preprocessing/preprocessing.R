@@ -22,7 +22,7 @@ library(whomap)
 # Read from CSV -----------------------------------------------------------
 
 
-EI_Countrydta <- read.csv("data/AMR/EI_Countrydta_20250511.csv")
+EI_Countrydta <- read.csv("data/AMR/EI_Countrydta_20250602.csv")
 
 
 # Prepare data for use in dashboard ---------------------------------------

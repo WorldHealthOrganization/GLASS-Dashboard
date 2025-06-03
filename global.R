@@ -163,13 +163,13 @@ g_region_mapping <- readRDS("data/XMART/XMART_region_mapping.RDS")
 # AMU data loading --------------------------------------------------------
 
 
-data_AMU <- read.csv("data/AMU/data_AMC_20250512.csv")
+data_AMU <- read.csv("data/AMU/data_AMC_20250603.csv")
 data_Implementation <- read.csv("data/AMU/data_implementation_final_pdf.csv")
 atc_classification <- read.csv("data/AMU/atc_classification.csv") %>%
     mutate(ATC_NAME = str_replace_all(ATC_NAME, "\\?", "\u3b2"))
 atc_colors <- read.csv("data/AMU/atc_colors.csv")
 atc_aware <- read.csv("data/AMU/atc_aware.csv")
-amu_summary <- read.csv("data/AMU/data_summary_20240912.csv")
+amu_summary <- read.csv("data/AMU/data_summary_20250603.csv")
 amu_footnotes <- read.csv("data/AMU/footnotes_20240908.csv")
 data_income <- read.csv("data/AMU/data_income_20250511.csv")
 
