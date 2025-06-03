@@ -15,7 +15,7 @@
 #
 #
 
-amc_fig4_data <- function(Countrydta, dat, fn_c, DS) {
+roa_usage_plot_data <- function(Countrydta, dat, fn_c, DS) {
     # Preparing the dataset for ggplot
     DATA_ROA <- dat %>%
         # to filter the data for the report
@@ -75,7 +75,7 @@ amc_fig4_data <- function(Countrydta, dat, fn_c, DS) {
     return(tmpDF)
 }
 
-amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+roa_usage_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
     TICK_FONTSIZE <- case_when(
         isDownload ~ P_DL_TICK_FONTSIZE,
         isPDF ~ P_PDF_TICK_FONTSIZE,

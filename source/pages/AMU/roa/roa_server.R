@@ -28,7 +28,7 @@ amu_use_roa_server <- function(id) {
         reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch))
 
         fig4_data <- reactive({
-            amc_fig4_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), reactive_vals$fn_titles(), reactive_vals$DS())
+            roa_usage_plot_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), reactive_vals$fn_titles(), reactive_vals$DS())
         })
 
         output$amc_fig4 <- renderUI({
@@ -49,7 +49,7 @@ amu_use_roa_server <- function(id) {
                 style = "display: flex; flex-wrap: wrap;",
                 div(
                     class = "col-md-9",
-                    amc_fig4_plot(fig4_data(), blankFN, showDIDPlot)
+                    roa_usage_plot(fig4_data(), blankFN, showDIDPlot)
                 ),
                 div(
                     class = "col-md-3",
@@ -87,7 +87,7 @@ amu_use_roa_server <- function(id) {
                 return(paste0("plot-amu_route-of-administration_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amc_fig4_plot(fig4_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- roa_usage_plot(fig4_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
