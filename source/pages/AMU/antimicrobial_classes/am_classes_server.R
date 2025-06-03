@@ -18,33 +18,33 @@
 AMU_Antimicrobial_Classes_Server <- function(id) {
     source("source/util/amu_utils.R")
     source("source/pages/AMU/AMU_figs/AMU_fig2.R")
-    source("source/pages/AMU/AMU_figs/AMU_time_series_server.R")
+    source("source/pages/AMU/antimicrobial_classes/usage_plot.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
 
         output$filters_bar <- renderUI({
             generateFilterBar(
-                ns, 
-                has_switch = FALSE, 
+                ns,
+                has_switch = FALSE,
                 additional_filter = selectInput(
-                    ns("antimicrobial_select"), 
+                    ns("antimicrobial_select"),
                     "Antimicrobial class",
                     names(amGroupsAvailable)
                 ),
                 additional_filter_first = TRUE
             )
         })
-        
+
         reactive_vals <- amu_filter_reactive_values(input, c(input$sort_select, input$antimicrobial_select))
-        
+
         antimicrobial_class_data <- reactive({
             reactive_vals$data_filtered() %>%
                 filter(am_groups == amGroupsAvailable[input$antimicrobial_select])
         })
-        
+
         # ----- Total antibiotic use ---------
-        
+
         sort_options <- c("Alphabetical", "Total Use")
         output[["total_antibiotic_use-filters_bar"]] <- renderUI({
             generateFilterBar(ns, primary_filters = c(), has_switch = FALSE, sort_options = sort_options)
@@ -72,22 +72,22 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 fig2_fn_titles <- get_footnote_titles(fig2_fn_data, fn_text_fig2())
             }
 
-            amc_fig2_data(reactive_vals$country_filtered(), antimicrobial_class_data(), fig2_fn_titles, reactive_vals$DS(), sort = input$sort_select)
+            usage_plot_data(reactive_vals$country_filtered(), antimicrobial_class_data(), fig2_fn_titles, reactive_vals$DS(), sort = input$sort_select)
         })
-        
+
         output$amc_fig2_title <- renderUI({
-          req(reactive_vals$inputsReady())
-          
-          sprintf(
-              "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
-              input$year_select, 
-              input$region_select
-          )
+            req(reactive_vals$inputsReady())
+
+            sprintf(
+                "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
+                input$year_select,
+                input$region_select
+            )
         })
 
         output$amc_fig2_legend <- renderUI({
             req(reactive_vals$inputsReady())
-          
+
             div(
                 class = "d-flex justify-items-center",
                 style = "flex: 1 0 100%;",
@@ -95,14 +95,14 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 div(class = "simple-legend-text", "Median use")
             )
         })
-        
+
         output$amc_fig2_footnotes <- renderUI({
-          req(reactive_vals$inputsReady())
-          
-          div(
-              class = "amc-plot-footer",
-              fn_plot_html(fn_text_fig2())
-          )
+            req(reactive_vals$inputsReady())
+
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(fn_text_fig2())
+            )
         })
 
         output$amc_fig2 <- renderUI({
@@ -138,14 +138,14 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
                 # Generate fn, filters and csv export
                 amc_data_dl_helper(
-                  con, dat, input, fn_text_fig2(), 
-                  filters_override = purrr::compact(list(
-                      "Antimicrobial class" = input$antimicrobial_select,
-                      "Year" = input$year_select,
-                      "Region" = input$region_select,
-                      "Income" = input$income_select,
-                      "ATC4 Class" = input$atc4_select
-                  ))
+                    con, dat, input, fn_text_fig2(),
+                    filters_override = purrr::compact(list(
+                        "Antimicrobial class" = input$antimicrobial_select,
+                        "Year" = input$year_select,
+                        "Region" = input$region_select,
+                        "Income" = input$income_select,
+                        "ATC4 Class" = input$atc4_select
+                    ))
                 )
             }
         )
@@ -176,7 +176,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 )
             }
         )
-        
+
         # ----- Time series --------
 
         time_series_data <- reactive({
