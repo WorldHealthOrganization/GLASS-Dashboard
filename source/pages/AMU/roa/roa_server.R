@@ -17,7 +17,7 @@
 
 amu_use_roa_server <- function(id) {
     source("source/util/amu_utils.R")
-    source("source/pages/AMU/AMU_figs/AMU_fig4.R")
+    source("source/pages/AMU/roa/usage_plot.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
