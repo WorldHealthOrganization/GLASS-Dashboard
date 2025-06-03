@@ -133,7 +133,7 @@ AMU_module_server <- function(id, cta_select) {
                     select(-c(NAME, LEVEL))
             })
             
-            amcAtc4 <- reactive({
+            amuAtc4 <- reactive({
               data <- amcFiltered() %>%
                 filter(am_groups == amGroupsAvailable[input$antimicrobial_select]) %>%
                 mutate(ATC4 = substr(ATC5, 1, 5)) %>%
@@ -1386,8 +1386,8 @@ AMU_module_server <- function(id, cta_select) {
             # ATC4 section
             
             ATC4TableData <- reactive({
-              data <- amcAtc4() %>%
-                filter(YEAR == max(amcAtc4()$YEAR)) %>%
+              data <- amuAtc4() %>%
+                filter(YEAR == max(amuAtc4()$YEAR)) %>%
                 select(ATC_NAME, DID, PROP) %>%
                 mutate(
                   DID = case_when(DID < 0 ~ 0, TRUE ~ DID),
@@ -1409,10 +1409,10 @@ AMU_module_server <- function(id, cta_select) {
             })
             
             ATC4PlotData <- reactive({
-              data <- amcAtc4()
+              data <- amuAtc4()
               
               if (input$antimicrobial_select == "Antibiotics") {
-                other_atcs <- amcAtc4() %>%
+                other_atcs <- amuAtc4() %>%
                   group_by(ATC_NAME) %>%
                   summarise(DID = sum(DID), PROP = sum(PROP)) %>%
                   ungroup() %>%
@@ -1445,7 +1445,7 @@ AMU_module_server <- function(id, cta_select) {
             output$ATC4Outputs <- renderUI({
               # Handle no data display
               shiny::validate(errorClass = "no-data-plot", need(
-                (nrow(amcAtc4()) != 0),
+                (nrow(amuAtc4()) != 0),
                 "No data for selected filters"
               ))
               
@@ -1809,7 +1809,7 @@ AMU_module_server <- function(id, cta_select) {
                     return(paste0("plot-cta-amc_Antimicrobial-subgroups_", country(), "_", as.numeric(Sys.time()), ".csv"))
                 },
                 content = function(con) {
-                    dat <- amcAtc4() %>%
+                    dat <- amuAtc4() %>%
                         select(
                             COUNTRY, YEAR, ATC4, ATC_NAME, DID, PROP
                         )
