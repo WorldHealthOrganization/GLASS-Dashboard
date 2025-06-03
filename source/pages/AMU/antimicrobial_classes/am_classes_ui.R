@@ -21,10 +21,11 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
     ns <- NS(id)
 
     tagList(
-        generate_amu_section_layout(
-            id, "Use by antimicrobial classes",
-            HTML(
-              "GLASS collects AMU data for antibiotics (ATC classes J01, A07AA, P01AB).
+        NEW_generate_amu_section_layout(
+            id,
+            "Use by antimicrobial classes",
+            summary = HTML(
+                "GLASS collects AMU data for antibiotics (ATC classes J01, A07AA, P01AB).
               <br><br>GLASS also invites CTAs to report AMU data for other antimicrobials, notably: <br><ul>
               <li>antifungals (ATC class J02 'antimycotics for systemic use' and ATC class D01B 'antifungals for systemic use'), </li>
               <li>antivirals (ATC class J05 'antivirals for systemic use'), </li>
@@ -32,15 +33,22 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
               <li>antimalarials (ATC class P01AB)</li></ul>
               This section shows the total AMU by antimicrobial class expressed as DDD per 1,000 inhabitants per day. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes."
             ),
-            padding_bottom = 0, has_img_dl = FALSE, has_dat_dl = FALSE
-        ),
-        generate_amu_section_layout(
-            ns("total_antibiotic_use"), uiOutput(ns("amc_fig2_title")),
-            "",
-            plot_ui = uiOutput(ns("amc_fig2"), height = "100%"),
-            legend = uiOutput(ns("amc_fig2_legend")), 
-            footnotes = uiOutput(ns("amc_fig2_footnotes")),
-            layout_type = 3
+            plot_section_ui = tagList(
+                amu_plot_layout(
+                    ns("distribution_plot"),
+                    "Fig. 1. Distribution of antibiotic use antimicrobial class",
+                    with_legend = TRUE,
+                    with_switch = FALSE
+                ),
+                amu_plot_layout(
+                    ns("usage_plot"),
+                    "Fig. 2. Total use by antimicrobial class",
+                    with_legend = TRUE,
+                    with_footnotes = TRUE,
+                    with_switch = FALSE,
+                    sort_options = c("Alphabetical", "Total Use")
+                )
+            )
         ),
         generate_amu_section_layout(
             ns("time_series"), "Time series of antibiotic use",

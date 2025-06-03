@@ -104,6 +104,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
             jitter = 0.5,
             marker = list(size = 8),
             color = ~COLOR,
+            colors = unique(data$COLOR),
             hoveron = "points",
             hoverinfo = "text",
             text = ~hovertext,
@@ -210,9 +211,9 @@ distribution_plot_server <- function(id,
         ns <- session$ns
 
         output$plot <- renderPlotly({
-            req(reactive_vals$inputsReady(), !is.null(input$use_did))
+            req(reactive_vals$inputsReady())
 
-            value_col <- if (input$use_did) DID_column_name else prop_column_name
+            value_col <- if (is.null(input$use_did) || input$use_did) DID_column_name else prop_column_name
 
             create_distribution_plot(plot_data(), category_col, value_col = value_col, sort_col = sort_col)
         })
