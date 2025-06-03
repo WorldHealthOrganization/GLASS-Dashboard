@@ -55,11 +55,11 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 left_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
                 select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, WHORegionName) %>%
                 mutate(COLOR = case_when(
-                    am_groups == "Antibiotics" ~ "#4574C7",
-                    am_groups == "Antifungals" ~ "#EE7D31",
-                    am_groups == "Antivirals" ~ "#00B050",
-                    am_groups == "Antituberculosis medicines" ~ "#FF0000",
-                    am_groups == "Antimalarials" ~ "#9467BD",
+                    am_groups == "Antibacterials (ATC J01, A07AA, P01AB)" ~ "#4574C7",
+                    am_groups == "Antimycotics and antifungals for systemic use (J02, D01B)" ~ "#EE7D31",
+                    am_groups == "Antivirals for systemic use (ATC J05)" ~ "#00B050",
+                    am_groups == "Drugs for the treatment of tuberculosis (ATC J04A)" ~ "#FF0000",
+                    am_groups == "Antimalarials (ATC P01B)" ~ "#9467BD",
                     TRUE ~ "#FFFFFF"
                 ))
 

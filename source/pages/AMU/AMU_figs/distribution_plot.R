@@ -104,6 +104,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
             jitter = 0.5,
             marker = list(size = 8),
             color = ~COLOR,
+            colors = unique(data$COLOR),
             hoveron = "points",
             hoverinfo = "text",
             text = ~hovertext,
