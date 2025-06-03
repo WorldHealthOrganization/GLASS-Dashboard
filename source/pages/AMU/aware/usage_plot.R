@@ -15,44 +15,11 @@
 #
 #
 
-get_base_data <- function() {
-    DATA_AWR <- data_AMU %>%
-        filter(am_groups %like% "Antibacterials") %>%
-        mutate(ATC5 = case_when(
-            ATC5 == "J01AA08" & ROA == "O" ~ "J01AA08_O",
-            ATC5 == "J01AA08" & ROA == "P" ~ "J01AA08_P",
-            ATC5 == "J01XX01" & ROA == "O" ~ "J01XX01_O",
-            ATC5 == "J01XX01" & ROA == "P" ~ "J01XX01_P",
-            TRUE ~ ATC5
-        )) %>%
-        mutate(ATC5 = as.character(ATC5)) %>%
-        left_join(atc_aware, by = c("ATC5")) %>%
-        group_by(COUNTRY, AWR, YEAR) %>%
-        dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR) %>%
-        dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
-        mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
-        ungroup() %>%
-        select(COUNTRY, AWR, DID, DDD, PROP, YEAR) %>%
-        mutate(AWR_NAME = case_when(
-            AWR == "A" ~ "Access",
-            AWR == "W" ~ "Watch",
-            AWR == "R" ~ "Reserve",
-            TRUE ~ "Not classified/Not recommended"
-        )) %>%
-        replace_na(list(AWR = "N", AWR_NAME = "Not classified/Not recommended"))
 
-    # set order of stacked bar chart
-    DATA_AWR$AWR_NAME <- factor(DATA_AWR$AWR_NAME, levels = c("Access", "Watch", "Reserve", "Not classified/Not recommended"))
-
-    return(DATA_AWR)
-}
-
-amc_fig5_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALSE) {
+aware_usage_plot_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALSE) {
     filtered_data <- filtered_data %>%
         append_hover_text_to_data("AWR_NAME")
-  
+
     all_ctas <- filtered_data %>%
         select(CountryTerritoryArea) %>%
         distinct()
@@ -91,7 +58,7 @@ amc_fig5_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALS
     return(filtered_data)
 }
 
-amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+aware_usage_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
     tmpDF <- tmpDF %>%
         left_join(fn_info$footnote_titles, by = c("COUNTRY", "YEAR")) %>%
         mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))

@@ -16,7 +16,7 @@
 #
 
 amu_aware_proportion_data <- function(filtered_data) {
-    filtered_data <- filtered_data %>% 
+    filtered_data <- filtered_data %>%
         group_by(AWR_NAME) %>%
         summarise(
             n = n(),
@@ -27,23 +27,23 @@ amu_aware_proportion_data <- function(filtered_data) {
             n = n/nrow(filtered_data) * 100
         ) %>%
         arrange(n) %>%
-        rename("Percentage (%)" = n) 
-      
-    
+        rename("Percentage (%)" = n)
+
+
     # move "Not classified/Not recommended" to the end
     not_classified <- filtered_data %>%
       filter(AWR_NAME == "Not classified/Not recommended")
-    
+
     filtered_data <- filtered_data %>%
       filter(AWR_NAME != "Not classified/Not recommended")
 
     filtered_data <- bind_rows(not_classified, filtered_data)
-  
+
     return(filtered_data)
 }
 
 amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
-  
+
     tmpDF <- tmpDF %>%
         mutate(
             hovertext = getHoverTemplate(
@@ -55,7 +55,7 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
                 TRUE ~ as.character(AWR_NAME)
             )
         )
-  
+
     TICK_FONTSIZE <- case_when(
         isDownload ~ P_DL_TICK_FONTSIZE,
         isPDF ~ P_PDF_TICK_FONTSIZE,
@@ -68,10 +68,10 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
     )
 
     graph_height <- 120 * nrow(tmpDF)
-    
+
     x_axis_text <- "Percentage (%)"
     x_axis_tickvals <- seq(0, 100, by = 20)
-    
+
     fig <- plot_ly(
         tmpDF,
         x = ~`Percentage (%)`,
