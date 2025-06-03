@@ -53,7 +53,15 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 dplyr::summarize(DDD = sum(DDD), DID = sum(DID)) %>%
                 ungroup() %>%
                 left_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
-                select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, WHORegionName)
+                select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, WHORegionName) %>%
+                mutate(COLOR = case_when(
+                    am_groups == "Antibiotics" ~ "#4574C7",
+                    am_groups == "Antifungals" ~ "#EE7D31",
+                    am_groups == "Antivirals" ~ "#00B050",
+                    am_groups == "Antituberculosis medicines" ~ "#FF0000",
+                    am_groups == "Antimalarials" ~ "#9467BD",
+                    TRUE ~ "#FFFFFF"
+                ))
 
             # add region as a row, so it shows on plotly
             tmpDF <- data[FALSE, ]
@@ -65,6 +73,8 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
             return(tmpDF)
         })
+
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "WHORegionName")
 
         # ----- Total antibiotic use ---------
 
