@@ -269,7 +269,7 @@ AMU_time_series_plot_server <- function(
                         tickmode = "array",
                         fixedrange = TRUE,
                         autorange = FALSE,
-                        range = range(2015.75, 2022.25), # TODO get this from data
+                        range = range(2015.75, 2023.25), # TODO get this from data
                         tick0 = 2016,
                         dtick = 1,
                         mirror = TRUE,
