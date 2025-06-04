@@ -216,6 +216,7 @@ distribution_plot_server <- function(id,
 
         output$plot <- renderPlotly({
             req(reactive_vals$inputsReady())
+            validate(errorClass = "no-data-plot", need(nrow(plot_data()) > 0, "No data for selected filters"))
 
             value_col <- if (is.null(input$use_did) || input$use_did) DID_column_name else prop_column_name
 
