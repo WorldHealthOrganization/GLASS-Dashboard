@@ -55,6 +55,8 @@ formatBigNumber <- function(num, treatZeroAsNA = FALSE) {
         return("-")
     }
 
+    num <- as.numeric(num)
+
     if (is.na(num) || (treatZeroAsNA && num == 0)) {
         return("-")
     }
