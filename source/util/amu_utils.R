@@ -35,6 +35,19 @@ fn_plot_html <- function(fn) {
     ))
 }
 
+get_filter_info_text <- function(filtered_data, year, income, region) {
+    num_CTAs <- filtered_data$COUNTRY %>% unique() %>% length()
+
+    sprintf(
+        "reported in %s by %s %s %s %s",
+        year,
+        num_CTAs,
+        ifelse(income == "All", "", income),
+        ifelse(region == "All", "", region),
+        ifelse(num_CTAs == 1, "CTA", "CTAs")
+    ) %>% gsub("\\s{2,}", " ", .) # Replace 2 or more whitespace with 1 space.
+}
+
 amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, extraFN = FALSE, filters_override = NULL, isTimeSeries = FALSE) {
     # Footnote and filters
     if (is.null(footnote_text)) {
