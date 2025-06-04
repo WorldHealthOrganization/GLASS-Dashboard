@@ -42,7 +42,7 @@ AMU_Use_By_Aware_UI <- function(id) {
                 amu_plot_layout(
                     ns("proportion_volume"),
                     "Fig. 1. Proportion of the volume of antibiotics reported",
-                    with_switch = TRUE
+                    with_switch = FALSE
                 ),
                 amu_plot_layout(
                     ns("distribution_plot"),
