@@ -173,6 +173,8 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
                     size = P_TICK_FONTSIZE,
                     family = P_FONT_FAMILY
                 ),
+                categoryorder = "array",
+                categoryarray = levels(data[[category_col]]),
                 fixedrange = TRUE
             ),
             margin = list(
