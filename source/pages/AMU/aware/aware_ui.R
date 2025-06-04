@@ -53,7 +53,8 @@ AMU_Use_By_Aware_UI <- function(id) {
                     ns("usage_plot"),
                     "Fig. 3. Antibiotic use by AWaRe classification",
                     sort_options = sort_options,
-                    with_legend = TRUE
+                    with_legend = TRUE,
+                    with_footnotes = TRUE
                 )
             )
         ),
