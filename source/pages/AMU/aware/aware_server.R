@@ -75,22 +75,25 @@ amu_use_by_aware_server <- function(id) {
             generateFilterBar(ns, has_switch = FALSE)
         })
 
+        plot_title_filter_info <- reactive({
+            req(reactive_vals$inputsReady())
+            get_filter_info_text(filtered_data(), input$year_select, input$income_select, input$region_select)
+        })
+
         # ------------ Proportion of volume ------------
 
         aware_proportion_data <- reactive({
             amu_aware_proportion_data(filtered_data())
         })
 
-        # output$amu_aware_proportion_title <- renderUI({
-        #     req(reactive_vals$inputsReady())
+        output[["proportion_volume-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 1. Proportion of the volume of antibiotics"
 
-        #     sprintf(
-        #         "Fig. 1. Proportion of the volume of antibiotics reported in %s by %s CTAs in %s",
-        #         input$year_select,
-        #         input$region_select,
-        #         ifelse(input$income_select == "All", "All income", input$income_select)
-        #     )
-        # })
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
+        })
 
         output[["proportion_volume-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())
@@ -136,6 +139,15 @@ amu_use_by_aware_server <- function(id) {
 
         distribution_plot_server("distribution_plot", reactive_vals, filtered_data, "AWR_NAME")
 
+        output[["distribution_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 2. Distribution of antibiotic use by AWaRe classification"
+
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
+        })
+
         # ------------ AWaRe classification ------------
 
         awareClasses <- c("Access" = "A", "Watch" = "W", "Reserve" = "R", "Not classified/Not recommended" = "N")
@@ -148,16 +160,14 @@ amu_use_by_aware_server <- function(id) {
             get_footnote_info(usage_data())
         })
 
-        # output$amc_fig5_title <- renderUI({
-        #     req(reactive_vals$inputsReady())
+        output[["usage_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 3. Antibiotic use by AWaRe classification"
 
-        #     sprintf(
-        #         "Antibiotic use by AWaRe classification in %s by %s CTAs in %s",
-        #         input$year_select,
-        #         input$region_select,
-        #         ifelse(input$income_select == "All", "All income", input$income_select)
-        #     )
-        # })
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
+        })
 
         output[["usage_plot-legend"]] <- renderUI({
             req(reactive_vals$inputsReady())

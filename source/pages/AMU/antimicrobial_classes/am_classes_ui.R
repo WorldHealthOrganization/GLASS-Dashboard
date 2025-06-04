@@ -36,13 +36,11 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
             plot_section_ui = tagList(
                 amu_plot_layout(
                     ns("distribution_plot"),
-                    "Fig. 1. Distribution of antibiotic use antimicrobial class",
                     with_legend = TRUE,
                     with_switch = FALSE
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),
-                    "Fig. 2. Total use by antimicrobial class",
                     with_legend = TRUE,
                     with_footnotes = TRUE,
                     with_switch = FALSE,

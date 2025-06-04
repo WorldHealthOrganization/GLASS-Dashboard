@@ -41,17 +41,14 @@ AMU_Use_By_Aware_UI <- function(id) {
             plot_section_ui = tagList(
                 amu_plot_layout(
                     ns("proportion_volume"),
-                    "Fig. 1. Proportion of the volume of antibiotics reported",
                     with_switch = FALSE
                 ),
                 amu_plot_layout(
                     ns("distribution_plot"),
-                    "Fig. 2. Distribution of antibiotic use by AWaRe classification",
                     sort_options = c("Alphabetical")
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),
-                    "Fig. 3. Antibiotic use by AWaRe classification",
                     sort_options = sort_options,
                     with_legend = TRUE,
                     with_footnotes = TRUE

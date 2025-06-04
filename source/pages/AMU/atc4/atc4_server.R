@@ -162,10 +162,34 @@ amu_use_by_atc4_server <- function(id) {
             return(baseDF)
         })
 
+
+        plot_title_filter_info <- reactive({
+            req(reactive_vals$inputsReady())
+            get_filter_info_text(base_data(), input$year_select, input$income_select, input$region_select)
+        })
+
+
         distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC4", prop_column_name = "OVERALL_PROP")
+        output[["distribution_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 1. Distribution of antibiotic use by subgroup (ATC4)"
+
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
+        })
 
         usage_plot_data <- reactive({
             atc4_usage_plot_data(base_data, reactive_vals$fn_titles())
+        })
+
+        output[["usage_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 2. Antibiotic use by subgroup (ATC4)"
+
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
         })
 
         output[["usage_plot-plot"]] <- renderPlotly({

@@ -32,12 +32,10 @@ amu_use_by_atc4_ui <- function(id) {
             summary = tags$span(class = "amuAtc4More"),
             plot_section_ui = tagList(
                 amu_plot_layout(
-                    ns("distribution_plot"),
-                    "Fig. 1. Distribution of antibiotic use by subgroup (ATC4)"
+                    ns("distribution_plot")
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),
-                    "Fig. 2. Antibiotic use by subgroup (ATC4)",
                     with_legend = TRUE,
                     with_footnotes = TRUE
                 )

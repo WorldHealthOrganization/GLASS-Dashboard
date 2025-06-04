@@ -74,7 +74,20 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             return(tmpDF)
         })
 
+        plot_title_filter_info <- reactive({
+            req(reactive_vals$inputsReady())
+            get_filter_info_text(base_data(), input$year_select, input$income_select, input$region_select)
+        })
+
         distribution_plot_server("distribution_plot", reactive_vals, base_data, "WHORegionName")
+        output[["distribution_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 1. Distribution of antibiotic use antimicrobial class"
+
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
+        })
 
         # ----- Total antibiotic use ---------
 
@@ -111,15 +124,14 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             am_classes_usage_plot_data(base_data, usage_plot_fn_titles, sort = sort)
         })
 
-        # output$amc_fig2_title <- renderUI({
-        #     req(reactive_vals$inputsReady())
+        output[["usage_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 2. Total use by antimicrobial class"
 
-        #     sprintf(
-        #         "Fig. 2. Total antibiotic use expressed as DDD in %s, %s CTA",
-        #         input$year_select,
-        #         input$region_select
-        #     )
-        # })
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
+        })
 
         output[["usage_plot-plot"]] <- renderPlotly({
             req(reactive_vals$inputsReady())

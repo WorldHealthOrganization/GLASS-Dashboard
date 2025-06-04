@@ -1206,7 +1206,7 @@ addHorizontalSpacing <- function(text) {
 
 amu_plot_layout <- function(
     id,
-    title,
+    title = NULL,
     with_legend = FALSE,
     with_footnotes = FALSE,
     with_download_controls = TRUE,
@@ -1218,7 +1218,13 @@ amu_plot_layout <- function(
 
     div(
         id = ns("wrapper"), style = sprintf("padding-bottom: %spx;", padding_bottom),
-        div(class = "section-head-sub", title),
+        div(class = "section-head-sub",
+            if (is.null(title)) {
+                uiOutput(ns("title"))
+            } else {
+                tags$span(title)
+            }
+        ),
         div(
             class = "d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 60px;",
             div(
