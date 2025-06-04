@@ -90,13 +90,36 @@ amu_use_by_atc3_server <- function(id) {
             baseDF
         })
 
+        plot_title_filter_info <- reactive({
+            req(reactive_vals$inputsReady())
+            get_filter_info_text(base_data(), input$year_select, input$income_select, input$region_select)
+        })
+
         distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC3")
+        output[["distribution_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 1. Distribution of antibiotic use by subgroup (ATC3)"
+
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
+        })
+
 
         fig3_data <- reactive({
             sort <- input[["usage_plot-sort_select"]]
             showDIDPlot <- input[["usage_plot-use_did"]]
             fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot, reactive_vals$fn_titles())
             list("data" = fig_data, colors = names(legendCategory))
+        })
+
+        output[["usage_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+            figure_title <- "Fig. 2. Antibiotic use by subgroup (ATC3)"
+
+            tags$span(
+                paste(figure_title, plot_title_filter_info())
+            )
         })
 
         output[["usage_plot-plot"]] <- renderPlotly({

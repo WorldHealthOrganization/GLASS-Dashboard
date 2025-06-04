@@ -33,12 +33,10 @@ AMU_Use_By_ATC3_UI <- function(id) {
             plot_section_ui = tagList(
                 amu_plot_layout(
                     ns("distribution_plot"),
-                    "Fig. 1. Distribution of antibiotic use by subgroup (ATC3)",
                     sort_options = c("Alphabetical")
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),
-                    "Fig. 2. Antibiotic use by subgroup (ATC3)",
                     with_legend = TRUE,
                     with_footnotes = TRUE,
                     sort_options = c("Alphabetical")
