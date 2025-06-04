@@ -44,8 +44,7 @@ AMU_Use_By_Aware_UI <- function(id) {
                     with_switch = FALSE
                 ),
                 amu_plot_layout(
-                    ns("distribution_plot"),
-                    sort_options = c("Alphabetical")
+                    ns("distribution_plot")
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),
