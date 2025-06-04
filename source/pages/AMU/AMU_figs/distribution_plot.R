@@ -72,13 +72,17 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
         sort_col <- category_col
     }
 
-    category_order <- data %>%
-        select({{ category_col }}, {{ sort_col }}) %>%
+    ordering_df <- data %>%
+        select({{ category_col }}, {{ sort_col }}, COLOR) %>%
         unique() %>%
         arrange(
             desc(data[[sort_col]] %>% unique() %>% unlist())
-        ) %>%
-        pull({{ category_col }})
+        )
+
+
+    category_order <- ordering_df[[category_col]] %>% unlist()
+    data[[category_col]] <- factor(data[[category_col]], levels = category_order)
+    color_order <- unique(ordering_df$COLOR) %>% unlist()
 
     plot <- plot_ly(
         showlegend = FALSE,
@@ -103,8 +107,8 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
             pointpos = 1, # move the points 1 unit above the line
             jitter = 0.5,
             marker = list(size = 8),
-            color = ~COLOR,
-            colors = unique(data$COLOR),
+            color = as.formula(sprintf("~%s", category_col)),
+            colors = color_order,
             hoveron = "points",
             hoverinfo = "text",
             text = ~hovertext,
@@ -170,7 +174,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
                     family = P_FONT_FAMILY
                 ),
                 categoryorder = "array",
-                categoryarray = category_order,
+                categoryarray = levels(data[[category_col]]),
                 fixedrange = TRUE
             ),
             margin = list(
