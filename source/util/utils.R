@@ -1212,7 +1212,7 @@ amu_plot_layout <- function(
     with_download_controls = TRUE,
     with_switch = TRUE,
     sort_options = NULL,
-    padding_bottom = 100
+    padding_bottom = 0
 ) {
     ns <- NS(id)
 
