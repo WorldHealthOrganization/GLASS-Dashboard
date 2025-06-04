@@ -79,7 +79,18 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             get_filter_info_text(base_data(), input$year_select, input$income_select, input$region_select)
         })
 
-        distribution_plot_server("distribution_plot", reactive_vals, base_data, "WHORegionName")
+        distribution_plot_data <- reactive({
+            req(reactive_vals$inputsReady())
+            dist_plot_data <- base_data()
+
+            if (input$region_select == "All") {
+                dist_plot_data$WHORegionName <- "Global"
+            }
+
+            return(dist_plot_data)
+        })
+
+        distribution_plot_server("distribution_plot", reactive_vals, distribution_plot_data, "WHORegionName")
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
             figure_title <- "Fig. 1. Distribution of antibiotic use antimicrobial class"
