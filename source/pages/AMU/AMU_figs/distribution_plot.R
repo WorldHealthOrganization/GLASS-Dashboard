@@ -16,10 +16,17 @@
 #' @param use_did If TRUE, uses DID as x axis values. If FALSE, uses PROP as x axis values.
 #' @param sort_col The name of the column to sort the categories by.
 #' If not specified, the plot will be sorted by `category_col`.
-#'
+#' @param global_quartile_data If not NULL, should be a list containing three numeric values:
+#' `lower_quartile`, `median`, and `upper_quartile`
 #' @return A plotly object representing the distribution plot.
 #'
-create_distribution_plot <- function(data, category_col, value_col = "DID", sort_col = NULL) {
+create_distribution_plot <- function(
+    data,
+    category_col,
+    value_col = "DID",
+    sort_col = NULL,
+    global_quartile_data = NULL
+) {
     use_did <- value_col == "DID"
 
     data <- as.data.frame(data) %>%
@@ -201,8 +208,38 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
                         color = "#C9C9C9",
                         width = 1
                     ),
-                    layer = "below"
-                )
+                    layer = "between"
+                ),
+                if (!is.null(global_quartile_data)) {
+                    list(
+                        type = "line",
+                        yref = "paper",
+                        x0 = global_quartile_data$median,
+                        x1 = global_quartile_data$median,
+                        y0 = 0,
+                        y1 = 1,
+                        line = list(
+                            color = "#9A9A9A",
+                            width = 3
+                        ),
+                        layer = "between"
+                    )
+                },
+                if (!is.null(global_quartile_data)) {
+                    list(
+                        type = "rect",
+                        yref = "paper",
+                        x0 = global_quartile_data$lower_quartile,
+                        x1 = global_quartile_data$upper_quartile,
+                        y0 = 0,
+                        y1 = 1,
+                        fillcolor = "#F5F5F5",
+                        line = list(
+                            color = "#F5F5F5"
+                        ),
+                        layer = "below"
+                    )
+                }
             )
         )
 
@@ -216,7 +253,8 @@ distribution_plot_server <- function(id,
     category_col,
     sort_col = NULL,
     DID_column_name = "DID",
-    prop_column_name = "PROP"
+    prop_column_name = "PROP",
+    global_quartile_data = NULL
 ) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
@@ -232,7 +270,17 @@ distribution_plot_server <- function(id,
                 input$sort_select
             }
 
-            create_distribution_plot(plot_data(), category_col, value_col = value_col, sort_col = sort_col)
+            if (!is.null(global_quartile_data)) {
+                global_quartile_data <- global_quartile_data()
+            }
+
+            create_distribution_plot(
+                plot_data(),
+                category_col,
+                value_col = value_col,
+                sort_col = sort_col,
+                global_quartile_data = global_quartile_data
+            )
         })
     })
 }
