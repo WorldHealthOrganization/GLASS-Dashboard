@@ -33,7 +33,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
         ))
 
     quartile_data <- data %>%
-        group_by(!!sym(category_col)) %>%
+        group_by(!!sym(category_col), COLOR) %>%
         summarize(
             min            = round(min(!!sym(value_col)), digits = 2),
             lower_quartile = round(quantile(!!sym(value_col), 0.25), digits = 2),
@@ -50,8 +50,7 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
             !!sym(category_col), median, lower_quartile, upper_quartile, min, max
         ))
 
-    plot_height <- 100 * length(unique(data[[category_col]])) + 200
-
+    plot_height <- max(300, (100 * length(unique(data[[category_col]]))) + 100)
 
     if (use_did) {
         maxDID <- max(quartile_data$max)
@@ -72,13 +71,21 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
         sort_col <- category_col
     }
 
-    ordering_df <- data %>%
-        select({{ category_col }}, {{ sort_col }}, COLOR) %>%
-        unique() %>%
-        arrange(
-            desc(data[[sort_col]] %>% unique() %>% unlist())
-        )
-
+    if (sort_col == "Median") {
+        ordering_df <- quartile_data %>%
+            select({{ category_col }}, median, COLOR) %>%
+            unique() %>%
+            arrange(
+                quartile_data$median %>% unique() %>% unlist()
+            )
+    } else {
+        ordering_df <- data %>%
+            select({{ category_col }}, {{ sort_col }}, COLOR) %>%
+            unique() %>%
+            arrange(
+                desc(data[[sort_col]] %>% unique() %>% unlist())
+            )
+    }
 
     category_order <- ordering_df[[category_col]] %>% unlist()
     data[[category_col]] <- factor(data[[category_col]], levels = category_order)
@@ -104,8 +111,8 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
             fillcolor = "rgba(0, 0, 0, 0)", # Hide the box fill by setting it to transparent
             line = list(color = "rgba(0, 0, 0, 0)"), # Hide the box line by setting it to transparent
             boxpoints = "all", # show all points for the category
-            pointpos = 1, # move the points 1 unit above the line
-            jitter = 0.5,
+            pointpos = 1.5, # move the points 1 unit above the line
+            jitter = 1,
             marker = list(size = 8),
             color = as.formula(sprintf("~%s", category_col)),
             colors = color_order,
@@ -219,6 +226,11 @@ distribution_plot_server <- function(id,
             validate(errorClass = "no-data-plot", need(nrow(plot_data()) > 0, "No data for selected filters"))
 
             value_col <- if (is.null(input$use_did) || input$use_did) DID_column_name else prop_column_name
+            sort_col <- if (is.null(input$sort_select) || input$sort_select == "Default" || input$sort_select == "Alphabetical") {
+                sort_col
+            } else {
+                input$sort_select
+            }
 
             create_distribution_plot(plot_data(), category_col, value_col = value_col, sort_col = sort_col)
         })
