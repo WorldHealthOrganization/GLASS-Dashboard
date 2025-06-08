@@ -33,15 +33,8 @@ penicillinsTable <- function(Countrydta, dat, fn_c) {
 
         DATA_AWR$ATC4 <- factor(DATA_AWR$ATC4, levels = c("J01CA", "J01CE", "J01CF", "J01CR"))
 
-        tmpDF <- DATA_AWR[FALSE, ]
-        regions <- unique(DATA_AWR$WHORegionName)
-        for (RegionName in regions[!is.na(regions)]) {
-            cRegionGroupDF <- DATA_AWR %>% filter(WHORegionName == RegionName)
-            tmpDF <- rbind(tmpDF, cRegionGroupDF)
-        }
-
         # attach footnote letter to the country
-        tmpDF <- tmpDF %>%
+        tmpDF <- DATA_AWR %>%
             left_join(fn_c, by = c("COUNTRY")) %>%
             mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
 

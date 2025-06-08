@@ -1202,10 +1202,6 @@ getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = 
     return(footnoteText)
 }
 
-addHorizontalSpacing <- function(text) {
-    return(paste0(text, "     "))
-}
-
 amu_plot_layout <- function(
     id,
     title = NULL,

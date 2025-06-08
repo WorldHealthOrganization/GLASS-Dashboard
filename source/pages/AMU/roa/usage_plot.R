@@ -18,21 +18,8 @@
 roa_usage_plot_data <- function(base_data, fn_c) {
     baseDF <- base_data()
 
-    # create row for Region to be included on plotly
-    tmpDF <- baseDF[FALSE, ]
-    regions <- unique(baseDF$WHORegionName)
-    for (RegionName in regions[!is.na(regions)]) {
-        cRegionGroupDF <- baseDF %>% filter(WHORegionName == RegionName)
-        tmpDF <- rbind(tmpDF, cRegionGroupDF)
-    }
-
-    # adding horizontal space inbetween legend, by adding spaces to data directly
-    tmpDF <- tmpDF %>% mutate(ROA_NAME = ifelse(ROA_NAME == "Rectal", ROA_NAME, addHorizontalSpacing(ROA_NAME)))
-    # set order of stacked bar chart
-    tmpDF$ROA_NAME <- factor(tmpDF$ROA_NAME, levels = c(addHorizontalSpacing(c("Oral", "Parenteral", "Inhalation")), "Rectal"))
-
     # attach footnote letter to the country
-    tmpDF <- tmpDF %>%
+    tmpDF <- baseDF %>%
         left_join(fn_c, by = c("COUNTRY")) %>%
         mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
 

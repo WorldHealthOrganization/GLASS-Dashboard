@@ -18,16 +18,8 @@
 atc3_usage_plot_data <- function(base_data, sort, sortByDID = FALSE, fn_c) {
     baseDF <- base_data()
 
-    # add region row to be plotted in plotly as well
-    tmpDF <- baseDF[FALSE, ]
-    regions <- unique(baseDF$WHORegionName)
-    for (RegionName in regions[!is.na(regions)]) {
-        cRegionGroupDF <- baseDF %>% filter(WHORegionName == RegionName)
-        tmpDF <- rbind(tmpDF, cRegionGroupDF)
-    }
-
     # attach footnote letter to the country
-    tmpDF <- tmpDF %>%
+    tmpDF <- baseDF %>%
         left_join(fn_c, by = c("COUNTRY")) %>%
         mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
 

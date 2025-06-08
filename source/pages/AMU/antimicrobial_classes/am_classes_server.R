@@ -78,15 +78,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                     TRUE ~ "#FFFFFF"
                 ))
 
-            # add region as a row, so it shows on plotly
-            tmpDF <- data[FALSE, ]
-            regions <- unique(data$WHORegionName)
-            for (RegionName in regions[!is.na(regions)]) {
-                cRegionGroupDF <- data %>% filter(WHORegionName == RegionName)
-                tmpDF <- rbind(tmpDF, cRegionGroupDF)
-            }
-
-            return(tmpDF)
+            return(data)
         })
 
         plot_title_filter_info <- reactive({
