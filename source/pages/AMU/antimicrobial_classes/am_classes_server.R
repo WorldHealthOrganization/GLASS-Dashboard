@@ -55,6 +55,9 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         })
 
         global_quartile_data <- reactive({
+            if (input$region_select == "All") {
+                return(NULL)
+            }
             list(
                 lower_quartile = round(quantile(base_data()$DID, 0.25), digits = 2),
                 median         = round(quantile(base_data()$DID, 0.50), digits = 2),
