@@ -44,14 +44,29 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         })
 
         base_data <- reactive({
-            data <- antimicrobial_class_data() %>%
+            antimicrobial_class_data() %>%
                 # to filter the data for the report
                 inner_join(reactive_vals$DS()) %>%
                 # for the dashboard you will filter based on the selected year
                 arrange(desc(YEAR)) %>%
                 group_by(COUNTRY, am_groups, YEAR) %>%
                 dplyr::summarize(DDD = sum(DDD), DID = sum(DID)) %>%
-                ungroup() %>%
+                ungroup()
+        })
+
+        global_quartile_data <- reactive({
+            if (input$region_select == "All") {
+                return(NULL)
+            }
+            list(
+                lower_quartile = round(quantile(base_data()$DID, 0.25), digits = 2),
+                median         = round(quantile(base_data()$DID, 0.50), digits = 2),
+                upper_quartile = round(quantile(base_data()$DID, 0.75), digits = 2)
+            )
+        })
+
+        filtered_data <- reactive({
+            data <- base_data() %>%
                 inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
                 select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, WHORegionName) %>%
                 mutate(COLOR = case_when(
@@ -76,12 +91,12 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
         plot_title_filter_info <- reactive({
             req(reactive_vals$inputsReady())
-            get_filter_info_text(base_data(), input$year_select, input$income_select, input$region_select)
+            get_filter_info_text(filtered_data(), input$year_select, input$income_select, input$region_select)
         })
 
         distribution_plot_data <- reactive({
             req(reactive_vals$inputsReady())
-            dist_plot_data <- base_data()
+            dist_plot_data <- filtered_data()
 
             if (input$region_select == "All") {
                 dist_plot_data$WHORegionName <- "Global"
@@ -90,7 +105,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             return(dist_plot_data)
         })
 
-        distribution_plot_server("distribution_plot", reactive_vals, distribution_plot_data, "WHORegionName")
+        distribution_plot_server("distribution_plot", reactive_vals, distribution_plot_data, "WHORegionName", global_quartile_data = global_quartile_data)
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
             figure_title <- "Fig. 1. Distribution of antibiotic use antimicrobial class"
@@ -99,6 +114,26 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 paste(figure_title, plot_title_filter_info())
             )
         })
+
+        output[["distribution_plot-legend"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+
+            if (input$region_select == "All") {
+                return(tagList())
+            }
+
+            legendCategory <- c("#F5F5F5" = "Global IQR")
+
+            global_use_legend <- tagList(
+                div(
+                    class = "d-flex justify-items-center",
+                    div(class = "simple-legend-indicator", style = "border-bottom: 2px #9A9A9A solid; padding-right: 5px; height: 50%; width: 15px;"),
+                    div(class = "simple-legend-text", "Global median use")
+                )
+            )
+            generateHorizontalLegends(legendCategory, additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = global_use_legend)
+        })
+
 
         # ----- Total antibiotic use ---------
 
@@ -132,7 +167,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 usage_plot_fn_titles <- get_footnote_titles(fig2_fn_data, usage_plot_fn_text())
             }
 
-            am_classes_usage_plot_data(base_data, usage_plot_fn_titles, sort = sort)
+            am_classes_usage_plot_data(filtered_data, usage_plot_fn_titles, sort = sort)
         })
 
         output[["usage_plot-title"]] <- renderUI({
