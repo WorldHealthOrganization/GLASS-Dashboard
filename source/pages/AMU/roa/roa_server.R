@@ -65,6 +65,8 @@ amu_use_roa_server <- function(id) {
                 inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
                 select(COUNTRY, CountryTerritoryArea, ROA_NAME, COLOR, WHORegionName, PROP, DID)
 
+            DATA_ROA$ROA_NAME <- factor(DATA_ROA$ROA_NAME, levels = c("Oral", "Parenteral", "Inhalation", "Rectal"))
+
             return(DATA_ROA)
         })
 

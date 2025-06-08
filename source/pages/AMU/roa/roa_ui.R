@@ -33,8 +33,7 @@ amu_use_roa_ui <- function(id) {
             summary = tags$span(class = "amuRoaMore"),
             plot_section_ui = tagList(
                 amu_plot_layout(
-                    ns("distribution_plot"),
-                    sort_options = c("Default", "Median")
+                    ns("distribution_plot")
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),
