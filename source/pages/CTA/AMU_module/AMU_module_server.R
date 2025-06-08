@@ -2120,7 +2120,7 @@ AMU_module_server <- function(id, cta_select) {
 
             output$cta_amc_dl_pdf <- downloadHandler(
                 filename = function() {
-                    return(paste0("CTA-AMC-report-", stri_trans_general(filter(EI_Countrydta, Iso3 == cta_select())$CountryTerritoryArea, id = "Latin-ASCII"), ".html"))
+                    return(paste0("CTA-AMU-report-", stri_trans_general(filter(EI_Countrydta, Iso3 == cta_select())$CountryTerritoryArea, id = "Latin-ASCII"), ".html"))
                 },
                 content = function(con) {
                     # Generate inputs - data, plots
@@ -2131,6 +2131,8 @@ AMU_module_server <- function(id, cta_select) {
                         content_info = amcSummary(),
                         overall_consuption = amcOverallConsumption(),
                         consuption_atc3 = amcConsuptionAtc3(),
+                        amu_atc4 = ATC4TableData(),
+                        atc4_select = input$antimicrobial_select,
                         consuption_admin = amcConsuptionAdministration(),
                         consuption_aware = amcConsuptionAWaReClass(),
                         du75 = amcConsuptionDU75()
@@ -2140,6 +2142,8 @@ AMU_module_server <- function(id, cta_select) {
                         overall_consuption = overallConsuptionPlot(isPDF = TRUE),
                         consuption_atc3 = atc3Plot(isPDF = TRUE),
                         consuption_atc3_percentage = atc3PercentagePlot(isPDF = TRUE),
+                        amu_atc4_legend = ATC4Legend(),
+                        amu_atc4_percentage = atc4PercentagePlot(isPDF = TRUE),
                         consuption_admin = routeOfAdminPlot(isPDF = TRUE),
                         consuption_aware = awarePlot(isPDF = TRUE),
                         consuption_aware_percentage = awarePercentagePlot(isPDF = TRUE)
