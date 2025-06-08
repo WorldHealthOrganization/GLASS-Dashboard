@@ -49,7 +49,7 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
             )
         ),
         generate_amu_section_layout(
-            ns("time_series"), "Time series of antibiotic use",
+            ns("time_series"), "Time series of antimicrobial use",
             HTML(
                 "<p>This section shows antibiotic use trends expressed as DDD per 1,000 inhabitants from 2016 to 2022.</p>
                 <p>Any disruptions in the line indicate incomparability across years due to changes in the national data collection system. The footnotes describe any known incompleteness of data or deviation from monitoring total use.</p>"
