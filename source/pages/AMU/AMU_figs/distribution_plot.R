@@ -43,9 +43,9 @@ create_distribution_plot <- function(data, category_col, value_col = "DID", sort
         ) %>%
         mutate(hovertext = sprintf(
             if (use_did) {
-                "%s: median (IQR): %.2f DID (%.2f, %.2f)<br>min-max DID: %.2f-%.2f DID"
+                "%s: median (IQR): %.2f DID (%.2f-%.2f)<br>min-max DID: %.2f-%.2f DID"
             } else {
-                "%s: median (IQR): %.2f%% (%.2f, %.2f)<br>min-max: %.2f-%.2f%%"
+                "%s: median (IQR): %.2f%% (%.2f-%.2f)<br>min-max: %.2f-%.2f%%"
             },
             !!sym(category_col), median, lower_quartile, upper_quartile, min, max
         ))
