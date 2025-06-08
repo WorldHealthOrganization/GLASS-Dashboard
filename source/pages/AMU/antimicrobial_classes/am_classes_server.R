@@ -115,6 +115,26 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             )
         })
 
+        output[["distribution_plot-legend"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+
+            if (input$region_select == "All") {
+                return(tagList())
+            }
+
+            legendCategory <- c("#F5F5F5" = "Global IQR")
+
+            global_use_legend <- tagList(
+                div(
+                    class = "d-flex justify-items-center",
+                    div(class = "simple-legend-indicator", style = "border-bottom: 2px #9A9A9A solid; padding-right: 5px; height: 50%; width: 15px;"),
+                    div(class = "simple-legend-text", "Global median use")
+                )
+            )
+            generateHorizontalLegends(legendCategory, additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = global_use_legend)
+        })
+
+
         # ----- Total antibiotic use ---------
 
         sort_options <- c("Alphabetical", "Total Use")
