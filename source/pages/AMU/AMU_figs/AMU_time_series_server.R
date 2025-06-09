@@ -38,7 +38,8 @@ AMU_time_series_plot_server <- function(
     footnote_options = list(
         onlyAntibiotic = TRUE,
         exclude_footnotes = c("fn_l")
-    )) {
+    )
+) {
     source("source/util/amu_utils.R")
     moduleServer(id, function(input, output, session) {
         ns <- session$ns

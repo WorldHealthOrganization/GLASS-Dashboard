@@ -137,17 +137,19 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
 }
 
 
-generateTimeSeriesFilterBar <- function(ns, filterSelect) {
+generateTimeSeriesFilterBar <- function(ns, filterSelect, with_switch = TRUE) {
     return(
         tagList(div(
             class = "filters-bar-inverted", style = "margin-bottom: 40px;",
             filterSelect,
-            div(
-                class = "amu-relative-did-switch",
-                span(class = "switch-text on-label", "Relative use (%)"),
-                materialSwitch(ns("ts_display_switch")),
-                span(class = "switch-text off-label", "DID")
-            )
+            if (with_switch) {
+                div(
+                    class = "amu-relative-did-switch",
+                    span(class = "switch-text on-label", "Relative use (%)"),
+                    materialSwitch(ns("ts_display_switch")),
+                    span(class = "switch-text off-label", "DID")
+                )
+            }
         ))
     )
 }
