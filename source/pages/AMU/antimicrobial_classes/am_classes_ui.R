@@ -42,6 +42,7 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
                 amu_plot_layout(
                     ns("usage_plot"),
                     with_legend = TRUE,
+                    with_footnotes = TRUE,
                     with_switch = FALSE,
                     sort_options = c("Alphabetical", "Total Use")
                 )

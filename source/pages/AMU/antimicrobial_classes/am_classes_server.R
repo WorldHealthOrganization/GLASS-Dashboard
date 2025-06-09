@@ -183,6 +183,16 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         })
 
 
+        output[["usage_plot-footnotes"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(usage_plot_fn_text())
+            )
+        })
+
+
         # Download data
         output[["usage_plot-dl_data"]] <- downloadHandler(
             filename = function() {
