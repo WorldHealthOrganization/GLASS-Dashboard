@@ -74,7 +74,7 @@ formatDecimalAsText <- function(num, dp = 2) {
     format(round(num, dp), nsmall = dp)
 }
 
-formatDecimalAsTextLessThen <- function(num, dp = 2) {
+formatDecimalAsTextLessThan <- function(num, dp = 2) {
   lapply(num, function(x) {
     if (x <= 0) {
       return("0")

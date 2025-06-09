@@ -1395,8 +1395,8 @@ AMU_module_server <- function(id, cta_select) {
                 ) %>%
                 arrange(desc(DID)) %>%
                 mutate( # Handle text formatting
-                  DID = formatDecimalAsTextLessThen(DID),
-                  PROP = formatDecimalAsTextLessThen(PROP, 1)
+                  DID = formatDecimalAsTextLessThan(DID),
+                  PROP = formatDecimalAsTextLessThan(PROP, 1)
                 ) 
               
               data
