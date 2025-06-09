@@ -41,7 +41,7 @@ amu_use_by_atc4_server <- function(id) {
                 generateFilterBar(
                     ns,
                     additional_filter = virtualSelectInput(
-                        ns("atc4_select"), "ATC4 class (max 8)",
+                        ns("atc4_select"), "ATC4 class (max 12)",
                         choices = as.list(atc_codes),
                         multiple = TRUE,
                         search = TRUE,
@@ -52,7 +52,9 @@ amu_use_by_atc4_server <- function(id) {
             )
         })
 
-        plotColors <- c("#009ADE", "#A00452", "#8EDCE6", "#5B2C86", "#7FAA22", "#EB49B9", "#008489", "#BABABA")
+        plotColors <- c("#009ADE", "#A00452", "#8EDCE6", "#5B2C86", "#7FAA22", "#EB49B9", "#008489", "#BABABA", 
+                        "#00205C", "#FF681E", "#A71D8E", "#DDEFF9")
+   
         atc4Colors <- reactiveVal(data.frame(ATC4 = character(), COLOR = character()))
 
         observeEvent(input$atc4_select, {
@@ -71,7 +73,7 @@ amu_use_by_atc4_server <- function(id) {
             atc4ColorDF <- data.frame(ATC4 = names(atc4ColorMap), COLOR = unlist(atc4ColorMap))
             atc4Colors(atc4ColorDF)
 
-            if (length(selectedItems) >= 8) {
+            if (length(selectedItems) >= 12) {
                 updateVirtualSelect(
                     "atc4_select",
                     open = FALSE,
