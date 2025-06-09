@@ -15,13 +15,8 @@
 #
 #
 
-roa_usage_plot_data <- function(base_data, fn_c) {
-    baseDF <- base_data()
-
-    # attach footnote letter to the country
-    tmpDF <- baseDF %>%
-        left_join(fn_c, by = c("COUNTRY")) %>%
-        mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
+roa_usage_plot_data <- function(base_data) {
+    tmpDF <- base_data()
 
     # set order of Y axis country
     cta_order <- unique(tmpDF$CountryTerritoryAreaLabel)
@@ -177,21 +172,6 @@ roa_usage_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, is
                         family = P_FONT_FAMILY
                     ),
                     side = "top"
-                )
-            ),
-            # create footnote
-            annotations = list(
-                text = getFootnoteAnnotations(fn),
-                yref = "paper",
-                x = 0,
-                y = fn_loc,
-                showarrow = FALSE,
-                xanchor = "left",
-                yanchor = "top",
-                align = "left",
-                font = list(
-                    size = TICK_FONTSIZE,
-                    family = P_FONT_FAMILY
                 )
             ),
             bargap = 0.35
