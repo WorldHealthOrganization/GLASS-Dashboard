@@ -127,6 +127,7 @@ amu_use_by_atc4_server <- function(id) {
 
         selected_atc4 <- reactive(input$atc4_select)
         data_filtered <- reactive({
+            req(!is.na(input$year_select))
             data_AMU %>%
                 filter(YEAR == input$year_select) %>%
                 filter(am_groups %like% "Antibacterials") %>%
