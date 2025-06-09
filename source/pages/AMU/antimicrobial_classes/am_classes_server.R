@@ -81,11 +81,6 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             return(data)
         })
 
-        plot_title_filter_info <- reactive({
-            req(reactive_vals$inputsReady())
-            get_filter_info_text(filtered_data(), input$year_select, input$income_select, input$region_select)
-        })
-
         distribution_plot_data <- reactive({
             req(reactive_vals$inputsReady())
             dist_plot_data <- filtered_data()
@@ -100,11 +95,15 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         distribution_plot_server("distribution_plot", reactive_vals, distribution_plot_data, "WHORegionName", global_quartile_data = global_quartile_data)
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            figure_title <- "Fig. 1. Distribution of antibiotic use antimicrobial class"
 
-            tags$span(
-                paste(figure_title, plot_title_filter_info())
-            )
+            am_class <- input$antimicrobial_select %>%
+                gsub("s$", "", .) %>% # Replace 's' at end of antimicrobial class
+                tolower()
+            plot_specific_title <- sprintf("Fig. 1. Distribution of total %s use expressed as DID", am_class)
+
+            figure_title <- get_amu_plot_title(filtered_data(), plot_specific_title, input$year_select)
+
+            tags$span(figure_title)
         })
 
         output[["distribution_plot-legend"]] <- renderUI({
@@ -164,11 +163,16 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
         output[["usage_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            figure_title <- "Fig. 2. Total use by antimicrobial class"
 
-            tags$span(
-                paste(figure_title, plot_title_filter_info())
-            )
+            am_class <- input$antimicrobial_select %>%
+                gsub("s$", "", .) %>% # Replace 's' at end of antimicrobial class
+                tolower()
+
+            plot_specific_title <- sprintf("Fig. 2. Total %s use expressed as DID in ", am_class)
+
+            figure_title <- get_amu_plot_title(filtered_data(), plot_specific_title, input$year_select)
+
+            tags$span(figure_title)
         })
 
         output[["usage_plot-plot"]] <- renderPlotly({

@@ -35,16 +35,15 @@ fn_plot_html <- function(fn) {
     ))
 }
 
-get_filter_info_text <- function(filtered_data, year, income, region) {
+get_amu_plot_title <- function(filtered_data, plot_specific_part, year) {
     num_CTAs <- filtered_data$COUNTRY %>% unique() %>% length()
 
     sprintf(
-        "reported in %s by %s %s %s %s",
-        year,
+        "%s in %s %s in %s",
+        plot_specific_part,
         num_CTAs,
-        ifelse(income == "All", "", income),
-        ifelse(region == "All", "", region),
-        ifelse(num_CTAs == 1, "CTA", "CTAs")
+        ifelse(num_CTAs == 1, "CTA", "CTAs"),
+        year
     ) %>% gsub("\\s{2,}", " ", .) # Replace 2 or more whitespace with 1 space.
 }
 

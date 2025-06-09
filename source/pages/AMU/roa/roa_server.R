@@ -70,20 +70,17 @@ amu_use_roa_server <- function(id) {
             return(DATA_ROA)
         })
 
-        plot_title_filter_info <- reactive({
-            req(reactive_vals$inputsReady())
-            get_filter_info_text(base_data(), input$year_select, input$income_select, input$region_select)
-        })
-
-
         distribution_plot_server("distribution_plot", reactive_vals, base_data, "ROA_NAME")
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            figure_title <- "Fig. 1. Distribution of antibiotic use by route of administration"
 
-            tags$span(
-                paste(figure_title, plot_title_filter_info())
+            figure_title <- get_amu_plot_title(
+                base_data(),
+                "Fig. 1. Distribution of antibiotic use by route of administration",
+                input$year_select
             )
+
+            tags$span(figure_title)
         })
 
         usage_plot_data <- reactive({
@@ -103,11 +100,14 @@ amu_use_roa_server <- function(id) {
 
         output[["usage_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            figure_title <- "Fig. 2. Antibiotic use by route of administration"
 
-            tags$span(
-                paste(figure_title, plot_title_filter_info())
+            figure_title <- get_amu_plot_title(
+                base_data(),
+                "Fig. 2. Antibiotic use by route of administration",
+                input$year_select
             )
+
+            tags$span(figure_title)
         })
 
 
