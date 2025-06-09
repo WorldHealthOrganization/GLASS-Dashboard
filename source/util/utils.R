@@ -1177,23 +1177,25 @@ getTimeSeriesFootnoteAnnotations <- function(footnoteDF) {
     return(footnoteText)
 }
 
-getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = FALSE) {
-    if (isTwoCol & nrow(footnoteDF) > 1) {
+
+#' Formats footnotes into HTML
+#'
+#' @param footnoteDF Footnote dataframe
+#' @param display_mode One of "OneColumn", "TwoColumns", or "OneLine".
+#'
+getFootnoteAnnotations <- function(footnoteDF, display_mode = "OneColumn") {
+    if (display_mode == "OneLine") {
+        footnoteText <- gsub(" ", "&nbsp;", footnoteDF$fnText) %>%
+            paste0(collapse = "; ")
+    } else if (display_mode == "TwoColumn" & nrow(footnoteDF) > 1) {
         text_list <- footnoteDF$fnText
 
         mid <- round(length(text_list) / 2)
 
-        # tt2 <- tt[1:ceiling(length(text_list)/2)]
-        # tt3 <- tt[!(tt %in% tt2)]
-
-
         text_list_left <- text_list[1:ceiling(length(text_list) / 2)]
         text_list_right <- text_list[!(text_list %in% text_list_left)]
 
-        pg_break_class <- ifelse(hasPageBreak, "class = 'page-break'", "")
-
         footnoteText <- paste0(
-            ifelse(hasPageBreak, "<div class = 'page-break'>", ""),
             "<div style='display: flex; justify-content: space-between;'>",
             "<div style='width: 48%;'>",
             paste(text_list_left, collapse = "<br>"),
@@ -1202,14 +1204,9 @@ getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = 
             paste(text_list_right, collapse = "<br>"),
             "</div>",
             "</div>",
-            ifelse(hasPageBreak, "</div>", "")
         )
     } else {
         footnoteText <- paste(footnoteDF$fnText, collapse = "<br>")
-
-        if (hasPageBreak) {
-            footnoteText <- paste0("<div class = 'page-break'>", footnoteText, "</div>")
-        }
     }
 
     return(footnoteText)

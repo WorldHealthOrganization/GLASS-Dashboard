@@ -28,10 +28,15 @@ handle_img_uk_footnote_adjust_ts <- function(footnote, input_cta_select) {
     return(footnote)
 }
 
-fn_plot_html <- function(fn) {
+#' Formats footnotes for below AMU plots.
+#'
+#' @param fn Footnote dataframe
+#' @param display_mode One of "OneColumn", "TwoColumns", or "OneLine"
+#'
+fn_plot_html <- function(fn, display_mode = "OneColumn") {
     HTML(paste0(
         "<hr>",
-        getFootnoteAnnotations(fn)
+        getFootnoteAnnotations(fn, display_mode = display_mode)
     ))
 }
 

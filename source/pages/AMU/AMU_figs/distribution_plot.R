@@ -35,7 +35,7 @@ create_distribution_plot <- function(
             } else {
                 "<b>%s</b><br>%s: %.2f%%"
             },
-            CountryTerritoryArea, !!sym(category_col), !!sym(value_col)
+            CountryTerritoryAreaLabel, !!sym(category_col), !!sym(value_col)
         ))
 
     quartile_data <- data %>%
