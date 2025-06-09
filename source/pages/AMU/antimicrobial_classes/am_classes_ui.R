@@ -44,7 +44,24 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
                     with_legend = TRUE,
                     with_footnotes = TRUE,
                     with_switch = FALSE,
-                    sort_options = c("Alphabetical", "Total Use")
+                    sort_options = c("Alphabetical", "Total Use"),
+                    info_button = tooltip(
+                      div(
+                        bsicons::bs_icon("info-circle"),
+                        "Help to investigate low values."
+                      ),
+                      div(
+                        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis sed velit posuere, faucibus nisi.",
+                        img(
+                          style = "padding-top: 10px;",
+                          src = "img/placeholder.gif", 
+                          alt = "Gif explaining how to investigate low values", width = "100%"
+                        )
+                      ),
+                      options = list(customClass = "custom-tooltip"),
+                      show = TRUE,
+                      placement = "bottom"
+                    )
                 )
             )
         ),
