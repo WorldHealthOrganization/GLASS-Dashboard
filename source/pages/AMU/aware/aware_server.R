@@ -75,11 +75,6 @@ amu_use_by_aware_server <- function(id) {
             generateFilterBar(ns, has_switch = FALSE)
         })
 
-        plot_title_filter_info <- reactive({
-            req(reactive_vals$inputsReady())
-            get_filter_info_text(filtered_data(), input$year_select, input$income_select, input$region_select)
-        })
-
         # ------------ Proportion of volume ------------
 
         aware_proportion_data <- reactive({
@@ -88,11 +83,14 @@ amu_use_by_aware_server <- function(id) {
 
         output[["proportion_volume-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            figure_title <- "Fig. 1. Proportion of the volume of antibiotics"
 
-            tags$span(
-                paste(figure_title, plot_title_filter_info())
+            figure_title <- get_amu_plot_title(
+                filtered_data(),
+                "Fig. 1. Proportion of the volume of antibiotics",
+                input$year_select
             )
+
+            tags$span(figure_title)
         })
 
         output[["proportion_volume-plot"]] <- renderPlotly({
@@ -141,11 +139,14 @@ amu_use_by_aware_server <- function(id) {
 
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            figure_title <- "Fig. 2. Distribution of antibiotic use by AWaRe classification"
 
-            tags$span(
-                paste(figure_title, plot_title_filter_info())
+            figure_title <- get_amu_plot_title(
+                filtered_data(),
+                "Fig. 2. Distribution of antibiotic use by AWaRe classification",
+                input$year_select
             )
+
+            tags$span(figure_title)
         })
 
         # ------------ AWaRe classification ------------
@@ -162,11 +163,14 @@ amu_use_by_aware_server <- function(id) {
 
         output[["usage_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            figure_title <- "Fig. 3. Antibiotic use by AWaRe classification"
 
-            tags$span(
-                paste(figure_title, plot_title_filter_info())
+            figure_title <- get_amu_plot_title(
+                filtered_data(),
+                "Fig. 3. Antibiotic use by AWaRe classification",
+                input$year_select
             )
+
+            tags$span(figure_title)
         })
 
         output[["usage_plot-legend"]] <- renderUI({
