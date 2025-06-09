@@ -82,8 +82,8 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
     maxValFirstGraph <- max(AMGroupsData$DID)
     upperBoundsFirstGraph <- getUpperBounds(maxValFirstGraph, 20)
 
-    if (upperBoundsFirstGraph <= 60) {
-        upperBoundsFirstGraph <- 60
+    if (upperBoundsFirstGraph <= 20) {
+        upperBoundsFirstGraph <- 20
     }
 
     tmpDF <- AMGroupsData
@@ -113,9 +113,9 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
     bar_color <- plot_colors[which(amGroupsAvailable == am_group)]
     bg_color <- bg_colors[which(amGroupsAvailable == am_group)]
 
-    maxBounds <- ifelse(amGroupsAvailable["Antibiotics"] == am_group, upperBoundsFirstGraph, 20)
-    tickFreq <- ifelse(amGroupsAvailable["Antibiotics"] == am_group, getGraphtick(upperBoundsFirstGraph), 5)
-    showVline <- ifelse(amGroupsAvailable["Antibiotics"] == am_group, "lightgrey", "transparent")
+    maxBounds <- upperBoundsFirstGraph
+    tickFreq <- getGraphtick(upperBoundsFirstGraph)
+    showVline <- "lightgrey"
 
     legendPadding <- ifelse(hasLegend, 120, 0)
     xAxisTitle_loc <- -1.75 / length(unique(tmpDF$CountryTerritoryArea))
