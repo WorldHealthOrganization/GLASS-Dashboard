@@ -21,7 +21,6 @@ amu_aware_proportion_data <- function(filtered_data) {
     filtered_data <- filtered_data %>%
         group_by(AWR_NAME) %>%
         summarise(
-            #n = n(),
             DDD = sum(DDD),
             .groups = 'drop'
         ) %>%
