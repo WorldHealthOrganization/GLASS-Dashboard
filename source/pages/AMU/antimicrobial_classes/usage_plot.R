@@ -169,6 +169,7 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
                 fixedrange = TRUE
             ),
             xaxis = list(
+                title = "DDD/1000 inh./day",
                 tickmode = "array",
                 range = c(0, maxBounds),
                 tickvals = seq(0, maxBounds, by = tickFreq),
@@ -199,21 +200,6 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
                     ),
                     fillcolor = bg_color,
                     layer = "below"
-                )
-            ),
-            annotations = list(
-                text = sprintf("DDD/1000 inh./day"),
-                xref = "x2 domain",
-                yref = "paper",
-                x = 0.5,
-                y = xAxisTitle_loc,
-                showarrow = FALSE,
-                xanchor = "center",
-                yanchor = "top",
-                align = "center",
-                font = list(
-                    family = P_FONT_FAMILY,
-                    size = AXES_TITLE_FONTSIZE
                 )
             ),
             uniformtext = list(minsize = 14, mode = "overflow"),
