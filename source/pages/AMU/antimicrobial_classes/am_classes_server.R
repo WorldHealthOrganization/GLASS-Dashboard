@@ -257,15 +257,42 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
         # ----- Time series --------
 
+        amClassSelect <- selectInput(
+            ns("ts_filter_select"),
+            "Antimicrobial class",
+            names(amGroupsAvailable)
+        )
+
+        output[["time_series-filters_bar"]] <- renderUI({
+            generateTimeSeriesFilterBar(ns, amClassSelect, with_switch = FALSE)
+        })
+
         time_series_data <- reactive({
+            req(!is.na(input$ts_filter_select))
+
             data_AMU %>%
-                filter(am_groups == "Antibacterials (ATC J01, A07AA, P01AB)") %>%
+                filter(am_groups == amGroupsAvailable[input$ts_filter_select]) %>%
                 group_by(COUNTRY, am_groups, YEAR) %>%
                 dplyr::summarize(DDD = sum(DDD), DID = sum(DID)) %>%
                 ungroup()
         })
 
-        ts_server <- AMU_time_series_plot_server("time_series", time_series_data, "am_groups",
+        bg_colors <- c(
+            "Antibiotics" = "#ECF1F9",
+            "Antifungals" = "#FEF2EA",
+            "Antivirals" = "#E5F7ED",
+            "Antituberculosis medicines" = "#FFE5E5",
+            "Antimalarials" = "#F1FAFA"
+        )
+        bg_color <- reactive({
+            bg_colors[[input$ts_filter_select]]
+        })
+
+        ts_server <- AMU_time_series_plot_server(
+            "time_series",
+            time_series_data,
+            "am_groups",
+            bg_color = bg_color,
             footnote_options = list(onlyAntibiotic = FALSE, exclude_footnotes = c("fn_h", "fn_l"))
         )
 
