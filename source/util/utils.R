@@ -74,6 +74,19 @@ formatDecimalAsText <- function(num, dp = 2) {
     format(round(num, dp), nsmall = dp)
 }
 
+formatDecimalAsTextLessThen <- function(num, dp = 2) {
+  lapply(num, function(x) {
+    if (x <= 0) {
+      return("0")
+    } else if (dp == 2 && x < 0.005) {
+      return("<0.00")
+    } else if (dp == 1 && x < 0.05) {
+      return("<0.0")
+    }
+    return(format(round(x, dp), nsmall = dp))
+  })
+}
+
 showXAxisTitle <- function(fig, download = FALSE, print = FALSE) {
     AXES_TITLE_FONTSIZE <- P_AXES_TITLE_FONTSIZE
     if (download) {

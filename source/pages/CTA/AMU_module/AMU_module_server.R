@@ -1393,11 +1393,11 @@ AMU_module_server <- function(id, cta_select) {
                   DID = case_when(DID < 0 ~ 0, TRUE ~ DID),
                   PROP = case_when(PROP < 0 ~ 0, TRUE ~ PROP)
                 ) %>%
+                arrange(desc(DID)) %>%
                 mutate( # Handle text formatting
-                  DID = formatDecimalAsText(DID),
-                  PROP = formatDecimalAsText(PROP, 1)
-                ) %>%
-                arrange(desc(DID))
+                  DID = formatDecimalAsTextLessThen(DID),
+                  PROP = formatDecimalAsTextLessThen(PROP, 1)
+                ) 
               
               data
             })
