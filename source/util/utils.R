@@ -1218,6 +1218,7 @@ getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = 
 amu_plot_layout <- function(
     id,
     title = NULL,
+    subtitle = NULL,
     with_legend = FALSE,
     with_footnotes = FALSE,
     with_download_controls = TRUE,
@@ -1236,6 +1237,11 @@ amu_plot_layout <- function(
                 tags$span(title)
             }
         ),
+        if (is.null(subtitle)) {
+            uiOutput(ns("subtitle"))
+        } else {
+            tags$p(subtitle)
+        },
         div(
             class = "d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 60px;",
             div(

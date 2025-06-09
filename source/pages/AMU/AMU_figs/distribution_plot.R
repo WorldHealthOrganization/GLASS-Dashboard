@@ -7,7 +7,6 @@
     )
 )
 
-
 #' Distribution Plot
 #' Create a distribution plot with quartile ranges and individual data points.
 #'
@@ -258,6 +257,10 @@ distribution_plot_server <- function(id,
 ) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
+
+        output$subtitle <- renderUI({
+            tags$p("Each coloured dot represents one CTA. The large black dot represents the median, and the lines represent the interquartile range.")
+        })
 
         output$plot <- renderPlotly({
             req(reactive_vals$inputsReady())
