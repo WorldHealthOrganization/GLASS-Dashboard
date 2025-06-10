@@ -158,6 +158,59 @@ amu_use_by_aware_server <- function(id) {
             )
         })
 
+        # Download data
+        output[["distribution_plot-dl_data"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_AWaRe-classification_d_", as.numeric(Sys.time()), ".csv"))
+            },
+            content = function(con) {
+                fig_dat <- filtered_data()
+                dat <- fig_dat %>%
+                    left_join(reactive_vals$fn_titles(), by = c("COUNTRY", "YEAR")) %>%
+                    select(
+                        WHORegionName, COUNTRY, CountryTerritoryArea,
+                        "footnotes" = fn_l, AWR_NAME, DID, "Percentage (%)" = PROP
+                    ) %>%
+                    filter(!is.na(COUNTRY)) %>%
+                    mutate(footnotes = ifelse(is.na(footnotes), "", footnotes))
+
+                # Generate fn, filters and csv export
+                amc_data_dl_helper(con, dat, input, reactive_vals$fn_text())
+            }
+        )
+
+        # Download image
+        output[["distribution_plot-dl_img"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_AWaRe-classification_d_", as.numeric(Sys.time()), ".png"))
+            },
+            content = function(con) {
+                value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "PROP")
+
+                fig <- create_distribution_plot(
+                    filtered_data(),
+                    "AWR_NAME",
+                    value_col = value_col
+                )
+
+                filters <- list(
+                    "Region" = input$region_select,
+                    "Year" = input$year_select
+                )
+
+                graph_height <- max(300, (100 * length(unique(filtered_data()$AWR_NAME))) + 100)
+
+                includes_uk <- "GBR" %in% usage_data()$COUNTRY
+                footnote <- reactive_vals$fn_text() %>%
+                    handle_img_uk_footnote_adjust(includes_uk)
+
+                g_getImageDownloader(fig, con,
+                    plotTitle = "Distribution of use of antibiotics by AWaRe classification",
+                    filters = filters, width = 1500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
+                )
+            }
+        )
+
         # ------------ AWaRe classification ------------
 
         awareClasses <- c("Access" = "A", "Watch" = "W", "Reserve" = "R", "Not classified/Not recommended" = "N")
