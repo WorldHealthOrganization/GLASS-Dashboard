@@ -17,28 +17,24 @@
 
 amu_aware_proportion_data <- function(filtered_data) {
     total_DDD <- sum(filtered_data$DDD)
-  
+
     filtered_data <- filtered_data %>%
         group_by(AWR_NAME) %>%
         summarise(
             DDD = sum(DDD),
-            .groups = 'drop'
+            .groups = "drop"
         ) %>%
         mutate(
-            percentage = DDD/total_DDD * 100
+            percentage = DDD / total_DDD * 100
         ) %>%
         arrange(percentage) %>%
-        rename("Percentage (%)" = percentage)
-
-
-    # move "Not classified/Not recommended" to the end
-    not_classified <- filtered_data %>%
-      filter(AWR_NAME == "Not classified/Not recommended")
-
-    filtered_data <- filtered_data %>%
-      filter(AWR_NAME != "Not classified/Not recommended")
-
-    filtered_data <- bind_rows(not_classified, filtered_data)
+        rename("Percentage (%)" = percentage) %>%
+        mutate(COLOR = case_when(
+            AWR_NAME == "Access" ~ "#53AF32",
+            AWR_NAME == "Watch" ~ "#FFCC00",
+            AWR_NAME == "Reserve" ~ "#E30614",
+            AWR_NAME == "Not classified/Not recommended" ~ "#9A9A9A"
+        ))
 
     return(filtered_data)
 }
@@ -73,12 +69,19 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
     x_axis_text <- "Percentage (%)"
     x_axis_tickvals <- seq(0, 100, by = 20)
 
+    tmpDF$AWR_NAME <- factor(
+        tmpDF$AWR_NAME,
+        levels = c("Not classified/<br />Not recommended", "Reserve", "Watch", "Access")
+    )
+
+    tmpDF <- tmpDF %>% arrange(AWR_NAME)
+
     fig <- plot_ly(
         tmpDF,
         x = ~`Percentage (%)`,
         y = ~AWR_NAME,
         color = ~AWR_NAME,
-        colors = c("#FFCC00", "#9A9A9A", "#E30614", "#53AF32"),
+        colors = unique(tmpDF$COLOR) %>% unlist(),
         type = "bar",
         orientation = "h",
         height = graph_height,
