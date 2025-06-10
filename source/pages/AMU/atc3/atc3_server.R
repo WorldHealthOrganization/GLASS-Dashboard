@@ -112,7 +112,7 @@ amu_use_by_atc3_server <- function(id) {
         # Download data
         output[["distribution_plot-dl_data"]] <- downloadHandler(
             filename = function() {
-                return(paste0("plo-subgroup_", as.numeric(Sys.time()), ".csv"))
+                return(paste0("data-amu_atc3", as.numeric(Sys.time()), ".csv"))
             },
             content = function(con) {
                 fig_dat <- base_data()
@@ -132,7 +132,7 @@ amu_use_by_atc3_server <- function(id) {
         # Download image
         output[["distribution_plot-dl_img"]] <- downloadHandler(
             filename = function() {
-                return(paste0("plot-subgroup_", as.numeric(Sys.time()), ".png"))
+                return(paste0("plot-amu_atc3-distribution_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
                 value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "PROP")
@@ -157,7 +157,7 @@ amu_use_by_atc3_server <- function(id) {
                     handle_img_uk_footnote_adjust(includes_uk)
 
                 g_getImageDownloader(fig, con,
-                    plotTitle = "Use of antibiotics by pharmacological subgroups (ATC3)",
+                    plotTitle = "Distribution of use of antibiotics by pharmacological subgroups (ATC3)",
                     filters = filters, width = 1500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
                 )
             }
