@@ -18,7 +18,7 @@
 amu_use_roa_ui <- function(id) {
     ns <- NS(id)
 
-    discriptionJS_roa <- readmoreJSGeneration(
+    descriptionJS_roa <- readmoreJSGeneration(
         init_text = "This section shows the use of antibiotics by route of administration. Use is presented by CTA, either as a proportion of total antibiotic use (%) or as Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID), and displayed as CTA distribution (Figure 1) and by CTA (Figure 2). A time series covering the 2016-2023 period is provided at the bottom of the page. Any known data incompleteness or deviations from monitoring total use are described in the footnotes.",
         more_text = "Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Use of oral formulations is a surrogate for consumption in the community (i.e., outside hospitals). Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages, for example avoidance of risks associated with vascular access lines (infections, thrombosis) and avoidance of hospitalization. Countries with a high relative use of parenteral antibiotics (e.g., >15-20%) should investigate the underlying reasons since it may reflect inappropriate use of parenteral antibiotics which could be a target for antibiotic stewardship interventions.",
         class_name = "amuRoaMore"
@@ -26,7 +26,7 @@ amu_use_roa_ui <- function(id) {
 
 
     tagList(
-        tags$script(HTML(discriptionJS_roa)),
+        tags$script(HTML(descriptionJS_roa)),
         NEW_generate_amu_section_layout(
             id,
             "Use of antibiotics by route of administration",

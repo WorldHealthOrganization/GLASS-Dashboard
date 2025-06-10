@@ -158,7 +158,7 @@ cta_amc_fig_subection_functions <- list(
         page_break_fn <- div(class = ifelse(nrow(data) > 1, "page-break", ""))
 
 
-        table_discription <- HTML("<i class='report-footnote %s'>
+        table_description <- HTML("<i class='report-footnote %s'>
             <sup>a</sup> <b>Healthcare level:</b> Com=Community; Hos=Hospital; Tot=community and hospital aggregated
             <br>
             <sup>b</sup> <b>Healthcare sector:</b> Pub=Public; Priv=Private; Tot=public and private aggregated;
@@ -167,7 +167,7 @@ cta_amc_fig_subection_functions <- list(
         # Output
         list(
             table,
-            table_discription,
+            table_description,
             page_break_fn
         )
     },
@@ -419,7 +419,7 @@ cta_amc_fig_subection_functions <- list(
     # Use by pharmacological subgroup (ATC4) (table + graph)
     function(data_list, plot_list, maxYear, ...) {
         data <- data_list$amu_atc4
-        
+
         table <- datatable(
           data,
           colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
@@ -435,7 +435,7 @@ cta_amc_fig_subection_functions <- list(
 
         legendElements <- plot_list$amu_atc4_legend
         plot_percentage <- plot_list$amu_atc4_percentage
-        
+
         list(
             p(sprintf("Antimicrobial class: %s", data_list$atc4_select)),
             div(
