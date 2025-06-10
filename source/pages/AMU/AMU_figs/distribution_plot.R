@@ -56,7 +56,8 @@ create_distribution_plot <- function(
             !!sym(category_col), median, lower_quartile, upper_quartile, min, max
         ))
 
-    plot_height <- max(300, (100 * length(unique(data[[category_col]]))) + 100)
+    num_categories <- length(unique(data[[category_col]]))
+    plot_height <- max(160, (80 * num_categories))
 
     if (use_did) {
         maxDID <- max(quartile_data$max)
@@ -188,11 +189,13 @@ create_distribution_plot <- function(
                 ),
                 categoryorder = "array",
                 categoryarray = levels(data[[category_col]]),
+                range = c(-0.5, num_categories - 0.2),
                 fixedrange = TRUE
             ),
             margin = list(
                 pad = 15,
-                b = 160
+                b = 0,
+                t = 0
             ),
             # set border around plots
             shapes = list(
