@@ -52,10 +52,10 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
                         "Help to investigate low values."
                       ),
                       div(
-                        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis sed velit posuere, faucibus nisi.",
+                        "Click and drag to zoom to a specific x-axis range. Double-click the plot to reset zoom level.",
                         img(
                           style = "padding-top: 10px;",
-                          src = "img/placeholder.gif", 
+                          src = "img/placeholder.gif",
                           alt = "Gif explaining how to investigate low values", width = "100%"
                         )
                       ),
