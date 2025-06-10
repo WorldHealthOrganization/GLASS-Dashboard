@@ -170,7 +170,6 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
                     family = P_FONT_FAMILY
                 ),
                 gridcolor = showVline,
-                fixedrange = TRUE,
                 tickangle = x_tick_angle
             ),
             margin = list(

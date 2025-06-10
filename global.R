@@ -22,6 +22,7 @@ library(shinyjs) # used for custom JS functions
 library(shiny.router) # used for routing
 library(shinyWidgets) # used for custom widgets
 library(htmlwidgets) # used for custom widgets
+library(bslib)
 
 library(shinycssloaders) # used for loading spinner
 

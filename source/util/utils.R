@@ -1221,7 +1221,8 @@ amu_plot_layout <- function(
     with_download_controls = TRUE,
     with_switch = TRUE,
     sort_options = NULL,
-    padding_bottom = 0
+    padding_bottom = 0,
+    info_button = NULL
 ) {
     ns <- NS(id)
 
@@ -1281,6 +1282,9 @@ amu_plot_layout <- function(
                         ns("sort_select"), "Sort",
                         sort_options
                     )
+                },
+                if (!is.null(info_button)) {
+                    info_button
                 },
                 if (with_legend) {
                     tagList(

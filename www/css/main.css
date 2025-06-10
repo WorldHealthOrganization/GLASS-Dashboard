@@ -1926,3 +1926,24 @@ footer {
 .pathogen-input .selectize-dropdown-content>div {
     padding: 3px 10px;
 }
+
+/* Tooltip ----------------------------------------------------*/
+
+.tooltip svg {
+  margin-right: 5px;
+}
+
+.custom-tooltip {
+  width: 300px;
+  background: transparent !important;
+}
+
+.custom-tooltip .tooltip-inner {
+  max-width: 300px;
+  background: #333333;
+  padding: 0.5em;
+}
+
+.custom-tooltip .tooltip-arrow {
+  display: none;
+}
