@@ -37,7 +37,8 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
                 amu_plot_layout(
                     ns("distribution_plot"),
                     with_legend = TRUE,
-                    with_switch = FALSE
+                    with_switch = FALSE,
+                    with_footnotes = TRUE
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),

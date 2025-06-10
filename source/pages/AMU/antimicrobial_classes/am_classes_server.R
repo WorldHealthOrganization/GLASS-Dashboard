@@ -116,6 +116,9 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             return(data)
         })
 
+
+        # ----- Distribution of use ---------
+
         distribution_plot_data <- reactive({
             req(reactive_vals$inputsReady())
             dist_plot_data <- filtered_data()
@@ -160,8 +163,15 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             generateHorizontalLegends(legendCategory, additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = global_use_legend)
         })
 
+        output[["distribution_plot-footnotes"]] <- renderUI({
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(footnote_text(), display_mode = "OneLine")
+            )
+        })
 
-        # ----- Total antibiotic use ---------
+
+        # ----- Total antimicrobial use use ---------
 
         sort_options <- c("Alphabetical", "Total Use")
         output[["total_antibiotic_use-filters_bar"]] <- renderUI({
