@@ -37,7 +37,7 @@ cta_amc_subsection_text <- list(
         <li>antivirals (ATC class J05 'antivirals for systemic use'), </li>
         <li>antituberculosis medicines (ATC class J04A 'drugs for the treatment of tuberculosis'), and </li>
         <li>antimalarials (ATC class P01AB)</li></ul>
-        This section shows the total use by antimicrobial class expressed as DDD per 1,000 inhabitants per day. It showcases the latest available data in the table and the 2016 to 2021 time series graph. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system.</div>",
+        This section shows the total use by antimicrobial class expressed as DDD per 1,000 inhabitants per day. It showcases the latest available data in the table and the 2016 to 2023 time series graph. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system.</div>",
     "", # Antibiotics header
     "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use. Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 60% of total national antibiotic use being Access group antibiotics (GPW13 Target 4 b).
         <br>This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by AWaRe categories expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) of each category as a proportion of the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'.",
@@ -158,7 +158,7 @@ cta_amc_fig_subection_functions <- list(
         page_break_fn <- div(class = ifelse(nrow(data) > 1, "page-break", ""))
 
 
-        table_discription <- HTML("<i class='report-footnote %s'>
+        table_description <- HTML("<i class='report-footnote %s'>
             <sup>a</sup> <b>Healthcare level:</b> Com=Community; Hos=Hospital; Tot=community and hospital aggregated
             <br>
             <sup>b</sup> <b>Healthcare sector:</b> Pub=Public; Priv=Private; Tot=public and private aggregated;
@@ -167,7 +167,7 @@ cta_amc_fig_subection_functions <- list(
         # Output
         list(
             table,
-            table_discription,
+            table_description,
             page_break_fn
         )
     },
@@ -419,7 +419,7 @@ cta_amc_fig_subection_functions <- list(
     # Use by pharmacological subgroup (ATC4) (table + graph)
     function(data_list, plot_list, maxYear, ...) {
         data <- data_list$amu_atc4
-        
+
         table <- datatable(
           data,
           colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
@@ -435,7 +435,7 @@ cta_amc_fig_subection_functions <- list(
 
         legendElements <- plot_list$amu_atc4_legend
         plot_percentage <- plot_list$amu_atc4_percentage
-        
+
         list(
             p(sprintf("Antimicrobial class: %s", data_list$atc4_select)),
             div(

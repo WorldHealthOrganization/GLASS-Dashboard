@@ -19,15 +19,16 @@ AMU_module_ui <- function(id) {
     ns <- NS(id)
 
     headerDescription <- "
-                    The GLASS-AMU country, territory, and area (CTA) profile summarizes the antimicrobial use annual data reported to GLASS by the end of 2023.
+                    The GLASS-AMU country, territory, and area (CTA) profile summarizes the antimicrobial use annual data reported to GLASS by the end of 2024.
                     <br><br>
                     The profile begins by providing a few contextual information inherent to the national system for the reader to consider when interpreting the results.
                     After presenting the total use by antimicrobial classes, the profile focuses on the use of antibiotics.
+                    Users can also explore Antimicrobial Use (AMU) data at the ATC4 level for each antimicrobial class.
                     For most sections, the profile provides a table summarizing the latest available annual data and the selected period time series as plot(s).
-                    The complete country profile can be downloaded from the 'Download CTA AMU profile' displayed at the up-right corner of this profile.
+                    The country profile displaying a subset of information can be downloaded from the 'Download CTA AMU profile' displayed at the up-right corner of this profile.
                     Individual images and the underlying data can be downloaded from each section using the 'Download image' and 'Download data' buttons.
                     <br><br>
-                    Antimicrobials are classified according to the Anatomical Therapeutic Chemical (ATC) classification system, and the use volume is expressed in number of Defined Daily Doses (DDDs).
+                    Antimicrobials are classified according to the <a href='https://atcddd.fhi.no/atc_ddd_index/' target='_blank'>Anatomical Therapeutic Chemical (ATC) classification system</a>, and the use volume is expressed in number of Defined Daily Doses (DDDs).
                     Use is reported for the total care (community and hospital level and public and private sector, aggregated) if else indicated, and expressed as number of DDDs per 1000 inhabitants per day and as relative use.  The population is obtained from the
                     <a class='page-header-links' href='https://population.un.org/wpp/' target='_blank'>World Population Prospects 2024</a>
                     (mid-year population estimates) and adjusted by the level of coverage of the system indicated by the CTA, when this is below 95% of the UN population. To get the relative use of antibiotics by AWaRe categories (%), the

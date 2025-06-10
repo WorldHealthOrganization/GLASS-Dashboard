@@ -46,7 +46,7 @@ homepage_UI <- function(id = "") {
                     ),
                     div(
                         style = "margin-bottom: 35px; text-align: justify",
-                        tags$p("The GLASS dashboard presents global antimicrobial use (AMU) and resistance (AMR) data for countries, territories, and areas (CTAs) that were enrolled in GLASS by the end of 2023, by means of interactive visualisations. CTA profiles for AMR and AMU are also provided. Dashboards are optimised for use in Google Chrome."),
+                        tags$p("The GLASS dashboard presents global antimicrobial use (AMU) and resistance (AMR) data for countries, territories, and areas (CTAs) that were enrolled in GLASS by the end of 2024, by means of interactive visualisations. CTA profiles for AMR and AMU are also provided. Dashboards are optimised for use in Google Chrome."),
                         tags$p("All figures and underlying data are downloadable."),
                         tags$p("Further information about GLASS can be found in the link below. The link also provides access to comprehensive pdf GLASS reports for previous years.")
                     ),
@@ -116,7 +116,7 @@ homepage_UI <- function(id = "") {
             ),
             div(
                 class = "map-container",
-                div(class = "section-head", "Countries, territories, and areas enrolled in GLASS-AMR and/or GLASS-AMU by end of 2023"),
+                div(class = "section-head", "Countries, territories, and areas enrolled in GLASS-AMR and/or GLASS-AMU by end of 2024"),
                 div(class = "col-7"),
                 div(
                     tagList(

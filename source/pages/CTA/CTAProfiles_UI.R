@@ -37,7 +37,7 @@ CTAProfiles_UI <- function(id) {
                     div(
                         class = "page-header-description",
                         HTML("<p style = 'text-align: justify'>
-                             The country, territory or area (CTA) filter considers 216 CTAs. Selecting a CTA will display the enrolment status <b><u>up to 31<sup>st</sup> December 2023</u></b>. For CTAs enrolled in GLASS up to end of 2023, data reported to GLASS are shown where available. You can choose to display AMU or AMR related data in the filter provided at the bottom of this page.
+                             The country, territory or area (CTA) filter considers 216 CTAs. Selecting a CTA will display the enrolment status <b><u>up to 31<sup>st</sup> December 2024</u></b>. For CTAs enrolled in GLASS up to end of 2024, data reported to GLASS are shown where available. You can choose to display AMU or AMR related data in the filter provided at the bottom of this page.
                              </p>")
                     )
                 ),
