@@ -58,10 +58,7 @@ aware_usage_plot_data <- function(filtered_data, sort = "Alphabetical", sortByDI
     return(filtered_data)
 }
 
-aware_usage_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
-    tmpDF <- tmpDF %>%
-        left_join(fn_info$footnote_titles, by = c("COUNTRY", "YEAR")) %>%
-        mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
+aware_usage_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
 
     TICK_FONTSIZE <- case_when(
         isDownload ~ P_DL_TICK_FONTSIZE,

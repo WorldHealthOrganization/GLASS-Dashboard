@@ -32,7 +32,8 @@ amu_use_by_atc4_ui <- function(id) {
             summary = tags$span(class = "amuAtc4More"),
             plot_section_ui = tagList(
                 amu_plot_layout(
-                    ns("distribution_plot")
+                    ns("distribution_plot"),
+                    with_footnotes = TRUE
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),

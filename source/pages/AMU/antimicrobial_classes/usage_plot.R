@@ -15,16 +15,8 @@
 #
 #
 
-am_classes_usage_plot_data <- function(base_data, fn_c, sort = "Alphabetical") {
-    baseDF <- base_data()
-
-    # attach footnote letter to the country
-    tmpDF <- baseDF %>%
-        left_join(fn_c, by = c("COUNTRY")) %>%
-        mutate(
-            CountryTerritoryAreaLabel =
-                sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, ""))
-        )
+am_classes_usage_plot_data <- function(base_data, sort = "Alphabetical") {
+    tmpDF <- base_data()
 
     tmpDF <- tmpDF %>% mutate(hovertext = getHoverTemplate(CountryTerritoryArea, paste0(am_groups, ": ", format(round(DID, 2), nsmall = 2), " DDD/1000 inh./day")))
 

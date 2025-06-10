@@ -80,14 +80,13 @@ amu_use_by_atc3_server <- function(id) {
                 mutate(PROP = (100 * DID) / TOTAL_DID) %>%
                 left_join(atc_classification, by = c("ATC3" = "CODE")) %>%
                 select(-c(NAME, LEVEL)) %>%
-                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
-
-            baseDF <- DATA_ATC3 %>%
+                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
                 left_join(atc_colors, by = c("ATC3" = "ATC")) %>%
-                select(COUNTRY, ATC3, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP)
+                left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
+                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, ""))) %>%
+                select(COUNTRY, ATC3, DID, ATC_NAME, CountryTerritoryArea, CountryTerritoryAreaLabel, WHORegionName, COLOR, PROP)
 
-
-            baseDF
+            DATA_ATC3
         })
 
 
@@ -103,11 +102,18 @@ amu_use_by_atc3_server <- function(id) {
             tags$span(figure_title)
         })
 
+        output[["distribution_plot-footnotes"]] <- renderUI({
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
+            )
+        })
 
-        fig3_data <- reactive({
+
+        usage_plot_data <- reactive({
             sort <- input[["usage_plot-sort_select"]]
             showDIDPlot <- input[["usage_plot-use_did"]]
-            fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot, reactive_vals$fn_titles())
+            fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot)
             list("data" = fig_data, colors = names(legendCategory))
         })
 
@@ -128,7 +134,7 @@ amu_use_by_atc3_server <- function(id) {
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
             showDIDPlot <- input[["usage_plot-use_did"]]
 
-            atc3_usage_plot(fig3_data(), blankFN, showDIDPlot)
+            atc3_usage_plot(usage_plot_data(), blankFN, showDIDPlot)
         })
 
 
@@ -149,7 +155,7 @@ amu_use_by_atc3_server <- function(id) {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".csv"))
             },
             content = function(con) {
-                fig_dat <- fig3_data()$data
+                fig_dat <- usage_plot_data()$data
                 dat <- fig_dat %>%
                     select(
                         WHORegionName, COUNTRY, CountryTerritoryArea,
@@ -169,7 +175,7 @@ amu_use_by_atc3_server <- function(id) {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- atc3_usage_plot(fig3_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
+                fig <- atc3_usage_plot(usage_plot_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
@@ -178,9 +184,9 @@ amu_use_by_atc3_server <- function(id) {
 
                 legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", legendWrap = TRUE)
 
-                graph_height <- 30 * length(unique((fig3_data()$data)$CountryTerritoryArea)) + 160
+                graph_height <- 30 * length(unique((usage_plot_data()$data)$CountryTerritoryArea)) + 160
 
-                includes_uk <- "GBR" %in% fig3_data()$data$COUNTRY
+                includes_uk <- "GBR" %in% usage_plot_data()$data$COUNTRY
                 footnote <- reactive_vals$fn_text() %>%
                     handle_img_uk_footnote_adjust(includes_uk)
 

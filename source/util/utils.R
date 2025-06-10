@@ -1177,23 +1177,25 @@ getTimeSeriesFootnoteAnnotations <- function(footnoteDF) {
     return(footnoteText)
 }
 
-getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = FALSE) {
-    if (isTwoCol & nrow(footnoteDF) > 1) {
+
+#' Formats footnotes into HTML
+#'
+#' @param footnoteDF Footnote dataframe
+#' @param display_mode One of "OneColumn", "TwoColumns", or "OneLine".
+#'
+getFootnoteAnnotations <- function(footnoteDF, display_mode = "OneColumn") {
+    if (display_mode == "OneLine") {
+        footnoteText <- gsub(" ", "&nbsp;", footnoteDF$fnText) %>%
+            paste0(collapse = "; ")
+    } else if (display_mode == "TwoColumn" & nrow(footnoteDF) > 1) {
         text_list <- footnoteDF$fnText
 
         mid <- round(length(text_list) / 2)
 
-        # tt2 <- tt[1:ceiling(length(text_list)/2)]
-        # tt3 <- tt[!(tt %in% tt2)]
-
-
         text_list_left <- text_list[1:ceiling(length(text_list) / 2)]
         text_list_right <- text_list[!(text_list %in% text_list_left)]
 
-        pg_break_class <- ifelse(hasPageBreak, "class = 'page-break'", "")
-
         footnoteText <- paste0(
-            ifelse(hasPageBreak, "<div class = 'page-break'>", ""),
             "<div style='display: flex; justify-content: space-between;'>",
             "<div style='width: 48%;'>",
             paste(text_list_left, collapse = "<br>"),
@@ -1202,14 +1204,9 @@ getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = 
             paste(text_list_right, collapse = "<br>"),
             "</div>",
             "</div>",
-            ifelse(hasPageBreak, "</div>", "")
         )
     } else {
         footnoteText <- paste(footnoteDF$fnText, collapse = "<br>")
-
-        if (hasPageBreak) {
-            footnoteText <- paste0("<div class = 'page-break'>", footnoteText, "</div>")
-        }
     }
 
     return(footnoteText)
@@ -1373,24 +1370,28 @@ generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL,
     summary_style <- sprintf(
         "text-align: justify; padding-bottom: %spx;", summary_padding_bottom
     )
-
-    download_style <- ifelse((has_img_dl | has_dat_dl), "", "width: 0%;")
-
+    
+    has_downloads <- has_img_dl | has_dat_dl
+    
     if (layout_type == 1) {
+        download_style <- ifelse(has_downloads, "col-md-8", "col-md-12")
+      
         div(
             id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
             div(class = "section-head", title),
             div(
                 class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
                 div(
-                    class = "col-md-8", style = summary_style,
+                    class = download_style, style = summary_style,
                     summary
                 ),
-                div(
-                    class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
-                    img_dl,
-                    dat_dl
-                )
+                if (has_downloads) {
+                    div(
+                        class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
+                        img_dl,
+                        dat_dl
+                    )
+                } 
             ),
             uiOutput(ns("filters_bar")),
             if (!is.null(plot_ui)) {
@@ -1398,6 +1399,7 @@ generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL,
             }
         )
     } else {
+        download_style <- ifelse(has_downloads, "", "width: 0%;")
         plot_class <- ifelse(layout_type == 2, "offset-lg-2 col-lg-8 col-md-10", "col-md-10")
 
         div(

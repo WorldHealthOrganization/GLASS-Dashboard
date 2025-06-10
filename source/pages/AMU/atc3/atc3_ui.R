@@ -33,7 +33,8 @@ AMU_Use_By_ATC3_UI <- function(id) {
             plot_section_ui = tagList(
                 amu_plot_layout(
                     ns("distribution_plot"),
-                    sort_options = c("Alphabetical", "Median")
+                    sort_options = c("Alphabetical", "Median"),
+                    with_footnotes = TRUE
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),

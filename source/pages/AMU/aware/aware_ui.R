@@ -45,7 +45,8 @@ AMU_Use_By_Aware_UI <- function(id) {
                 ),
                 amu_plot_layout(
                     ns("distribution_plot"),
-                    sort_options = c("Default", "Median")
+                    sort_options = c("Default", "Median"),
+                    with_footnotes = TRUE
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),

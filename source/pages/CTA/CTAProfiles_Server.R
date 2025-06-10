@@ -83,7 +83,7 @@ CTAProfiles_Server <- function(id, activated) {
                         )
                     ),
                     div(span(class = "info-label", "WHO Region:"), df$WHORegionName),
-                    div(span(class = "info-label", "Income group (June 2022, World Bank):"), df$IncomeWorldBankJune2023),
+                    div(span(class = "info-label", "Income group (June 2022, World Bank):"), names(filter_income)[filter_income == df$IncomeWorldBankJune2023]),
                     div(span(class = "info-label", "GLASS-AMU enrollment year:"), ifelse(!is.na(glassAMCEnrollmentYear), glassAMCEnrollmentYear, "Not enrolled")),
                     div(span(class = "info-label", "GLASS-AMR enrollment year:"), ifelse(!is.na(glassAMREnrollmentYear), glassAMREnrollmentYear, "Not enrolled"))
                 ),
