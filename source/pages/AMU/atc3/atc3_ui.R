@@ -29,7 +29,10 @@ AMU_Use_By_ATC3_UI <- function(id) {
         NEW_generate_amu_section_layout(
             id,
             "Use of antibiotics by pharmacological subgroups (ATC3)",
-            summary = tags$span(class = "amuAtc3More"),
+            summary = HTML(
+                "The Anatomical Therapeutic Chemical (ATC) classification system organizes drugs into different groups based on their therapeutic use and chemical composition. For antibiotics, the ATC3 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.",
+                "<br>This section shows the use of antibiotics by ATC level 3 subgroup Use is presented by CTA, either as a proportion of total antibiotic use (%) or as Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID) and displayed as CTA distribution (Figure 1) and by CTA (Figure 2). A time series covering the 2016-2023 period is provided at the bottom of the page. Any known data incompleteness or deviations from monitoring total use are described in the footnotes.",
+            ),
             plot_section_ui = tagList(
                 amu_plot_layout(
                     ns("distribution_plot"),
