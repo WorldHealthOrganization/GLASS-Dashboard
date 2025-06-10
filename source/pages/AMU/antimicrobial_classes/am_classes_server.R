@@ -225,7 +225,8 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 filters <- list(
                     "Antimicrobial class" = input$antimicrobial_select,
                     "Region" = input$region_select,
-                    "Year" = input$year_select
+                    "Year" = input$year_select,
+                    "Income" = input$income_select
                 )
 
                 graph_height <- 30 * length(unique(distribution_plot_data()$WHORegionName)) + 180

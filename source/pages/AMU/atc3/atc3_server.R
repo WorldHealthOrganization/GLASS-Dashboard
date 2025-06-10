@@ -136,18 +136,19 @@ amu_use_by_atc3_server <- function(id) {
             },
             content = function(con) {
                 value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "PROP")
-                sort_col <- if (input[["distribution_plot-sort_select"]] == "Median") "Median" else NULL
+                sort_col <- if (input[["distribution_plot-sort_select"]] == "Median") "Median" else "ATC3"
 
                 fig <- create_distribution_plot(
                     base_data(),
-                    "ATC3",
+                    "ATC_NAME",
                     value_col = value_col,
                     sort_col = sort_col
                 )
 
                 filters <- list(
                     "Region" = input$region_select,
-                    "Year" = input$year_select
+                    "Year" = input$year_select,
+                    "Income" = input$income_select
                 )
 
                 graph_height <- max(300, (100 * length(unique(base_data()$ATC3))) + 100)

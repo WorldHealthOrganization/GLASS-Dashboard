@@ -219,13 +219,15 @@ amu_use_by_atc4_server <- function(id) {
 
                 fig <- create_distribution_plot(
                     base_data(),
-                    "ATC4",
-                    value_col = value_col
+                    "ATC_NAME",
+                    value_col = value_col,
+                    sort_col = "ATC4"
                 )
 
                 filters <- list(
                     "Region" = input$region_select,
-                    "Year" = input$year_select
+                    "Year" = input$year_select,
+                    "Income" = input$income_select
                 )
 
                 graph_height <- max(300, (100 * length(unique(base_data()$ATC4))) + 100)

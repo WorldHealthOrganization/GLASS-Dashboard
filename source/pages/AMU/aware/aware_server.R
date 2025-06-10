@@ -195,7 +195,8 @@ amu_use_by_aware_server <- function(id) {
 
                 filters <- list(
                     "Region" = input$region_select,
-                    "Year" = input$year_select
+                    "Year" = input$year_select,
+                    "Income" = input$income_select
                 )
 
                 graph_height <- max(300, (100 * length(unique(filtered_data()$AWR_NAME))) + 100)
