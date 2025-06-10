@@ -25,13 +25,10 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
             id,
             "Use by antimicrobial classes",
             summary = HTML(
-                "GLASS collects AMU data for antibiotics (ATC classes J01, A07AA, P01AB).
-              <br><br>GLASS also invites CTAs to report AMU data for other antimicrobials, notably: <br><ul>
-              <li>antifungals (ATC class J02 'antimycotics for systemic use' and ATC class D01B 'antifungals for systemic use'), </li>
-              <li>antivirals (ATC class J05 'antivirals for systemic use'), </li>
-              <li>antituberculosis medicines (ATC class J04A 'drugs for the treatment of tuberculosis'), and </li>
-              <li>antimalarials (ATC class P01AB)</li></ul>
-              This section shows the total AMU by antimicrobial class expressed as DDD per 1,000 inhabitants per day. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes."
+                "CTAs are asked to report data on AMU of <strong>antibiotics</strong> used systemically (J01, P01AB and specific substances in A07AA) and are also invited to report AMU for <strong>antifungals</strong> (J02, D01B and specific substances in A07AA), <strong>antivirals</strong> (J05), <strong>antituberculosis medicines</strong> (J04A) and <strong>antimalarials</strong> (P01B).",
+                "<br><br>This section shows the total AMU by antimicrobial class expressed as DDD per 1,000 inhabitants per day (DID) and displayed as CTA distribution (Figure 1) and by CTA (Figure 2).",
+                "The time series covering the 2016-2023 period is provided at the bottom of the page.",
+                "Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes."
             ),
             plot_section_ui = tagList(
                 amu_plot_layout(
