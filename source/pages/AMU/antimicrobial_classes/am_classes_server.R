@@ -65,10 +65,45 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             )
         })
 
+        # Antimicrobial classes tab needs different footnote logic to other tabs
+        footnote_text <- reactive({
+            req(reactive_vals$inputsReady())
+
+            footnote_data <- footnote_data_for_plot(base_data(), reactive_vals$country_filtered())
+            if (nrow(footnote_data) == 0) {
+                footnote_data <- blankFN
+            } else {
+                footnote_data <- get_footnote_text(footnote_data, onlyAntibiotic = FALSE, exclude_footnotes = c("fn_h"))
+            }
+
+            return(footnote_data)
+        })
+
+        footnote_titles <- reactive({
+            sort <- input[["usage_plot-sort_select"]]
+            # Handle different footnote case
+            footnote_data <- footnote_data_for_plot(base_data(), reactive_vals$country_filtered())
+            if (nrow(footnote_data) == 0) {
+                footnote_data <- blankFNC
+            } else {
+                footnote_data <- get_footnote_titles(footnote_data, footnote_text())
+            }
+
+            return(footnote_data)
+
+        })
+
         filtered_data <- reactive({
+            req(reactive_vals$inputsReady())
+
             data <- base_data() %>%
                 inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
-                select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, WHORegionName) %>%
+                left_join(footnote_titles(), by = c("COUNTRY")) %>%
+                mutate(
+                    CountryTerritoryAreaLabel =
+                        sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, ""))
+                ) %>%
+                select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, CountryTerritoryAreaLabel, WHORegionName) %>%
                 mutate(COLOR = case_when(
                     am_groups == "Antibacterials (ATC J01, A07AA, P01AB)" ~ "#4574C7",
                     am_groups == "Antimycotics and antifungals for systemic use (J02, D01B)" ~ "#EE7D31",
@@ -133,32 +168,13 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             generateFilterBar(ns, primary_filters = c(), has_switch = FALSE, sort_options = sort_options)
         })
 
-        usage_plot_fn_text <- reactive({
-            req(reactive_vals$inputsReady())
-
-            fig2_fn_data <- footnote_data_for_plot(antimicrobial_class_data(), reactive_vals$country_filtered())
-            if (nrow(fig2_fn_data) == 0) {
-                fig2_fn_text <- blankFN
-            } else {
-                fig2_fn_text <- get_footnote_text(fig2_fn_data, onlyAntibiotic = FALSE, exclude_footnotes = c("fn_h"))
-            }
-
-            return(fig2_fn_text)
-        })
 
         usage_plot_data <- reactive({
             req(reactive_vals$inputsReady())
 
             sort <- input[["usage_plot-sort_select"]]
-            # Handle different footnote case
-            fig2_fn_data <- footnote_data_for_plot(antimicrobial_class_data(), reactive_vals$country_filtered())
-            if (nrow(fig2_fn_data) == 0) {
-                usage_plot_fn_titles <- blankFNC
-            } else {
-                usage_plot_fn_titles <- get_footnote_titles(fig2_fn_data, usage_plot_fn_text())
-            }
 
-            am_classes_usage_plot_data(filtered_data, usage_plot_fn_titles, sort = sort)
+            am_classes_usage_plot_data(filtered_data, sort = sort)
         })
 
         output[["usage_plot-title"]] <- renderUI({
@@ -188,7 +204,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
             div(
                 class = "amc-plot-footer",
-                fn_plot_html(usage_plot_fn_text())
+                fn_plot_html(footnote_text())
             )
         })
 
@@ -216,7 +232,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
                 # Generate fn, filters and csv export
                 amc_data_dl_helper(
-                    con, dat, input, usage_plot_fn_text(),
+                    con, dat, input, footnote_text(),
                     filters_override = purrr::compact(list(
                         "Antimicrobial class" = input$antimicrobial_select,
                         "Year" = input$year_select,
@@ -245,7 +261,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                 graph_height <- 30 * length(unique(usage_plot_data()$CountryTerritoryArea)) + 180
 
                 includes_uk <- "GBR" %in% usage_plot_data()$COUNTRY
-                footnote <- usage_plot_fn_text() %>%
+                footnote <- footnote_text() %>%
                     handle_img_uk_footnote_adjust(includes_uk)
 
                 g_getImageDownloader(fig, con,
