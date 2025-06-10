@@ -201,13 +201,9 @@ amu_use_by_aware_server <- function(id) {
 
                 graph_height <- max(300, (100 * length(unique(filtered_data()$AWR_NAME))) + 100)
 
-                includes_uk <- "GBR" %in% usage_data()$COUNTRY
-                footnote <- reactive_vals$fn_text() %>%
-                    handle_img_uk_footnote_adjust(includes_uk)
-
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use of antibiotics by AWaRe classification",
-                    filters = filters, width = 1500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
+                    filters = filters, width = 1500, height = graph_height, fn = NULL, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
                 )
             }
         )

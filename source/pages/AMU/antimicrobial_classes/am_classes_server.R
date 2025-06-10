@@ -231,13 +231,9 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
                 graph_height <- 30 * length(unique(distribution_plot_data()$WHORegionName)) + 180
 
-                includes_uk <- "GBR" %in% distribution_plot_data()$COUNTRY
-                footnote <- footnote_text() %>%
-                    handle_img_uk_footnote_adjust(includes_uk)
-
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use by antimicrobials classes",
-                    filters = filters, width = 2500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
+                    filters = filters, width = 2500, height = graph_height, fn = NULL, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
                 )
             }
         )
