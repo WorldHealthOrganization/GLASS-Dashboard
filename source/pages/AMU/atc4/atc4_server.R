@@ -158,7 +158,9 @@ amu_use_by_atc4_server <- function(id) {
 
             baseDF <- DATA_ATC4 %>%
                 left_join(atc4Colors(), by = "ATC4") %>%
-                select(COUNTRY, ATC4, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP, OVERALL_PROP)
+                left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
+                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, ""))) %>%
+                select(COUNTRY, ATC4, DID, ATC_NAME, CountryTerritoryArea, CountryTerritoryAreaLabel, WHORegionName, COLOR, PROP, OVERALL_PROP)
 
             return(baseDF)
         })
@@ -178,8 +180,16 @@ amu_use_by_atc4_server <- function(id) {
             tags$span(figure_title)
         })
 
+        output[["distribution_plot-footnotes"]] <- renderUI({
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
+            )
+        })
+
+
         usage_plot_data <- reactive({
-            atc4_usage_plot_data(base_data, reactive_vals$fn_titles())
+            atc4_usage_plot_data(base_data)
         })
 
         output[["usage_plot-title"]] <- renderUI({
