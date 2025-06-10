@@ -1369,24 +1369,28 @@ generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL,
     summary_style <- sprintf(
         "text-align: justify; padding-bottom: %spx;", summary_padding_bottom
     )
-
-    download_style <- ifelse((has_img_dl | has_dat_dl), "", "width: 0%;")
-
+    
+    has_downloads <- has_img_dl | has_dat_dl
+    
     if (layout_type == 1) {
+        download_style <- ifelse(has_downloads, "col-md-8", "col-md-12")
+      
         div(
             id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
             div(class = "section-head", title),
             div(
                 class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
                 div(
-                    class = "col-md-8", style = summary_style,
+                    class = download_style, style = summary_style,
                     summary
                 ),
-                div(
-                    class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
-                    img_dl,
-                    dat_dl
-                )
+                if (has_downloads) {
+                    div(
+                        class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
+                        img_dl,
+                        dat_dl
+                    )
+                } 
             ),
             uiOutput(ns("filters_bar")),
             if (!is.null(plot_ui)) {
@@ -1394,6 +1398,7 @@ generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL,
             }
         )
     } else {
+        download_style <- ifelse(has_downloads, "", "width: 0%;")
         plot_class <- ifelse(layout_type == 2, "offset-lg-2 col-lg-8 col-md-10", "col-md-10")
 
         div(
