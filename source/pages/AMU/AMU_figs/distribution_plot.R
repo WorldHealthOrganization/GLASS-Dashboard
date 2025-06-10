@@ -83,7 +83,7 @@ create_distribution_plot <- function(
             select({{ category_col }}, median, COLOR) %>%
             unique() %>%
             arrange(
-                quartile_data$median %>% unique() %>% unlist()
+                quartile_data$median %>% unlist()
             )
     } else {
         ordering_df <- data %>%
