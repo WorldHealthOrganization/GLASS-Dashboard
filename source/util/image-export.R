@@ -335,7 +335,8 @@ getImageFooter <- function(cssPath, bootstrapPath, logoPath, host = "", path = "
                         if (isTimeSeries) {
                             getTimeSeriesFootnoteAnnotations(fn)
                         } else {
-                            getFootnoteAnnotations(fn, isTwoCol = AmcFooter)
+                            footnote_display_mode <- ifelse(AmcFooter, "TwoColumns", "OneColumn")
+                            getFootnoteAnnotations(fn, display_mode = footnote_display_mode)
                         }
                     )
                 )

@@ -63,7 +63,9 @@ amu_use_roa_server <- function(id) {
                     ROA_NAME == "Rectal" ~ "#DFDD79"
                 )) %>%
                 inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
-                select(COUNTRY, CountryTerritoryArea, ROA_NAME, COLOR, WHORegionName, PROP, DID)
+                select(COUNTRY, CountryTerritoryArea, ROA_NAME, COLOR, WHORegionName, PROP, DID) %>%
+                left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
+                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
 
             DATA_ROA$ROA_NAME <- factor(DATA_ROA$ROA_NAME, levels = c("Oral", "Parenteral", "Inhalation", "Rectal"))
 
@@ -83,8 +85,15 @@ amu_use_roa_server <- function(id) {
             tags$span(figure_title)
         })
 
+        output[["distribution_plot-footnotes"]] <- renderUI({
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
+            )
+        })
+
         usage_plot_data <- reactive({
-            roa_usage_plot_data(base_data, reactive_vals$fn_titles())
+            roa_usage_plot_data(base_data)
         })
 
         output[["usage_plot-legend"]] <- renderUI({

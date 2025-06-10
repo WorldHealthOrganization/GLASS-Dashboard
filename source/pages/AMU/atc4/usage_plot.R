@@ -15,7 +15,7 @@
 #
 #
 
-atc4_usage_plot_data <- function(base_data, fn_c) {
+atc4_usage_plot_data <- function(base_data) {
     baseDF <- base_data()
 
     # create order for color and label
@@ -25,10 +25,7 @@ atc4_usage_plot_data <- function(base_data, fn_c) {
         select(ATC_NAME) %>%
         unlist()
 
-    # attach footnote letter to the country
-    tmpDF <- baseDF %>%
-        left_join(fn_c, by = c("COUNTRY")) %>%
-        mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
+    tmpDF <- baseDF
 
     # set plotly to order the y axis by country
     cta_order <- unique(tmpDF$CountryTerritoryAreaLabel)

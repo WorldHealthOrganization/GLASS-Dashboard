@@ -15,13 +15,9 @@
 #
 #
 
-atc3_usage_plot_data <- function(base_data, sort, sortByDID = FALSE, fn_c) {
+atc3_usage_plot_data <- function(base_data, sort, sortByDID = FALSE) {
     baseDF <- base_data()
-
-    # attach footnote letter to the country
-    tmpDF <- baseDF %>%
-        left_join(fn_c, by = c("COUNTRY")) %>%
-        mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
+    tmpDF <- baseDF
 
 
     all_ctas <- tmpDF %>%

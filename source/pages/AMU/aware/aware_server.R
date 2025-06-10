@@ -68,7 +68,9 @@ amu_use_by_aware_server <- function(id) {
         filtered_data <- reactive({
             base_data %>%
                 filter(YEAR == input$year_select) %>%
-                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
+                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
+                left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
+                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
         })
 
         output$filters_bar <- renderUI({
@@ -149,16 +151,19 @@ amu_use_by_aware_server <- function(id) {
             tags$span(figure_title)
         })
 
+        output[["distribution_plot-footnotes"]] <- renderUI({
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
+            )
+        })
+
         # ------------ AWaRe classification ------------
 
         awareClasses <- c("Access" = "A", "Watch" = "W", "Reserve" = "R", "Not classified/Not recommended" = "N")
 
         usage_data <- reactive({
             aware_usage_plot_data(filtered_data(), sort = input[["usage_plot-sort_select"]], sortByDID = input[["usage_plot-use_did"]])
-        })
-
-        fn_info <- reactive({
-            get_footnote_info(usage_data())
         })
 
         output[["usage_plot-title"]] <- renderUI({
@@ -198,7 +203,7 @@ amu_use_by_aware_server <- function(id) {
 
             div(
                 class = "amc-plot-footer",
-                fn_plot_html(fn_info()$footnote_text)
+                fn_plot_html(reactive_vals$fn_text())
             )
         })
 
@@ -207,7 +212,7 @@ amu_use_by_aware_server <- function(id) {
             validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
 
             showDIDPlot <- input[["usage_plot-use_did"]]
-            aware_usage_plot(usage_data(), fn_info(), blankFN, showDIDPlot = showDIDPlot)
+            aware_usage_plot(usage_data(), blankFN, showDIDPlot = showDIDPlot)
         })
 
         # Download data
@@ -218,7 +223,7 @@ amu_use_by_aware_server <- function(id) {
             content = function(con) {
                 fig_dat <- usage_data()
                 dat <- fig_dat %>%
-                    left_join(fn_info()$footnote_titles, by = c("COUNTRY", "YEAR")) %>%
+                    left_join(reactive_vals$fn_titles(), by = c("COUNTRY", "YEAR")) %>%
                     select(
                         WHORegionName, COUNTRY, CountryTerritoryArea,
                         "footnotes" = fn_l, AWR_NAME, DID, "Percentage (%)" = PROP
@@ -227,7 +232,7 @@ amu_use_by_aware_server <- function(id) {
                     mutate(footnotes = ifelse(is.na(footnotes), "", footnotes))
 
                 # Generate fn, filters and csv export
-                amc_data_dl_helper(con, dat, input, fn_info()$footnote_text)
+                amc_data_dl_helper(con, dat, input, reactive_vals$fn_text())
             }
         )
 
@@ -237,7 +242,7 @@ amu_use_by_aware_server <- function(id) {
                 return(paste0("plot-amu_AWaRe-classification_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- aware_usage_plot(usage_data(), fn_info(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
+                fig <- aware_usage_plot(usage_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
@@ -268,7 +273,7 @@ amu_use_by_aware_server <- function(id) {
                 graph_height <- 30 * length(unique(usage_data()$CountryTerritoryArea)) + 160
 
                 includes_uk <- "GBR" %in% usage_data()$COUNTRY
-                footnote <- fn_info()$footnote_text %>%
+                footnote <- reactive_vals$fn_text() %>%
                     handle_img_uk_footnote_adjust(includes_uk)
 
                 g_getImageDownloader(fig, con,
@@ -339,7 +344,7 @@ amu_use_by_aware_server <- function(id) {
                 )
 
                 # Generate fn, filters and csv export
-                amc_data_dl_helper(con, dat, footnote_text = ts_server$fn_info()$footnote_text, filters_override = filters, isTimeSeries = TRUE)
+                amc_data_dl_helper(con, dat, footnote_text = ts_server$reactive_vals$fn_text(), filters_override = filters, isTimeSeries = TRUE)
             }
         )
 
@@ -360,7 +365,7 @@ amu_use_by_aware_server <- function(id) {
 
                 graph_height <- 350
 
-                footnote <- ts_server$fn_info()$footnote_text %>%
+                footnote <- ts_server$reactive_vals$fn_text() %>%
                     handle_img_uk_footnote_adjust_ts(names(ts_server$legendCategories()))
 
                 g_getImageDownloader(fig, con,
