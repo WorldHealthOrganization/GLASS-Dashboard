@@ -969,12 +969,15 @@ AMU_module_server <- function(id, cta_select) {
 
             # Read more JS ---------------------------------------------------------
             descriptionJSAware <- readmoreJSGeneration(
-                init_text = "This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by AWaRe categories expressed as relative use (percentage) of each category as a proportion of the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes.",
+                init_text = "<strong>WHO introduced the AWaRe (Access, Watch, Reserve) classification in 2017</strong> as part of the WHO Model List of Essential Medicines (WHO EML), to guide the selection of antibiotics for common infections based on their spectrum of activity and their potential to contribute to antimicrobial resistance. In 2022, WHO complemented the classification with the <a href='https://iris.who.int/handle/10665/365237' target='_blank'>AWaRe antibiotic book</a>, which provides practical, evidence-based guidance on the empirical use of antibiotics listed in the WHO EML. The AWaRe framework also underpins the only globally endorsed target for antibiotic use: that at least <strong>70% of antibiotics used globally belong to the WHO AWaRe Access group</strong> (the \\\"70% Access target\\\"). This section of the dashboard presents antibiotic use by AWaRe category. Use is first shown as the relative proportion (%) of each category over the total volume reported (Figure 1). It is then presented by CTA, either as a proportion of total antibiotic use (%) or as Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID), and displayed as CTA distribution (Figure 2) and by CTA (Figure 3). A time series covering the 2016-2023 period is provided at the bottom of the page. Any known data incompleteness or deviations from monitoring total use are described in the footnotes.",
                 more_text = paste0(
-                    "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use.  Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 70% of total national antibiotic use being Access group antibiotics (GPW13 Target 4 b).",
-                    "<br><br><b style='color:#53AF32;'>Access</b> antibiotics such as amoxicillin and amoxicillin/clavulanate have a narrow spectrum of activity, usually a low price, a good safety profile and low resistance potential. They are often recommended as empiric first- or second-choice treatment options for common infections in the WHO AWaRe antibiotic book.",
-                    "<br><b style='color:#FFCC00;'>Watch</b> antibiotics such as ciprofloxacin and ceftriaxone are broader spectrum antibiotics, generally with higher price and are recommended in the WHO AWaRe antibiotic book only as first-choice options for patients with more severe clinical presentations or for infections where the causative pathogens are more likely to be resistant to Access antibiotics, such as upper urinary tract infections (UTIs). Watch antibiotics are key targets for antibiotic stewardship interventions.",
-                    "<br><b style='color:#E30614;'>Reserve</b> antibiotics such as colistin and cefiderocol are last-choice antibiotics used to treat multidrug-resistant infections. Avoiding unnecessary and inappropriate use of Reserve antibiotics is a key antibiotic stewardship priority."
+                    "WHO introduced the AWaRe (Access, Watch, Reserve) classification, in association with the WHO Model List of Essential Medicines (WHO EML), to assist CTAs in optimizing antibiotic use. Since its initial publication in 2017, the classification has been updated every two years, most recently in July 2023. Antibiotics are grouped into three main categories based on their impact on antimicrobial resistance and their activity against multidrug-resistant organisms:",
+                    "<ul>",
+                    "<li><b style='color:#53AF32;'>Access antibiotics</b> such as amoxicillin and amoxicillin/clavulanate, typically have a narrow spectrum of activity, are generally low-cost, have a good safety profile, and carry a low resistance potential. They are often recommended as first- or second-choice empiric treatments for common infections in the WHO AWaRe antibiotic book. At the 2024 UN General Assembly High-Level Meeting on AMR, countries committed to ensuring that Access antibiotics account for at least 70% of global antibiotic use by 2030.</li>",
+                    "<li><b style='color:#FFCC00;'>Watch antibiotics</b> such as ciprofloxacin and ceftriaxone, have a broader spectrum of activity and are generally more expensive. In the WHO AWaRe antibiotic book, they are recommended only as first-choice options for patients with more severe clinical presentations or for infections where pathogens are more likely to be resistant to Access antibiotics - such as upper urinary tract infections (UTIs). Limiting the use of Watch antibiotics to when they are truly necessary is a key target of antibiotic stewardship interventions.</li>",
+                    "<li><b style='color:#E30614;'>Reserve antibiotics</b> such as colistin and cefiderocol, are last-resort options used to treat multidrug-resistant infections. While essential Reserve antibiotics should be available in countries where multidrug-resistant organisms are prevalent, avoiding unnecessary or inappropriate use is a critical stewardship priority.</li>",
+                    "</ul>",
+                    "<br>The analysis presented here includes only substances classified as antibiotics , which are classified according to the ATC code and, where relevant, the route of administration. Since the AWaRe classification does not yet systematically associate Not Recommended antibiotics with ATC codes, all substances not classified as Access, Watch, or Reserve are grouped under \\\"<b style='color:#9A9A9A;'>Not Recommended or Not Classified</b>.\\\" <b style='color:#9A9A9A;'>Not Recommended or Not Classified</b> are combinations of broad-spectrum agents whose use is not supported by evidence or high-quality international guidelines and their use should be minimized."
                 ),
                 class_name = "ctaAmcAwareMore"
             )
@@ -992,12 +995,16 @@ AMU_module_server <- function(id, cta_select) {
                         "plot-cta-amc-overallconsumption",
                         "Overall use",
                         HTML("
-                    <p>GLASS collects AMU data for antibiotics (J01, A07AA, P01AB). GLASS also invites CTAs to report AMU data for other antimicrobials, notably: <br><ul>
-                    <li>antifungals (ATC class J02 'antimycotics for systemic use' and ATC class D01B 'antifungals for systemic use'), </li>
-                    <li>antivirals (ATC class J05 'antivirals for systemic use'), </li>
-                    <li>antituberculosis medicines (ATC class J04A 'drugs for the treatment of tuberculosis'), and </li>
-                    <li>antimalarials (ATC class P01AB)</li></ul>
-                    This section shows the total use by antimicrobial class expressed as DDD per 1,000 inhabitants per day. It showcases the latest available data in the table and the 2016 to 2022 time series graph. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system.</p>
+                    <p>GLASS collects AMU data for: <br><ul>
+                    <ul><li><strong>Antibiotics:</strong> ATC class J01 <em>Antibacterials for systemic use</em> (excluding methenamine [J01XX05]); ATC class A07AA <em>Intestinal anti-infectives</em> (excluding nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]); and ATC class P01AB <em>Nitroimidazole derivatives</em>.</li></ul>
+                    <br>GLASS also invites CTAs to report AMU data for other antimicrobials, notably:
+                    <ul>
+                    <li><strong>Antifungals:</strong> ATC class J02 <em>Antimycotics for systemic use</em>, ATC class D01B <em>Antifungals for systemic use</em>, and ATC class A07AA <em>Intestinal anti-infectives</em> (only nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]);</li>
+                    <li><strong>Antivirals:</strong> ATC class J05 <em>Antivirals for systemic use</em>;</li>
+                    <li><strong>Antituberculosis medicines:</strong> ATC class J04A <em>Drugs for the treatment of tuberculosis</em>;</li>
+                    <li><strong>Antimalarials:</strong> ATC class P01B <em>Antimalarials</em>.</li>
+                    </ul>
+                    This section shows the total use by antimicrobial class expressed as DDD per 1,000 inhabitants per day. It showcases the latest available data in the table and the 2016 to 2023 time series graph. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system.</p>
                 "),
                         ns("plot_cta_amc_overall_consumption_dl"),
                         uiOutput(ns("overallconsumption"))
@@ -1047,7 +1054,12 @@ AMU_module_server <- function(id, cta_select) {
                     generateAMCSectionLayout(
                       "plot-cta-amc-atc4",
                       "Use by pharmacological subgroup (ATC4)",
-                      "",
+                       HTML("The
+                        <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
+                        Anatomical Therapeutic Chemical (ATC) classification system</a>
+                        organizes drugs into different groups based on their therapeutic use and chemical composition. For antibiotics, the ATC4 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.
+                        <br><br>
+                         For antibiotics, the ATC4 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action."),
                       ns("plot_cta_amc_atc4_dl"),
                       uiOutput(ns("atc4Section"))
                     ),
@@ -1056,14 +1068,14 @@ AMU_module_server <- function(id, cta_select) {
                         "Use by route of administration",
                         HTML("Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Use of oral formulations is a surrogate for use in the community (i.e., outside hospitals). Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages, for example avoidance of risks associated with vascular access lines (infections, thrombosis) and avoidance of hospitalization. Countries with a high relative use of parenteral antibiotics (e.g., >15-20%) should investigate the underlying reasons since it may reflect inappropriate use of parenteral antibiotics which could be a target for antibiotic stewardship interventions.
                          <br><br>
-                         This section shows the use of antibiotics (ATC J01, A07AA, P01AB) by route of administration expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) over total antibiotics use."),
+                         This section shows the use of antibiotics by route of administration expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) over total antibiotics use."),
                         ns("plot_cta_amc_route_admin_dl"),
                         uiOutput(ns("consumptionAdministration"))
                     ),
                     generateAMCSectionLayout(
                         "plot-cta-amc-du75",
                         "Antibiotics substances that made up 75% (DU75) of use",
-                        "This section lists the antibiotic substances (ATC J01, A07AA, P01AB) that account for 75% (DU75) of the national oral and parenteral antibiotic use. Use is expressed as relative use (percentage). Substances are sorted from the most used and the text is colour-coded according to the AWaRe classification: Access (green), Watch (yellow), Reserved (red) and Not classified / Not recommended (grey).",
+                        "This section lists the antibiotic substances that account for 75% (DU75) of the national oral and parenteral antibiotic use. Use is expressed as relative use (percentage). Substances are sorted from the most used and the text is colour-coded according to the AWaRe classification: Access (green), Watch (yellow), Reserved (red) and Not classified / Not recommended (grey).",
                         ns("plot_cta_amc_du75_dl"),
                         uiOutput(ns("consumptionDU75")),
                         has_img_dl = FALSE,
@@ -1081,7 +1093,7 @@ AMU_module_server <- function(id, cta_select) {
             output$contextualInformationBody <- renderText({
                 HTML("
                 CTAs can retrieve annual AMU data from one or more data sources at different levels of the medicines value chain.<br>
-                CTAs are invited to report the complete volume of the targeted antimicrobial substances used at the community and hospital levels and in the private and public sectors. This table provides the availability, the type of data, the levels and sectors of health and the % of the UN population covered by the data and disclaims known data incompleteness elements throughout the 2016 to 2022 period")
+                CTAs are invited to report the complete volume of the targeted antimicrobial substances used at the community and hospital levels and in the private and public sectors. This table provides the availability, the type of data, the levels and sectors of health and the % of the UN population covered by the data and disclaims known data incompleteness elements throughout the 2016 to 2023 period")
             })
 
             output$summarytable <- renderUI({
@@ -1337,13 +1349,13 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by subgroup (ATC3) in ", max_year)),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC3) in ", max_year)),
                         dataTableOutput(ns("consumptionAntiBSubGroupsTable")),
                         tags$p(tableFootnoteText)
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by subgroup (ATC3), ", min(g_yearRange), "-", max_year)),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC3), ", min(g_yearRange), "-", max_year)),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements
@@ -1460,13 +1472,13 @@ AMU_module_server <- function(id, cta_select) {
                 class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                 div(
                   style = "width: 47%;",
-                  div(class = "section-head-sub", paste0("Use of Antimicrobial by subgroup (ATC4) in ", max_year)),
+                  div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC4) in ", max_year)),
                   dataTableOutput(ns("ATC4Table"))
                   #tags$p(tableFootnoteText)
                 ),
                 div(
                   style = "width: 47%;",
-                  div(class = "section-head-sub", paste0("Use of Antimicrobial by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
+                  div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
                   div(
                     class = "mt-5", style = "padding-bottom: 20px;",
                     uiOutput(ns("ATC4Legend"))
@@ -1474,7 +1486,7 @@ AMU_module_server <- function(id, cta_select) {
                   div("Fig.a DDD per 1000 inhabitants per day"),
                   plotlyOutput(ns("ATC4Plot"), height = 300),
                   div(style = "padding-bottom: 30px;"),
-                  div("Fig.b Relative use (%) over total Antimicrobial use"),
+                  div("Fig.b Relative use (%) over total antibiotic use"),
                   plotlyOutput(ns("ATC4PercentagePlot"), height = 300)
                 )
               )
@@ -1542,12 +1554,12 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by route of administration in ", max(amcConsuptionAdministration()$YEAR))),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by route of administration in ", max(amcConsuptionAdministration()$YEAR))),
                         dataTableOutput(ns("consumptionAdministrationTable"))
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", "Relative use of antibiotics (ATC J01, A07AA, P01A) by route of administration, 2016-2022"),
+                        div(class = "section-head-sub", "Relative use of antibiotics by route of administration, 2016-2022"),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements
@@ -1618,12 +1630,12 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by AWaRe classification in ", max(g_yearRange))),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by AWaRe classification in ", max(g_yearRange))),
                         dataTableOutput(ns("consumptionAWaReClassTable"))
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by AWaRe classification, ", min(g_yearRange), "-", max(g_yearRange))),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by AWaRe classification, ", min(g_yearRange), "-", max(g_yearRange))),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements,
