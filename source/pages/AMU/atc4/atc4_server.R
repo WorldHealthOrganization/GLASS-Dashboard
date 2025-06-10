@@ -52,9 +52,9 @@ amu_use_by_atc4_server <- function(id) {
             )
         })
 
-        plotColors <- c("#009ADE", "#A00452", "#8EDCE6", "#5B2C86", "#7FAA22", "#EB49B9", "#008489", "#BABABA", 
+        plotColors <- c("#009ADE", "#A00452", "#8EDCE6", "#5B2C86", "#7FAA22", "#EB49B9", "#008489", "#BABABA",
                         "#00205C", "#FF681E", "#A71D8E", "#DDEFF9")
-   
+
         atc4Colors <- reactiveVal(data.frame(ATC4 = character(), COLOR = character()))
 
         observeEvent(input$atc4_select, {
@@ -188,6 +188,60 @@ amu_use_by_atc4_server <- function(id) {
                 fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
             )
         })
+
+        # Download data
+        output[["distribution_plot-dl_data"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_atc4-subgroup_", as.numeric(Sys.time()), ".csv"))
+            },
+            content = function(con) {
+                fig_dat <- base_data()
+                dat <- fig_dat %>%
+                    select(
+                        WHORegionName, COUNTRY, CountryTerritoryArea,
+                        "footnotes" = fn_l, ATC4, ATC_NAME, DID, "Percentage (%)" = OVERALL_PROP
+                    ) %>%
+                    filter(!is.na(COUNTRY)) %>%
+                    mutate(footnotes = ifelse(is.na(footnotes), "", footnotes))
+
+                # Generate fn, filters and csv export
+                amc_data_dl_helper(con, dat, input, reactive_vals$fn_text())
+            }
+        )
+
+        # Download image
+        output[["distribution_plot-dl_img"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_atc4-distribution_", as.numeric(Sys.time()), ".png"))
+            },
+            content = function(con) {
+                value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "PROP")
+
+                fig <- create_distribution_plot(
+                    base_data(),
+                    "ATC_NAME",
+                    value_col = value_col,
+                    sort_col = "ATC4"
+                )
+
+                filters <- list(
+                    "Region" = input$region_select,
+                    "Year" = input$year_select,
+                    "Income" = input$income_select
+                )
+
+                graph_height <- max(300, (100 * length(unique(base_data()$ATC4))) + 100)
+
+                includes_uk <- "GBR" %in% usage_plot_data()$data$COUNTRY
+                footnote <- reactive_vals$fn_text() %>%
+                    handle_img_uk_footnote_adjust(includes_uk)
+
+                g_getImageDownloader(fig, con,
+                    plotTitle = "Distribution of use of antibiotics by pharmacological subgroups (ATC4)",
+                    filters = filters, width = 1500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
+                )
+            }
+        )
 
 
         usage_plot_data <- reactive({

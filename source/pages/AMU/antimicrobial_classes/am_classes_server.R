@@ -170,6 +170,78 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             )
         })
 
+        # Download data
+        output[["distribution_plot-dl_data"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_antimicrobials-classes-distribution_", as.numeric(Sys.time()), ".csv"))
+            },
+            content = function(con) {
+                # Get base data, list of country
+                fig_dat <- distribution_plot_data()
+
+                dat <- fig_dat %>%
+                    select(COUNTRY, CountryTerritoryAreaLabel) %>%
+                    filter(!is.na(COUNTRY))
+
+                # Merge DID from each plot
+                dat <- dat %>%
+                    left_join(fig_dat, by = "COUNTRY") %>%
+                    mutate(
+                        fn_l = ifelse(is.na(fn_l), "", fn_l)
+                    ) %>%
+                    select(CountryTerritoryArea, COUNTRY, WHORegionName, "footnotes" = fn_l, "DID_antibiotics" = DID)
+
+                # Generate fn, filters and csv export
+                amc_data_dl_helper(
+                    con, dat, input, footnote_text(),
+                    filters_override = purrr::compact(list(
+                        "Antimicrobial class" = input$antimicrobial_select,
+                        "Year" = input$year_select,
+                        "Region" = input$region_select,
+                        "Income" = input$income_select
+                    ))
+                )
+            }
+        )
+
+        # Download image
+        output[["distribution_plot-dl_img"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_antimicrobials-class-d_", as.numeric(Sys.time()), ".png"))
+            },
+            content = function(con) {
+                global_iqr <- NULL
+                if (!is.null(global_quartile_data)) {
+                    global_iqr <- global_quartile_data()
+                }
+
+                fig <- create_distribution_plot(
+                    distribution_plot_data(),
+                    "WHORegionName",
+                    value_col = "DID",
+                    global_quartile_data = global_iqr
+                )
+
+                filters <- list(
+                    "Antimicrobial class" = input$antimicrobial_select,
+                    "Region" = input$region_select,
+                    "Year" = input$year_select,
+                    "Income" = input$income_select
+                )
+
+                graph_height <- 30 * length(unique(distribution_plot_data()$WHORegionName)) + 180
+
+                includes_uk <- "GBR" %in% distribution_plot_data()$COUNTRY
+                footnote <- footnote_text() %>%
+                    handle_img_uk_footnote_adjust(includes_uk)
+
+                g_getImageDownloader(fig, con,
+                    plotTitle = "Distribution of use by antimicrobials classes",
+                    filters = filters, width = 2500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
+                )
+            }
+        )
+
 
         # ----- Total antimicrobial use use ---------
 
@@ -247,8 +319,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                         "Antimicrobial class" = input$antimicrobial_select,
                         "Year" = input$year_select,
                         "Region" = input$region_select,
-                        "Income" = input$income_select,
-                        "ATC4 Class" = input$atc4_select
+                        "Income" = input$income_select
                     ))
                 )
             }
