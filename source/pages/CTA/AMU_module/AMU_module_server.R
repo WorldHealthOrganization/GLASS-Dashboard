@@ -715,6 +715,80 @@ AMU_module_server <- function(id, cta_select) {
             }
 
             # Use by route of administration
+            routeofAdminPlot <- function(download = FALSE, isPDF = FALSE) {
+                data <- amcConsuptionAdministration()
+
+                # mutate data into cols based on groups, generate hover template
+                plotdat <- data.frame(YEAR = unique(data$YEAR)) %>%
+                    left_join(select(filter(data, ROA_NAME == "Oral"), YEAR, "prop_oral" = PROP, "did_oral" = DID), by = "YEAR") %>%
+                    left_join(select(filter(data, ROA_NAME == "Parenteral"), YEAR, "prop_parenteral" = PROP, "did_parenteral" = DID), by = "YEAR") %>%
+                    left_join(select(filter(data, ROA_NAME == "Inhalation"), YEAR, "prop_inhalation" = PROP, "did_inhalation" = DID), by = "YEAR") %>%
+                    left_join(select(filter(data, ROA_NAME == "Rectal"), YEAR, "prop_rectal" = PROP, "did_rectal" = DID), by = "YEAR") %>%
+                    mutate(
+                        oral_hover = hoverDIDPropformat(YEAR, "Oral", did_oral, prop_oral, "antibiotics"),
+                        parenteral_hover = hoverDIDPropformat(YEAR, "Parenteral", did_parenteral, prop_parenteral, "antibiotics"),
+                        inhalation_hover = hoverDIDPropformat(YEAR, "Inhalation", did_inhalation, prop_inhalation, "antibiotics"),
+                        rectal_hover = hoverDIDPropformat(YEAR, "Rectal", did_rectal, prop_rectal, "antibiotics")
+                    )
+
+                # graph ranges
+                yearMin <- min(g_yearRange) - 0.5
+                yearMax <- max(g_yearRange) + 0.5
+
+                TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
+                AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
+
+                plot_height <- NULL
+                plot_width <- NULL
+                if (isPDF) {
+                    plot_height <- P_PDF_PLOT_H
+                    plot_width <- P_PDF_PLOT_W
+                    TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
+                    AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
+                }
+
+                # generate graph
+                fig <- plot_ly(plotdat,
+                    x = ~YEAR, y = ~did_oral, color = I("#89B9E1"), name = "Oral", type = "bar", height = plot_height, width = plot_width,
+                    hoverinfo = ~oral_hover, hovertemplate = ~oral_hover, hoverlabel = list(bgcolor = "white", color = "black", font = list(family = P_FONT_FAMILY, size = TICK_FONTSIZE - 2))
+                ) %>%
+                    add_trace(x = ~YEAR, y = ~did_parenteral, color = I("#869876"), name = "Parenteral", hoverinfo = ~parenteral_hover, hovertemplate = ~parenteral_hover) %>%
+                    add_trace(x = ~YEAR, y = ~did_inhalation, color = I("#D37F58"), name = "Inhalation", hoverinfo = ~inhalation_hover, hovertemplate = ~inhalation_hover) %>%
+                    add_trace(x = ~YEAR, y = ~did_rectal, color = I("#DFDD79"), name = "Rectal", hoverinfo = ~rectal_hover, hovertemplate = ~rectal_hover) %>%
+                    layout(
+                        barmode = "stack", showlegend = FALSE,
+                        bargap = 0.6,
+                        xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
+                        yaxis = list(
+                            showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black",
+                            title = list(text = "DDD/1000 inh./day", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)),
+                            tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY)
+                        ),
+                        hoverlabel = list(align = "left")
+                    ) %>%
+                    config(displayModeBar = FALSE)
+
+
+                # handle additional annotations for pdf
+                if (isPDF) {
+                    fig <- fig %>% add_annotations(
+                        text = paste0(round(plotdat$did_oral), "%"),
+                        x = plotdat$YEAR,
+                        y = c(20, 20, 20, 20, 20, 20),
+                        xref = "x",
+                        yref = "y",
+                        font = list( # family = 'Arial',
+                            size = P_PDF_PLOT_FONT_SIZE,
+                            color = "#000000"
+                        ),
+                        showarrow = FALSE
+                    )
+                }
+
+                fig
+            }
+
+            # Use by route of administration
             routeofAdminPercentagePlot <- function(download = FALSE, isPDF = FALSE) {
                 data <- amcConsuptionAdministration()
 
@@ -1602,6 +1676,10 @@ AMU_module_server <- function(id, cta_select) {
                     rownames = FALSE,
                     selection = "none"
                 )
+            })
+
+            output$consumptionAdministrationPlot <- renderPlotly({
+                routeofAdminPlot()
             })
 
             output$consumptionAdministrationPlotPercentage <- renderPlotly({
