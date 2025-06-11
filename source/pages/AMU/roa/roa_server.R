@@ -131,7 +131,7 @@ amu_use_roa_server <- function(id) {
                     "Income" = input$income_select
                 )
 
-                graph_height <- max(300, (100 * length(unique(base_data()$ROA_NAME))) + 100)
+                graph_height <- max(160, (80 * length(unique(base_data()$ROA_NAME)))) + 30
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use of antibiotics by route of administration",

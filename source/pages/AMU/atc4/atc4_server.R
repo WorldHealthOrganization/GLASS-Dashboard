@@ -156,15 +156,13 @@ amu_use_by_atc4_server <- function(id) {
                 mutate(PROP = (100 * DID) / TOTAL_DID) %>%
                 left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
                 select(-c(NAME, LEVEL)) %>%
-                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3"))
-
-            baseDF <- DATA_ATC4 %>%
+                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
                 left_join(atc4Colors(), by = "ATC4") %>%
+                select(COUNTRY, ATC4, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP, OVERALL_PROP) %>%
                 left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
-                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, ""))) %>%
-                select(COUNTRY, ATC4, DID, ATC_NAME, CountryTerritoryArea, CountryTerritoryAreaLabel, WHORegionName, COLOR, PROP, OVERALL_PROP)
+                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
 
-            return(baseDF)
+            return(DATA_ATC4)
         })
 
 
@@ -215,7 +213,7 @@ amu_use_by_atc4_server <- function(id) {
                 return(paste0("plot-amu_atc4-distribution_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "PROP")
+                value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "OVERALL_PROP")
 
                 fig <- create_distribution_plot(
                     base_data(),
@@ -230,7 +228,7 @@ amu_use_by_atc4_server <- function(id) {
                     "Income" = input$income_select
                 )
 
-                graph_height <- max(300, (100 * length(unique(base_data()$ATC4))) + 100)
+                graph_height <- max(160, (80 * length(unique(base_data()$ATC4)))) + 30
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use of antibiotics by pharmacological subgroups (ATC4)",

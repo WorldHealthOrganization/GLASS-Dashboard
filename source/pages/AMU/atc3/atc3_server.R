@@ -82,9 +82,9 @@ amu_use_by_atc3_server <- function(id) {
                 select(-c(NAME, LEVEL)) %>%
                 inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
                 left_join(atc_colors, by = c("ATC3" = "ATC")) %>%
+                select(COUNTRY, ATC3, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP) %>%
                 left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
-                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, ""))) %>%
-                select(COUNTRY, ATC3, DID, ATC_NAME, CountryTerritoryArea, CountryTerritoryAreaLabel, WHORegionName, COLOR, PROP)
+                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
 
             DATA_ATC3
         })
@@ -151,7 +151,7 @@ amu_use_by_atc3_server <- function(id) {
                     "Income" = input$income_select
                 )
 
-                graph_height <- max(300, (100 * length(unique(base_data()$ATC3))) + 100)
+                graph_height <- max(160, (80 * length(unique(base_data()$ATC3)))) + 30
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use of antibiotics by pharmacological subgroups (ATC3)",

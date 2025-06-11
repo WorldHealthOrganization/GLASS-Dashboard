@@ -38,6 +38,8 @@ create_distribution_plot <- function(
             CountryTerritoryAreaLabel, !!sym(category_col), !!sym(value_col)
         ))
 
+    data[[value_col]][is.na(data[[value_col]])] <- 0
+
     quartile_data <- data %>%
         group_by(!!sym(category_col), COLOR) %>%
         summarize(

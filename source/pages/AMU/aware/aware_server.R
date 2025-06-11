@@ -166,7 +166,6 @@ amu_use_by_aware_server <- function(id) {
             content = function(con) {
                 fig_dat <- filtered_data()
                 dat <- fig_dat %>%
-                    left_join(reactive_vals$fn_titles(), by = c("COUNTRY", "YEAR")) %>%
                     select(
                         WHORegionName, COUNTRY, CountryTerritoryArea,
                         "footnotes" = fn_l, AWR_NAME, DID, "Percentage (%)" = PROP
@@ -199,7 +198,7 @@ amu_use_by_aware_server <- function(id) {
                     "Income" = input$income_select
                 )
 
-                graph_height <- max(300, (100 * length(unique(filtered_data()$AWR_NAME))) + 100)
+                graph_height <- max(160, (80 * length(unique(filtered_data()$AWR_NAME)))) + 30
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use of antibiotics by AWaRe classification",

@@ -98,12 +98,12 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
             data <- base_data() %>%
                 inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
+                select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, WHORegionName) %>%
                 left_join(footnote_titles(), by = c("COUNTRY")) %>%
                 mutate(
                     CountryTerritoryAreaLabel =
                         sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, ""))
                 ) %>%
-                select(COUNTRY, am_groups, YEAR, DID, CountryTerritoryArea, CountryTerritoryAreaLabel, WHORegionName) %>%
                 mutate(COLOR = case_when(
                     am_groups == "Antibacterials (ATC J01, A07AA, P01AB)" ~ "#4574C7",
                     am_groups == "Antimycotics and antifungals for systemic use (J02, D01B)" ~ "#EE7D31",
@@ -177,18 +177,9 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             },
             content = function(con) {
                 # Get base data, list of country
-                fig_dat <- distribution_plot_data()
+                fig_dat <- filtered_data()
 
                 dat <- fig_dat %>%
-                    select(COUNTRY, CountryTerritoryAreaLabel) %>%
-                    filter(!is.na(COUNTRY))
-
-                # Merge DID from each plot
-                dat <- dat %>%
-                    left_join(fig_dat, by = "COUNTRY") %>%
-                    mutate(
-                        fn_l = ifelse(is.na(fn_l), "", fn_l)
-                    ) %>%
                     select(CountryTerritoryArea, COUNTRY, WHORegionName, "footnotes" = fn_l, "DID_antibiotics" = DID)
 
                 # Generate fn, filters and csv export
@@ -229,11 +220,12 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                     "Income" = input$income_select
                 )
 
-                graph_height <- 30 * length(unique(distribution_plot_data()$WHORegionName)) + 180
+                num_categories <- length(unique(distribution_plot_data()$WHORegionName))
+                graph_height <- max(160, (80 * num_categories)) + 30
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use by antimicrobials classes",
-                    filters = filters, width = 2500, height = graph_height, fn = NULL, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
+                    filters = filters, width = 1500, height = graph_height, fn = NULL, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
                 )
             }
         )
