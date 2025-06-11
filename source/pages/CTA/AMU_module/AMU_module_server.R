@@ -768,23 +768,6 @@ AMU_module_server <- function(id, cta_select) {
                     ) %>%
                     config(displayModeBar = FALSE)
 
-
-                # handle additional annotations for pdf
-                if (isPDF) {
-                    fig <- fig %>% add_annotations(
-                        text = paste0(round(plotdat$did_oral), "%"),
-                        x = plotdat$YEAR,
-                        y = c(20, 20, 20, 20, 20, 20),
-                        xref = "x",
-                        yref = "y",
-                        font = list( # family = 'Arial',
-                            size = P_PDF_PLOT_FONT_SIZE,
-                            color = "#000000"
-                        ),
-                        showarrow = FALSE
-                    )
-                }
-
                 fig
             }
 
