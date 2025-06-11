@@ -64,7 +64,7 @@ createFooter <- function() {
                     div(
                         class = "footer-section",
                         div(
-                            HTML("Powered by <a class='footer-link' href='https://www.epi-interactive.com/' target='_blank'>Epi-interactive</a>")
+                            HTML("Powered by <a class='footer-link' href='https://www.epi.group/' target='_blank'>Epi</a>")
                         )
                     )
                 )
