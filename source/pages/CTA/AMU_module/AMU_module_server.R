@@ -1524,18 +1524,19 @@ AMU_module_server <- function(id, cta_select) {
                 # if (" NR" %in% consumptionATC3TableData()$DID) {
                 #   tableFootnoteText <- "NR: Not reported"
                 # }
+                antimicrobial_class <- input$antimicrobial_select %>% tolower()
 
                 div(
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC4) in ", max_year)),
+                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4) in ", max_year)),
                         dataTableOutput(ns("ATC4Table"))
                         # tags$p(tableFootnoteText)
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
+                        div(class = "section-head-sub", paste0("Use of", antimicrobial_class, " by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             uiOutput(ns("ATC4Legend"))
