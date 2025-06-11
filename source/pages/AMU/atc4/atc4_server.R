@@ -387,9 +387,14 @@ amu_use_by_atc4_server <- function(id) {
         })
 
         time_series_data <- reactive({
+            req(!is.na(input$ts_antimicrobial_select))
             req(!is.na(input$ts_filter_select))
 
+            group <- input$ts_antimicrobial_select
+            selected_group <- amGroupsAvailable[[group]]
+
             dat <- data_AMU %>%
+                filter(am_groups == selected_group) %>%
                 mutate(ATC4 = substr(ATC5, 1, 5)) %>%
                 group_by(COUNTRY, YEAR) %>%
                 dplyr::mutate(TOTAL_DID = sum(DID)) %>%
