@@ -1871,6 +1871,7 @@ footer {
 .footer-container .footer-bottom .footer-legal {
     display: flex;
     align-self: end;
+    justify-content: flex-end;
 }
 
 .footer-legal>div {

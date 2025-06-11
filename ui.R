@@ -64,22 +64,23 @@ createFooter <- function() {
                     div(
                         class = "footer-section",
                         div(
+                            style = "text-align: right;",
                             HTML("Powered by <a class='footer-link' href='https://www.epi.group/' target='_blank'>Epi</a>")
                         )
                     )
                 )
             ),
             div(
-                class = "footer-bottom d-flex flex-lg-row align-items-lg-end flex-column",
+                class = "footer-bottom d-flex flex-lg-row align-items-lg-end flex-column justify-content-between",
                 div(
-                    class = "col-lg-8 col-xxl-9 footer-branding",
+                    class = "col-lg-4 footer-branding",
                     tags$a(
                         href = "https://www.who.int/", target = "_blank",
                         tags$img(src = "img/icons/WHO_Logo_White.svg"),
                     )
                 ),
                 div(
-                    class = "col-lg-4 col-xxl-3 footer-legal",
+                    class = "col-lg-4 col-xxl-3 offset-xxl-1 footer-legal",
                     div(
                         HTML(
                             "&copy; 2024 WHO"
