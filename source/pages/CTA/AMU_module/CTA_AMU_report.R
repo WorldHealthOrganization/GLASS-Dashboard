@@ -495,6 +495,7 @@ cta_amc_fig_subection_functions <- list(
         )
 
         plot <- plot_list$consuption_admin
+        plot_percentage <- plot_list$consuption_admin_percentage
 
         list(
             div(
@@ -507,7 +508,8 @@ cta_amc_fig_subection_functions <- list(
             div(
                 div(class = "section-head-sub", sprintf("Relative use of antibiotics by route of administration, %s-%s", min(g_yearRange), maxYear)),
                 legendElements,
-                plot
+                plot,
+                plot_percentage
             )
         )
     },

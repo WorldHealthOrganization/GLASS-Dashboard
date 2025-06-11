@@ -2122,7 +2122,47 @@ AMU_module_server <- function(id, cta_select) {
                     return(paste0("plot-cta-amc_route-of-administration_", country(), "_", as.numeric(Sys.time()), ".png"))
                 },
                 content = function(con) {
-                    fig <- routeofAdminPercentagePlot(download = TRUE)
+                    adminPlot <- routeofAdminPlot(download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.a DDD per 1000 inhabitants per day",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
+
+                    adminPercentagPlot <- routeofAdminPercentagePlot(download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.b Relative use (%) over total antibiotics use",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
+
+                    fig <- subplot(adminPlot, adminPercentagPlot, titleX = TRUE, titleY = TRUE, margin = c(0.04, 0.04, 0, 0))
 
                     legendCategory <- c(
                         "#89B9E1" = "Oral",
@@ -2136,7 +2176,7 @@ AMU_module_server <- function(id, cta_select) {
                     g_getImageDownloader(fig, con,
                         plotTitle = appendLocName("Use by route of administration"),
                         fn = fn_add_index_version(),
-                        filters = NULL, width = 1000, height = 400, legend = legendElements
+                        filters = NULL, width = 1500, height = 400, legend = legendElements
                     )
                 }
             )
@@ -2238,7 +2278,8 @@ AMU_module_server <- function(id, cta_select) {
                         consuption_atc3_percentage = atc3PercentagePlot(isPDF = TRUE),
                         amu_atc4_legend = ATC4Legend(),
                         amu_atc4_percentage = atc4PercentagePlot(isPDF = TRUE),
-                        consuption_admin = routeofAdminPercentagePlot(isPDF = TRUE),
+                        consuption_admin = routeofAdminPlot(isPDF = TRUE),
+                        consuption_admin_percentage = routeofAdminPercentagePlot(isPDF = TRUE),
                         consuption_aware = awarePlot(isPDF = TRUE),
                         consuption_aware_percentage = awarePercentagePlot(isPDF = TRUE)
                     )
