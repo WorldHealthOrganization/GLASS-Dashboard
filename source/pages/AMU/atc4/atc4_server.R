@@ -36,6 +36,14 @@ amu_use_by_atc4_server <- function(id) {
         atc_codes <- as.character(atc_df$ATC4)
         names(atc_codes) <- atc_df$ATC_NAME
 
+
+        all_atc4 <- data_AMU %>%
+            select(ATC5, am_groups) %>%
+            mutate(ATC4 = substr(ATC5, 1, 5)) %>%
+            left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
+            distinct(ATC4, ATC_NAME, am_groups) %>%
+            arrange(ATC4)
+
         output$filters_bar <- renderUI({
             tagList(
                 generateFilterBar(
@@ -330,20 +338,58 @@ amu_use_by_atc4_server <- function(id) {
             }
         )
 
+
+        amGroupSelect <- selectInput(
+            ns("ts_antimicrobial_select"),
+            "Antimicrobial class",
+            names(amGroupsAvailable)
+        )
+
+        filtered_atc4_codes <- reactive({
+            group <- input$ts_antimicrobial_select
+
+            if (is.null(group)) {
+                group <- "Antibiotics"
+            }
+
+            selected_group <- amGroupsAvailable[[group]]
+            filtered <- all_atc4 %>% filter(am_groups == selected_group)
+
+            atc_df <- filtered %>%
+                select(ATC4, ATC_NAME) %>%
+                distinct()
+            atc_codes <- as.character(atc_df$ATC4)
+            names(atc_codes) <- atc_df$ATC_NAME
+
+
+            return(atc_codes)
+        })
+
         atc4ClassSelect <- selectInput(
             ns("ts_filter_select"),
             "ATC4 class",
-            atc_codes
+            filtered_atc4_codes()
         )
+
+        observe({
+            updateSelectInput(session, "ts_filter_select", choices = filtered_atc4_codes())
+        }) %>% bindEvent(input$ts_antimicrobial_select)
+
+
         output[["time_series-filters_bar"]] <- renderUI({
-            generateTimeSeriesFilterBar(ns, atc4ClassSelect)
+            generateTimeSeriesFilterBar(
+                ns,
+                tagList(
+                    amGroupSelect,
+                    atc4ClassSelect
+                )
+            )
         })
 
         time_series_data <- reactive({
             req(!is.na(input$ts_filter_select))
 
             dat <- data_AMU %>%
-                filter(am_groups %like% "Antibacterials") %>%
                 mutate(ATC4 = substr(ATC5, 1, 5)) %>%
                 group_by(COUNTRY, YEAR) %>%
                 dplyr::mutate(TOTAL_DID = sum(DID)) %>%
