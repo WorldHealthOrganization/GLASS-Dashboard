@@ -715,7 +715,7 @@ AMU_module_server <- function(id, cta_select) {
             }
 
             # Use by route of administration
-            routeOfAdminPlot <- function(download = FALSE, isPDF = FALSE) {
+            routeofAdminPercentagePlot <- function(download = FALSE, isPDF = FALSE) {
                 data <- amcConsuptionAdministration()
 
                 # mutate data into cols based on groups, generate hover template
@@ -1564,7 +1564,11 @@ AMU_module_server <- function(id, cta_select) {
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements
                         ),
-                        plotlyOutput(ns("consumptionAdministrationPlot"), height = 300)
+                        div("Fig.a DDD per 1000 inhabitants per day"),
+                        div(style = "padding-bottom: 30px;"),
+                        plotlyOutput(ns("consumptionAdministrationPlot"), height = 300),
+                        div("Fig.b Relative use (%) over total antibiotic use"),
+                        plotlyOutput(ns("consumptionAdministrationPlotPercentage"), height = 300),
                     )
                 )
             })
@@ -1600,8 +1604,8 @@ AMU_module_server <- function(id, cta_select) {
                 )
             })
 
-            output$consumptionAdministrationPlot <- renderPlotly({
-                routeOfAdminPlot()
+            output$consumptionAdministrationPlotPercentage <- renderPlotly({
+                routeofAdminPercentagePlot()
             })
 
             # Use by AWaRe classification
@@ -2040,7 +2044,7 @@ AMU_module_server <- function(id, cta_select) {
                     return(paste0("plot-cta-amc_route-of-administration_", country(), "_", as.numeric(Sys.time()), ".png"))
                 },
                 content = function(con) {
-                    fig <- routeOfAdminPlot(download = TRUE)
+                    fig <- routeofAdminPercentagePlot(download = TRUE)
 
                     legendCategory <- c(
                         "#89B9E1" = "Oral",
@@ -2156,7 +2160,7 @@ AMU_module_server <- function(id, cta_select) {
                         consuption_atc3_percentage = atc3PercentagePlot(isPDF = TRUE),
                         amu_atc4_legend = ATC4Legend(),
                         amu_atc4_percentage = atc4PercentagePlot(isPDF = TRUE),
-                        consuption_admin = routeOfAdminPlot(isPDF = TRUE),
+                        consuption_admin = routeofAdminPercentagePlot(isPDF = TRUE),
                         consuption_aware = awarePlot(isPDF = TRUE),
                         consuption_aware_percentage = awarePercentagePlot(isPDF = TRUE)
                     )
