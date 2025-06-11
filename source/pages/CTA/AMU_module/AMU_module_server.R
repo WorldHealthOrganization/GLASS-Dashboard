@@ -1052,9 +1052,9 @@ AMU_module_server <- function(id, cta_select) {
                         "plot-cta-amc-overallconsumption",
                         "Overall use",
                         HTML("
-                    <p>GLASS collects AMU data for: <br><ul>
+                    <p>GLASS collects AMU data for:
                     <ul><li><strong>Antibiotics:</strong> ATC class J01 <em>Antibacterials for systemic use</em> (excluding methenamine [J01XX05]); ATC class A07AA <em>Intestinal anti-infectives</em> (excluding nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]); and ATC class P01AB <em>Nitroimidazole derivatives</em>.</li></ul>
-                    <br>GLASS also invites CTAs to report AMU data for other antimicrobials, notably:
+                    GLASS also invites CTAs to report AMU data for other antimicrobials, notably:
                     <ul>
                     <li><strong>Antifungals:</strong> ATC class J02 <em>Antimycotics for systemic use</em>, ATC class D01B <em>Antifungals for systemic use</em>, and ATC class A07AA <em>Intestinal anti-infectives</em> (only nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]);</li>
                     <li><strong>Antivirals:</strong> ATC class J05 <em>Antivirals for systemic use</em>;</li>
