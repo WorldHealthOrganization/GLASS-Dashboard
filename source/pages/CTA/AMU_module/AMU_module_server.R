@@ -977,7 +977,7 @@ AMU_module_server <- function(id, cta_select) {
                     )
                 )
 
-                for (yVal in c(20, 40, 80, 100)) {
+                for (yVal in c(20, 40, 60, 80, 100)) {
                     yaxisGridLine <- list(
                         type = "line",
                         y0 = yVal,
@@ -1204,7 +1204,8 @@ AMU_module_server <- function(id, cta_select) {
                         "Antibiotic classes reported" = classesreported,
                         "Disclaimer" = Disclaimer_i
                     ) %>%
-                    distinct()
+                    distinct() %>%
+                    rename("Sources of data" = AMC_DAT_SOURCE)
 
                 table_description <- "<i>
             <sup>a</sup> <b>Healthcare level:</b> Com=Community; Hos=Hospital; Tot=community and hospital aggregated
@@ -2217,7 +2218,7 @@ AMU_module_server <- function(id, cta_select) {
 
                     line_70_legend <- tagList(
                         div(
-                            class = "d-flex align-items-center mx-5",
+                            class = "d-flex align-items-center",
                             div(class = "simple-legend-indicator", style = "color: #2D7712; padding-right: 5px; font-weight: bolder;", "- - -"),
                             div(class = "simple-legend-text", "70% Access target")
                         )
