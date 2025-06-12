@@ -2217,7 +2217,7 @@ AMU_module_server <- function(id, cta_select) {
 
                     line_70_legend <- tagList(
                         div(
-                            class = "d-flex align-items-center mx-5",
+                            class = "d-flex align-items-center",
                             div(class = "simple-legend-indicator", style = "color: #2D7712; padding-right: 5px; font-weight: bolder;", "- - -"),
                             div(class = "simple-legend-text", "70% Access target")
                         )
