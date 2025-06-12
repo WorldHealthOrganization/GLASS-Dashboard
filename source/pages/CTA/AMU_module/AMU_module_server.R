@@ -1204,7 +1204,8 @@ AMU_module_server <- function(id, cta_select) {
                         "Antibiotic classes reported" = classesreported,
                         "Disclaimer" = Disclaimer_i
                     ) %>%
-                    distinct()
+                    distinct() %>%
+                    rename("Sources of data" = AMC_DAT_SOURCE)
 
                 table_description <- "<i>
             <sup>a</sup> <b>Healthcare level:</b> Com=Community; Hos=Hospital; Tot=community and hospital aggregated
