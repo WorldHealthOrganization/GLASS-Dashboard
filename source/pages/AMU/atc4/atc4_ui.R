@@ -23,8 +23,8 @@ amu_use_by_atc4_ui <- function(id) {
             id,
             "Use of antimicrobials by chemical subgroups (ATC4)",
             summary = HTML(
-                "Use is presented by CTA, either as a proportion of total antibiotic use (%) or as Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID), and displayed as CTA distribution (Figure 1) and by CTA (Figure 2). A time series covering the 2016-2023 period is provided at the bottom of the page. Any known data incompleteness or deviations from monitoring total use are described in the footnotes.",
-                "This section shows the use y ATC level 4 subgroup use for each antimicrobial class. Use is presented by CTA, either as a proportion of total antibiotic use (%) or as Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID), and displayed as CTA distribution (Figure 1) and by CTA (Figure 2). A time series covering the 2016-2023 period is provided at the bottom of the page. Any known data incompleteness or deviations from monitoring total use are described in the footnotes."
+                "The Anatomical Therapeutic Chemical (ATC) classification system organizes drugs into different groups based on their therapeutic use and chemical composition. For antibiotics, the ATC4 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.",
+                "<br>This section shows the use y ATC level 4 subgroup use for each antimicrobial class. Use is presented by CTA, either as a proportion of total antibiotic use (%) or as Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID), and displayed as CTA distribution (Figure 1) and by CTA (Figure 2). A time series covering the 2016-2023 period is provided at the bottom of the page. Any known data incompleteness or deviations from monitoring total use are described in the footnotes.",
             ),
             plot_section_ui = tagList(
                 amu_plot_layout(
@@ -41,7 +41,7 @@ amu_use_by_atc4_ui <- function(id) {
         generate_amu_section_layout(
             ns("time_series"), "Use of antimicrobials by chemical subgroups (ATC4)",
             HTML(
-                "<p>Users can select one of the ATC4 subgroups at a time and a maximum of 5 CTAs. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system. The footnotes describe any known incompleteness of data or deviation from monitoring total use.</p>"
+                "<p>Users first need to select the antimicrobial class and then one of the ATC4 subgroups at a time and a maximum of 5 CTAs. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system. The footnotes describe any known incompleteness of data or deviation from monitoring total use.</p>"
             ),
             AMU_time_series_plot_ui(ns("time_series"))
         )
