@@ -41,7 +41,9 @@ fn_plot_html <- function(fn, display_mode = "OneColumn") {
 }
 
 get_amu_plot_title <- function(filtered_data, plot_specific_part, year) {
-    num_CTAs <- filtered_data$COUNTRY %>% unique() %>% length()
+    num_CTAs <- filtered_data$COUNTRY %>%
+        unique() %>%
+        length()
 
     sprintf(
         "%s in %s %s in %s",
@@ -95,15 +97,11 @@ amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, ext
 
 generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"),
                               has_switch = FALSE, sort_options = NULL, additional_filter = NULL, additional_filter_first = FALSE) {
-  return(
+    return(
         tagList(div(
             class = "filters-bar-inverted",
-            if (!is.null(additional_filter)) {
-                class <- ifelse(additional_filter_first, "", "order-2")
-                div(
-                  class = class,
-                  additional_filter
-                )
+            if (additional_filter_first && !is.null(additional_filter)) {
+                tagList(additional_filter)
             },
             if ("year" %in% primary_filters) {
                 selectInput(
@@ -130,6 +128,9 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
                     materialSwitch(ns("display_switch")),
                     span(class = "switch-text off-label", "DID")
                 )
+            },
+            if (!additional_filter_first && !is.null(additional_filter)) {
+                tagList(additional_filter)
             },
             if (!is.null(sort_options)) {
                 selectInput(

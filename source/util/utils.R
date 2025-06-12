@@ -1241,7 +1241,7 @@ amu_plot_layout <- function(
             tags$p(subtitle)
         },
         div(
-            class = "d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 10px;",
+            class = "plot-controls d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 10px;",
             div(
                 class = "col-10",
                 plotlyOutput(ns("plot"), height = "100%")
