@@ -190,7 +190,10 @@ amu_use_by_atc3_server <- function(id) {
 
 
         output[["usage_plot-legend"]] <- renderUI({
-            generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            tagList(
+                hr(),
+                generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            )
         })
 
         output[["usage_plot-footnotes"]] <- renderUI({

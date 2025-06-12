@@ -145,7 +145,10 @@ amu_use_roa_server <- function(id) {
         })
 
         output[["usage_plot-legend"]] <- renderUI({
-            generateHorizontalLegends(legendCategory, "Routes of administration", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            tagList(
+                hr(),
+                generateHorizontalLegends(legendCategory, "Routes of administration", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            )
         })
 
         output[["usage_plot-footnotes"]] <- renderUI({

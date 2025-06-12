@@ -276,7 +276,10 @@ amu_use_by_atc4_server <- function(id) {
             legendCategory <- legendDF$ATC_NAME
             names(legendCategory) <- legendDF$COLOR
 
-            generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            tagList(
+                hr(),
+                generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            )
         })
 
         output[["usage_plot-footnotes"]] <- renderUI({

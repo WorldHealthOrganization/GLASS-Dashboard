@@ -1288,7 +1288,6 @@ amu_plot_layout <- function(
                 },
                 if (with_legend) {
                     tagList(
-                        hr(),
                         uiOutput(ns("legend"))
                     )
                 }
