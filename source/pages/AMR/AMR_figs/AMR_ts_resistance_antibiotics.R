@@ -72,7 +72,7 @@ ts_resistance_antibiotics_ui <- function(id) {
                 div(
                     class = "me-5",
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = append(g_specimen_lookup, c("SDG Indicator: Bloodstream" = "SDG"), after = 1)
                     )
                 ),
@@ -292,7 +292,7 @@ ts_resistance_antibiotics_server <- function(id) {
             # Observers -----------------------------------------------------------------------------------
 
 
-            # listen to the infectious syndrome input and update available pathogen values
+            # listen to the infection type input and update available pathogen values
             observeEvent(input[["infsys-select"]],
                 {
                     req(

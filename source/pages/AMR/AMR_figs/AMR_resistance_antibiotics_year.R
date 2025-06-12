@@ -71,7 +71,7 @@ resistance_antibiotics_year_ui <- function(id) {
                 div(
                     class = "me-5",
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = append(g_specimen_lookup, c("SDG Indicator: Bloodstream" = "SDG"), after = 1)
                     )
                 ),

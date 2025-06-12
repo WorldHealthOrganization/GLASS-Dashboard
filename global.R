@@ -182,9 +182,9 @@ data_income <- read.csv("data/AMU/data_income_20250511.csv")
 g_amr_subsection <- c(
     "GLASS-AMR implementation indicators",
     "Numbers of CTAs reporting data to GLASS-AMR",
-    "Testing coverage by infectious syndrome",
-    "Global maps of testing coverage by infectious syndrome",
-    "Testing coverage by infectious syndrome and bacterial pathogen",
+    "Testing coverage by infection type",
+    "Global maps of testing coverage by infection type",
+    "Testing coverage by infection type and bacterial pathogen",
     "Testing coverage by bacterial pathogen and antibiotic group",
     "Global maps of testing coverage by bacterial pathogen and antibiotic group",
     "Resistance to antibiotics",

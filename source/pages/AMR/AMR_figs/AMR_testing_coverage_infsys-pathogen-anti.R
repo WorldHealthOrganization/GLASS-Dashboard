@@ -30,7 +30,7 @@ testing_coverage_infsys_pathogen_anti_ui <- function(id) {
             div(
                 class = "col-md-8", style = "text-align: justify",
                 tags$p(
-                    "Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infectious syndrome, bacterial pathogen, and antibiotic group combinations under surveillance."
+                    "Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infection type, bacterial pathogen, and antibiotic group combinations under surveillance."
                 ),
                 tags$p(
                     "IQR: Interquartile range"
@@ -60,7 +60,7 @@ testing_coverage_infsys_pathogen_anti_ui <- function(id) {
                 div(
                     class = "me-5",
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = g_specimen_lookup,
                         selected = g_specimen_lookup[1]
                     )

@@ -30,7 +30,7 @@ global_coverage_pathogen_antibiotic_ui <- function(id) {
             class = "d-flex flex-md-row flex-column mb-3",
             div(
                 class = "col-md-8", style = "text-align: justify",
-                "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for selected infectious syndrome, bacterial pathogen, and antibiotic group combinations under surveillance."
+                "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for selected infection type, bacterial pathogen, and antibiotic group combinations under surveillance."
             ),
             div(
                 class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
@@ -64,7 +64,7 @@ global_coverage_pathogen_antibiotic_ui <- function(id) {
                 div(
                     class = "me-5",
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = g_specimen_lookup,
                         selected = g_specimen_lookup[1]
                     )

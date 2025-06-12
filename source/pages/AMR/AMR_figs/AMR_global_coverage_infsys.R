@@ -25,12 +25,12 @@ global_coverage_infsys_ui <- function(id) {
 
     div(
         id = "plot-gc-infsys", class = "map-container", style = "padding-bottom: 100px",
-        div(class = "section-head", "Global maps of testing coverage by infectious syndrome"),
+        div(class = "section-head", "Global maps of testing coverage by infection type"),
         div(
             class = "d-flex flex-md-row flex-column mb-3",
             div(
                 class = "col-md-8", style = "text-align: justify",
-                "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for infectious syndromes under surveillance."
+                "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for infection types under surveillance."
             ),
             div(
                 class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
@@ -64,7 +64,7 @@ global_coverage_infsys_ui <- function(id) {
                 ),
                 div(
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = g_specimen_lookup,
                         selected = g_specimen_lookup[1]
                     )
@@ -244,7 +244,7 @@ global_coverage_infsys_server <- function(id) {
             # Download handlers ---------------------------------------------------------------------------
 
 
-            download_title <- "Global maps of testing coverage by infectious syndrome"
+            download_title <- "Global maps of testing coverage by infection type"
 
             output[["dl-data"]] <- downloadHandler(
                 filename = function() {

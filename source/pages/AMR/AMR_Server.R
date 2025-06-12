@@ -224,13 +224,13 @@ AMR_Server <- function(id, activated) {
             # Number of CTAs reporting data to GLASS-AMR ---------------------------------------------------
             amr_base_data$cta_reported <- cta_reported_server("cta_reported")
 
-            # Testing coverage by infectious syndrome -----------------------------------------------------------
+            # Testing coverage by infection type -----------------------------------------------------------
             amr_base_data$testing_coverage_infsys <- testing_coverage_infsys_server("tc_infsys")
 
-            # Global maps of testing coverage by infectious syndrome --------------------------------------
+            # Global maps of testing coverage by infection type --------------------------------------
             amr_base_data$global_coverage_infsys <- global_coverage_infsys_server("gc_infsys")
 
-            # Testing coverage by infectious syndrome and bacterial pathogen ------------------------------
+            # Testing coverage by infection type and bacterial pathogen ------------------------------
             amr_base_data$testing_coverage_infsys_pathogen <- testing_coverage_infsys_pathogen_server("tc_infsys_pathogen")
 
             # Testing coverage by bacterial pathogen and antibiotic group ---------------------------------

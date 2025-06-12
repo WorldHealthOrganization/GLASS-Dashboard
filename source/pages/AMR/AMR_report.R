@@ -200,7 +200,7 @@ amr_fig_subsection_functions <- list(
         )
     },
 
-    # "Testing coverage by infectious syndrome"
+    # "Testing coverage by infection type"
     function(base_data, year_range, select_region, syndromes, ...) {
         data <- xm_get_testing_coverage_infsys_data(region = select_region)
 
@@ -219,7 +219,7 @@ amr_fig_subsection_functions <- list(
         )
     },
 
-    # "Global maps of testing coverage by infectious syndrome"
+    # "Global maps of testing coverage by infection type"
     function(base_data, year_range, select_region, syndromes, ...) {
         # Get last 5 years
         max_year <- max(year_range)
@@ -271,7 +271,7 @@ amr_fig_subsection_functions <- list(
         return(content)
     },
 
-    # "Testing coverage by infectious syndrome and bacterial pathogen"
+    # "Testing coverage by infection type and bacterial pathogen"
     function(base_data, year_range, select_region, syndromes, ...) {
         data <- xm_get_testing_coverage_infsys_pathogen_data(infsys = syndromes, region = select_region)
 
@@ -697,14 +697,14 @@ amr_generate_pdf_dl <- function(select_year, year_range, select_region, base_dat
         "Implementation status, quality assurance and standards of national surveillance systems for countries, territories and areas (CTAs) reporting to GLASS-AMR.",
         # Numbers of CTAs reporting data to GLASS-AMR
         "Countries, territories, and areas (CTAs) enrolled in GLASS-AMR, and CTAs reporting bacterial identification results or antibiotic susceptibility test results for \u2265 80% for bacteriologically confirmed infections each year.",
-        # Testing coverage by infectious syndrome
-        "<p>Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infectious syndromes under surveillance.</p><p>IQR: Interquartile range</p>",
-        # Global maps of testing coverage by infectious syndrome
-        "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for infectious syndromes under surveillance.",
-        # Testing coverage by infectious syndrome and bacterial pathogen
+        # Testing coverage by infection type
+        "<p>Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infection types under surveillance.</p><p>IQR: Interquartile range</p>",
+        # Global maps of testing coverage by infection type
+        "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for infection types under surveillance.",
+        # Testing coverage by infection type and bacterial pathogen
         "<p>Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infectious syndrom and bacterial pathogen combinations under surveillance.</p><p style = 'margin-bottom: -30px;'>IQR: Interquartile range</p>",
         # Testing coverage by bacterial pathogen and antibiotic group
-        "<p>Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infectious syndrome, bacterial pathogen, and antibiotic group combinations under surveillance.</p><p style = 'margin-bottom: -30px;'>IQR: Interquartile range</p>",
+        "<p>Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infection type, bacterial pathogen, and antibiotic group combinations under surveillance.</p><p style = 'margin-bottom: -30px;'>IQR: Interquartile range</p>",
         # Global maps of testing coverage by bacterial pathogen and antibiotic group
         "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for selected infectios syndrome, bacterial pathogen, and antibiotic group combinations under surveillance.",
         # Resistance to antibacterials in 2021
@@ -715,7 +715,7 @@ amr_generate_pdf_dl <- function(select_year, year_range, select_region, base_dat
 
 
     description_text <- HTML("
-                             The global AMR data dashboard describes the implementation status, quality assurance, and standards of national AMR surveillance systems in 2022). It also describes the progress in global coverage of GLASS-AMR since its initiation (2016), and presents global antibiotic resistance estimates for the latest available calendar year (2022). Filters allow users to also access the estimates from the previous years (2020-2021). The main unit of observation for AMR data are bacteriologically confirmed infections (BCIs) with interpretable antibiotic susceptibility test (AST) results. The latter are presented for infectious syndromes, bacterial pathogens and antibiotics under surveillance. The reader is referred to previous report editions<sup>1</sup> and the manual for early implementation<sup>2</sup> for a detailed description of GLASS methods. The 2024 GLASS report uses mid-year population estimates of the United Nations World Population Prospects 2024<sup>3</sup>, to calculate testing coverage per million population each year.
+                             The global AMR data dashboard describes the implementation status, quality assurance, and standards of national AMR surveillance systems in 2022). It also describes the progress in global coverage of GLASS-AMR since its initiation (2016), and presents global antibiotic resistance estimates for the latest available calendar year (2022). Filters allow users to also access the estimates from the previous years (2020-2021). The main unit of observation for AMR data are bacteriologically confirmed infections (BCIs) with interpretable antibiotic susceptibility test (AST) results. The latter are presented for infection types, bacterial pathogens and antibiotics under surveillance. The reader is referred to previous report editions<sup>1</sup> and the manual for early implementation<sup>2</sup> for a detailed description of GLASS methods. The 2024 GLASS report uses mid-year population estimates of the United Nations World Population Prospects 2024<sup>3</sup>, to calculate testing coverage per million population each year.
                              <br>
                              The new <i>GLASS manual for antimicrobial resistance surveillance in common bacteria causing human infection</i><sup>4</sup> considers a broader list of pathogens under surveillance. The 2024 dashboard update does not yet consider the extended methods of the new manual edition.
                              <br><hr>

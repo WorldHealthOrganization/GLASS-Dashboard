@@ -25,13 +25,13 @@ testing_coverage_infsys_ui <- function(id) {
 
     div(
         id = "plot-tc-infsys", class = "map-container",
-        div(class = "section-head", "Testing coverage by infectious syndrome"),
+        div(class = "section-head", "Testing coverage by infection type"),
         div(
             class = "d-flex flex-md-row flex-column mb-3",
             div(
                 class = "col-md-8", style = "text-align: justify",
                 tags$p(
-                    "Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infectious syndromes under surveillance."
+                    "Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infection types under surveillance."
                 ),
                 tags$p(
                     "IQR: Interquartile range"
@@ -154,7 +154,7 @@ testing_coverage_infsys_server <- function(id) {
             # Download handlers ---------------------------------------------------------------------------
 
 
-            download_title <- "Testing coverage by infectious syndrome"
+            download_title <- "Testing coverage by infection type"
 
             output[["dl-data"]] <- downloadHandler(
                 filename = function() {

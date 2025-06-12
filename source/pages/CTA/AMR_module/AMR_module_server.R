@@ -1199,7 +1199,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "detailed-panel-subtext",
-                    "GLASS-AMR summary data by infectious syndrome: Bacteriologically confirmed infections (BCIs)
+                    "GLASS-AMR summary data by infection type: Bacteriologically confirmed infections (BCIs)
                         and antibiotic susceptibility test (AST) results"
                 ),
                 div(
@@ -1235,12 +1235,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     paste0(
                         "The GLASS-AMR profile begins by describing the status of the national AMR surveillance system in 2022. Summary ",
                         max(g_yearRange),
-                        " AMR data for bacteriologically confirmed infections (BCIs) due to bacterial pathogens under surveillance, are then shown by infectious syndrome in separate data tabs. Under the bloodstream tab, ",
+                        " AMR data for bacteriologically confirmed infections (BCIs) due to bacterial pathogens under surveillance, are then shown by infection type in separate data tabs. Under the bloodstream tab, ",
                         min(g_yearRange), "-", max(g_yearRange),
                         " AMR time series are also presented, where available, for Sustainable Development Goal (SDG) AMR indicators."
                     )
                 ),
-                tags$p(style = "text-align: justify", "Several summary statistics are presented. First, percentage resistance to individual antibiotics is calculated for each infectious syndrome and bacterial pathogen combination as the number of BCIs with resistant or non-susceptible antibiotic susceptibility test (AST) results, out of the total BCIs with interpretable AST. Second, bacterial pathogen frequencies per 100 000 tested patients are calculated for each combination as (number of BCIs / number of sampled patients) *100 000. Third, the frequency of drug-resistant bacterial pathogens is calculated as (number of resistant BCIs / number of sampled patients) *100 000."),
+                tags$p(style = "text-align: justify", "Several summary statistics are presented. First, percentage resistance to individual antibiotics is calculated for each infection type and bacterial pathogen combination as the number of BCIs with resistant or non-susceptible antibiotic susceptibility test (AST) results, out of the total BCIs with interpretable AST. Second, bacterial pathogen frequencies per 100 000 tested patients are calculated for each combination as (number of BCIs / number of sampled patients) *100 000. Third, the frequency of drug-resistant bacterial pathogens is calculated as (number of resistant BCIs / number of sampled patients) *100 000."),
                 tags$p(
                     style = "text-align: justify",
                     paste0(
