@@ -2262,6 +2262,7 @@ AMU_module_server <- function(id, cta_select) {
                         consuption_atc3 = atc3Plot(isPDF = TRUE),
                         consuption_atc3_percentage = atc3PercentagePlot(isPDF = TRUE),
                         amu_atc4_legend = ATC4Legend(),
+                        amu_atc4 = atc4Plot(isPDF = TRUE),
                         amu_atc4_percentage = atc4PercentagePlot(isPDF = TRUE),
                         consuption_admin = routeofAdminPlot(isPDF = TRUE),
                         consuption_admin_percentage = routeofAdminPercentagePlot(isPDF = TRUE),

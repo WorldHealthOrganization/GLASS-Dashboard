@@ -398,6 +398,7 @@ cta_amc_fig_subection_functions <- list(
             tableFootnoteText <- tags$p("NR: Not reported")
         }
 
+        plot <- plot_list$consuption_atc3
         plot_percentage <- plot_list$consuption_atc3_percentage
         list(
             div(
@@ -412,6 +413,7 @@ cta_amc_fig_subection_functions <- list(
                 class = "page-break",
                 div(class = "section-head-sub", sprintf("Use of antibiotics by pharmacological subgroup (ATC3), %s-%s", min(g_yearRange), maxYear)),
                 legendElements,
+                plot,
                 plot_percentage
             )
         )
@@ -421,19 +423,20 @@ cta_amc_fig_subection_functions <- list(
         data <- data_list$amu_atc4
 
         table <- datatable(
-          data,
-          colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
-          options = list(
-            dom = "t",
-            ordering = FALSE,
-            pageLength = nrow(data),
-            columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1)))
-          ),
-          rownames = FALSE,
-          selection = "none"
+            data,
+            colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
+            options = list(
+                dom = "t",
+                ordering = FALSE,
+                pageLength = nrow(data),
+                columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1)))
+            ),
+            rownames = FALSE,
+            selection = "none"
         )
 
         legendElements <- plot_list$amu_atc4_legend
+        plot <- plot_list$amu_atc4
         plot_percentage <- plot_list$amu_atc4_percentage
 
         list(
@@ -449,6 +452,7 @@ cta_amc_fig_subection_functions <- list(
                 class = "page-break",
                 div(class = "section-head-sub", sprintf("Use of Antimicrobial by subgroup (ATC4), %s-%s", min(g_yearRange), maxYear)),
                 legendElements,
+                plot,
                 plot_percentage
             )
         )
