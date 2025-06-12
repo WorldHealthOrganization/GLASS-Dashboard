@@ -71,7 +71,7 @@ aware_usage_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, 
         TRUE ~ P_AXES_TITLE_FONTSIZE
     )
 
-    legendPadding <- ifelse(hasLegend, 120, 0)
+    legendPadding <- ifelse(hasLegend, 120, 16)
     fn_loc <- -2.2 / length(unique(tmpDF$CountryTerritoryArea))
 
     graph_height <- 30 * (length(unique(tmpDF$CountryTerritoryArea)) + nrow(fn) + 2) + legendPadding

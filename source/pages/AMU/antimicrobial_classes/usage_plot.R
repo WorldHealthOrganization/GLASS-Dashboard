@@ -109,7 +109,7 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
     tickFreq <- getGraphtick(upperBoundsFirstGraph)
     showVline <- "lightgrey"
 
-    legendPadding <- ifelse(hasLegend, 120, 0)
+    legendPadding <- ifelse(hasLegend, 120, 16)
     xAxisTitle_loc <- -1.75 / length(unique(tmpDF$CountryTerritoryArea))
     fn_loc <- -2.2 / length(unique(tmpDF$CountryTerritoryArea))
 

@@ -59,7 +59,7 @@ atc4_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
         TRUE ~ P_AXES_TITLE_FONTSIZE
     )
 
-    legendPadding <- ifelse(hasLegend, 120, 0)
+    legendPadding <- ifelse(hasLegend, 120, 16)
     fn_loc <- -2.2 / length(unique(tmpDF$CountryTerritoryArea))
 
     graph_height <- 30 * (length(unique(tmpDF$CountryTerritoryArea)) + nrow(fn)) + 10 * length(unique(tmpDF$COLOR)) + legendPadding
