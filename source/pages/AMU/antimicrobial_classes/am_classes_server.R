@@ -160,7 +160,11 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                     div(class = "simple-legend-text", "Global median use")
                 )
             )
-            generateHorizontalLegends(legendCategory, additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = global_use_legend)
+
+            tagList(
+                hr(),
+                generateHorizontalLegends(legendCategory, additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = global_use_legend)
+            )
         })
 
         output[["distribution_plot-footnotes"]] <- renderUI({

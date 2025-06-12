@@ -244,7 +244,10 @@ amu_use_by_aware_server <- function(id) {
                 )
             }
 
-            generateHorizontalLegends(legendCategory, "AWaRe categories", additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = line_70_legend)
+            tagList(
+                hr(),
+                generateHorizontalLegends(legendCategory, "AWaRe categories", additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = line_70_legend)
+            )
         })
 
         output[["usage_plot-footnotes"]] <- renderUI({

@@ -1,0 +1,217 @@
+Iso3,CountryTerritoryArea,WHORegionCode,WHORegionName,IncomeWorldBankJune2023,EnrolledAMR,EnrollmentDateAMR,EnrolledAMC,EnrollmentDateAMC,WHOLegalStatus,Candida,EGASP,AttribMort,Tricycle
+ABW,Aruba,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+AFG,Afghanistan,EMR,Eastern Mediterranean Region,LowIncome,Yes,9/5/2016,Yes,10/4/2022,Member State,DropCol,DropCol,DropCol,DropCol
+AGO,Angola,AFR,African Region,LowerMiddleIncome,Yes,10/11/2020,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+AIA,Anguilla,AMR,Region of the Americas,NA,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+ALB,Albania,EUR,European Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+AND,Andorra,EUR,European Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+ARE,United Arab Emirates,EMR,Eastern Mediterranean Region,HighIncome,Yes,5/4/2017,Yes,10/7/2023,Member State,DropCol,DropCol,DropCol,DropCol
+ARG,Argentina,AMR,Region of the Americas,UpperMiddleIncome,Yes,9/4/2019,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+ARM,Armenia,EUR,European Region,UpperMiddleIncome,NA,NA,Yes,31/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+ASM,American Samoa,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+ATG,Antigua and Barbuda,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+AUS,Australia,WPR,Western Pacific Region,HighIncome,Yes,5/4/2019,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+AUT,Austria,EUR,European Region,HighIncome,Yes,27/06/2016,Yes,12/1/2022,Member State,DropCol,DropCol,DropCol,DropCol
+AZE,Azerbaijan,EUR,European Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BDI,Burundi,AFR,African Region,LowIncome,Yes,20/02/2020,Yes,15/04/2022,Member State,DropCol,DropCol,DropCol,DropCol
+BEL,Belgium,EUR,European Region,HighIncome,Yes,22/12/2020,Yes,17/12/2020,Member State,DropCol,DropCol,DropCol,DropCol
+BEN,Benin,AFR,African Region,LowerMiddleIncome,Yes,17/12/2021,Yes,5/5/2020,Member State,DropCol,DropCol,DropCol,DropCol
+BFA,Burkina Faso,AFR,African Region,LowIncome,Yes,8/12/2020,Yes,27/11/2020,Member State,DropCol,DropCol,DropCol,DropCol
+BGD,Bangladesh,SEA,South-East Asia Region,LowerMiddleIncome,Yes,2/8/2018,Yes,2/2/2022,Member State,DropCol,DropCol,DropCol,DropCol
+BGR,Bulgaria,EUR,European Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BHR,Bahrain,EMR,Eastern Mediterranean Region,HighIncome,Yes,25/10/2016,Yes,25/04/2024,Member State,DropCol,DropCol,DropCol,DropCol
+BHS,Bahamas,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BIH,Bosnia and Herzegovina,EUR,European Region,UpperMiddleIncome,Yes,12/9/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BLR,Belarus,EUR,European Region,UpperMiddleIncome,NA,NA,Yes,24/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+BLZ,Belize,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BMU,Bermuda,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+BOL,Bolivia (Plurinational State of),AMR,Region of the Americas,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BRA,Brazil,AMR,Region of the Americas,UpperMiddleIncome,Yes,28/11/2017,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BRB,Barbados,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+BRN,Brunei Darussalam,WPR,Western Pacific Region,HighIncome,Yes,15/10/2019,Yes,1/12/2021,Member State,DropCol,DropCol,DropCol,DropCol
+BTN,Bhutan,SEA,South-East Asia Region,LowerMiddleIncome,Yes,21/08/2018,Yes,21/07/2020,Member State,DropCol,DropCol,DropCol,DropCol
+BWA,Botswana,AFR,African Region,UpperMiddleIncome,Yes,13/11/2023,Yes,30/10/2023,Member State,DropCol,DropCol,DropCol,DropCol
+CAF,Central African Republic,AFR,African Region,LowIncome,Yes,16/09/2023,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+CAN,Canada,AMR,Region of the Americas,HighIncome,Yes,4/11/2016,Yes,4/6/2023,Member State,DropCol,DropCol,DropCol,DropCol
+CHE,Switzerland,EUR,European Region,HighIncome,Yes,12/4/2017,Yes,7/1/2022,Member State,DropCol,DropCol,DropCol,DropCol
+CHL,Chile,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+CHN,China,WPR,Western Pacific Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+CIV,Côte d'Ivoire,AFR,African Region,LowerMiddleIncome,Yes,12/6/2019,Yes,5/6/2019,Member State,DropCol,DropCol,DropCol,DropCol
+CMR,Cameroon,AFR,African Region,LowerMiddleIncome,Yes,21/08/2020,Yes,6/7/2022,Member State,DropCol,DropCol,DropCol,DropCol
+COD,Democratic Republic of the Congo,AFR,African Region,LowIncome,Yes,28/01/2021,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+COG,Congo,AFR,African Region,LowerMiddleIncome,Yes,9/9/2024,Yes,30/10/2023,Member State,DropCol,DropCol,DropCol,DropCol
+COK,Cook Islands,WPR,Western Pacific Region,NA,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+COL,Colombia,AMR,Region of the Americas,UpperMiddleIncome,Yes,2/6/2021,Yes,25/03/2021,Member State,DropCol,DropCol,DropCol,DropCol
+COM,Comoros,AFR,African Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+CPV,Cabo Verde,AFR,African Region,LowerMiddleIncome,Yes,30/03/2023,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+CRI,Costa Rica,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+CUB,Cuba,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+CUW,Curaçao,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+CYM,Cayman Islands,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+CYP,Cyprus,EUR,European Region,HighIncome,Yes,2/9/2016,Yes,13/04/2021,Member State,DropCol,DropCol,DropCol,DropCol
+CZE,Czechia,EUR,European Region,HighIncome,Yes,19/12/2016,Yes,31/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+DEU,Germany,EUR,European Region,HighIncome,Yes,15/09/2016,Yes,22/09/2021,Member State,DropCol,DropCol,DropCol,DropCol
+DJI,Djibouti,EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,14/08/2020,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+DMA,Dominica,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+DNK,Denmark,EUR,European Region,HighIncome,Yes,13/07/2021,Yes,13/07/2021,Member State,DropCol,DropCol,DropCol,DropCol
+DOM,Dominican Republic,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+DZA,Algeria,AFR,African Region,UpperMiddleIncome,Yes,14/04/2020,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+ECU,Ecuador,AMR,Region of the Americas,UpperMiddleIncome,Yes,3/1/2024,Yes,3/1/2024,Member State,DropCol,DropCol,DropCol,DropCol
+EGY,Egypt,EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,11/5/2016,Yes,10/11/2020,Member State,DropCol,DropCol,DropCol,DropCol
+ERI,Eritrea,AFR,African Region,LowIncome,Yes,2/7/2024,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+ESP,Spain,EUR,European Region,HighIncome,NA,NA,Yes,5/1/2022,Member State,DropCol,DropCol,DropCol,DropCol
+EST,Estonia,EUR,European Region,HighIncome,Yes,24/01/2022,Yes,24/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+ETH,Ethiopia,AFR,African Region,LowIncome,Yes,19/06/2018,Yes,12/12/2019,Member State,DropCol,DropCol,DropCol,DropCol
+FIN,Finland,EUR,European Region,HighIncome,Yes,10/10/2016,Yes,7/2/2022,Member State,DropCol,DropCol,DropCol,DropCol
+FJI,Fiji,WPR,Western Pacific Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+FRA,France,EUR,European Region,HighIncome,Yes,21/03/2018,Yes,8/12/2022,Member State,DropCol,DropCol,DropCol,DropCol
+FSM,Micronesia (Federated States of),WPR,Western Pacific Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GAB,Gabon,AFR,African Region,UpperMiddleIncome,Yes,24/01/2019,Yes,12/8/2018,Member State,DropCol,DropCol,DropCol,DropCol
+GBR,United Kingdom of Great Britain and Northern Ireland,EUR,European Region,HighIncome,Yes,10/7/2017,Yes,9/9/2021,Member State,DropCol,DropCol,DropCol,DropCol
+GEO,Georgia,EUR,European Region,UpperMiddleIncome,Yes,26/04/2017,Yes,24/03/2022,Member State,DropCol,DropCol,DropCol,DropCol
+GHA,Ghana,AFR,African Region,LowerMiddleIncome,Yes,12/2/2019,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GIN,Guinea,AFR,African Region,LowerMiddleIncome,Yes,30/08/2024,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GMB,Gambia,AFR,African Region,LowIncome,Yes,10/9/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GNB,Guinea-Bissau,AFR,African Region,LowIncome,Yes,26/12/2024,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GNQ,Equatorial Guinea,AFR,African Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GRC,Greece,EUR,European Region,HighIncome,Yes,5/9/2018,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GRD,Grenada,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GRL,Greenland,EUR,European Region,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+GTM,Guatemala,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+GUM,Guam,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+GUY,Guyana,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+HKG,"China, Hong Kong SAR",WPR,Western Pacific Region,HighIncome,Yes,30/11/2023,Yes,23/11/2023,Territory or Area,DropCol,DropCol,DropCol,DropCol
+HND,Honduras,AMR,Region of the Americas,LowerMiddleIncome,NA,NA,Yes,19/09/2023,Member State,DropCol,DropCol,DropCol,DropCol
+HRV,Croatia,EUR,European Region,HighIncome,Yes,6/9/2018,Yes,25/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+HTI,Haiti,AMR,Region of the Americas,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+HUN,Hungary,EUR,European Region,HighIncome,NA,NA,Yes,28/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+IDN,Indonesia,WPR,Western Pacific Region,UpperMiddleIncome,Yes,28/01/2019,Yes,9/11/2020,Member State,DropCol,DropCol,DropCol,DropCol
+IND,India,SEA,South-East Asia Region,LowerMiddleIncome,Yes,21/07/2017,Yes,28/02/2024,Member State,DropCol,DropCol,DropCol,DropCol
+IRL,Ireland,EUR,European Region,HighIncome,Yes,19/07/2016,Yes,23/02/2022,Member State,DropCol,DropCol,DropCol,DropCol
+IRN,Iran (Islamic Republic of),EMR,Eastern Mediterranean Region,UpperMiddleIncome,Yes,9/5/2016,Yes,3/2/2020,Member State,DropCol,DropCol,DropCol,DropCol
+IRQ,Iraq,EMR,Eastern Mediterranean Region,UpperMiddleIncome,Yes,17/11/2017,Yes,18/12/2019,Member State,DropCol,DropCol,DropCol,DropCol
+ISL,Iceland,EUR,European Region,HighIncome,Yes,15/12/2022,Yes,30/08/2022,Member State,DropCol,DropCol,DropCol,DropCol
+ISR,Israel,EUR,European Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+ITA,Italy,EUR,European Region,HighIncome,Yes,17/10/2018,Yes,26/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+JAM,Jamaica,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+JOR,Jordan,EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,4/12/2017,Yes,20/01/2020,Member State,DropCol,DropCol,DropCol,DropCol
+JPN,Japan,WPR,Western Pacific Region,HighIncome,Yes,7/11/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+KAZ,Kazakhstan,EUR,European Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+KEN,Kenya,AFR,African Region,LowerMiddleIncome,Yes,18/05/2016,Yes,14/06/2019,Member State,DropCol,DropCol,DropCol,DropCol
+KGZ,Kyrgyzstan,EUR,European Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+KHM,Cambodia,WPR,Western Pacific Region,LowerMiddleIncome,Yes,25/04/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+KIR,Kiribati,WPR,Western Pacific Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+KNA,Saint Kitts and Nevis,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+KOR,Republic of Korea,WPR,Western Pacific Region,HighIncome,Yes,1/7/2016,Yes,22/08/2023,Member State,DropCol,DropCol,DropCol,DropCol
+KWT,Kuwait,EMR,Eastern Mediterranean Region,HighIncome,Yes,17/03/2021,Yes,9/3/2020,Member State,DropCol,DropCol,DropCol,DropCol
+LAO,Lao People's Democratic Republic,WPR,Western Pacific Region,LowerMiddleIncome,Yes,11/5/2018,Yes,1/12/2021,Member State,DropCol,DropCol,DropCol,DropCol
+LBN,Lebanon,EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,20/04/2017,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+LBR,Liberia,AFR,African Region,LowIncome,Yes,18/01/2018,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+LBY,Libya,EMR,Eastern Mediterranean Region,UpperMiddleIncome,Yes,23/02/2018,Yes,29/06/2022,Member State,DropCol,DropCol,DropCol,DropCol
+LCA,Saint Lucia,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+LKA,Sri Lanka,SEA,South-East Asia Region,LowerMiddleIncome,Yes,24/04/2018,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+LSO,Lesotho,AFR,African Region,LowerMiddleIncome,Yes,31/12/2020,Yes,14/12/2020,Member State,DropCol,DropCol,DropCol,DropCol
+LTU,Lithuania,EUR,European Region,HighIncome,Yes,18/07/2017,Yes,31/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+LUX,Luxembourg,EUR,European Region,HighIncome,Yes,14/06/2016,Yes,19/11/2024,Member State,DropCol,DropCol,DropCol,DropCol
+LVA,Latvia,EUR,European Region,HighIncome,Yes,1/12/2016,Yes,28/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+MAC,"China, Macao SAR",WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+MAR,Morocco,EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,25/03/2020,Yes,5/12/2024,Member State,DropCol,DropCol,DropCol,DropCol
+MCO,Monaco,EUR,European Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MDA,Republic of Moldova,EUR,European Region,UpperMiddleIncome,Yes,2/3/2021,Yes,4/1/2022,Member State,DropCol,DropCol,DropCol,DropCol
+MDG,Madagascar,AFR,African Region,LowIncome,Yes,13/07/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MDV,Maldives,SEA,South-East Asia Region,UpperMiddleIncome,Yes,30/04/2018,Yes,6/7/2020,Member State,DropCol,DropCol,DropCol,DropCol
+MEX,Mexico,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MHL,Marshall Islands,WPR,Western Pacific Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MKD,North Macedonia,EUR,European Region,UpperMiddleIncome,Yes,31/05/2017,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MLI,Mali,AFR,African Region,LowIncome,Yes,12/7/2018,Yes,18/12/2019,Member State,DropCol,DropCol,DropCol,DropCol
+MLT,Malta,EUR,European Region,HighIncome,Yes,11/7/2017,Yes,28/01/2022,Member State,DropCol,DropCol,DropCol,DropCol
+MMR,Myanmar,SEA,South-East Asia Region,LowerMiddleIncome,Yes,7/5/2018,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MNE,Montenegro,EUR,European Region,UpperMiddleIncome,NA,NA,Yes,22/12/2021,Member State,DropCol,DropCol,DropCol,DropCol
+MNG,Mongolia,WPR,Western Pacific Region,UpperMiddleIncome,NA,NA,Yes,1/12/2021,Member State,DropCol,DropCol,DropCol,DropCol
+MNP,Northern Mariana Islands,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+MOZ,Mozambique,AFR,African Region,LowIncome,Yes,11/7/2017,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MRT,Mauritania,AFR,African Region,LowerMiddleIncome,Yes,26/11/2018,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MSR,Montserrat,AMR,Region of the Americas,NA,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+MUS,Mauritius,AFR,African Region,UpperMiddleIncome,Yes,4/4/2018,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MWI,Malawi,AFR,African Region,LowIncome,Yes,19/05/2017,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+MYS,Malaysia,WPR,Western Pacific Region,UpperMiddleIncome,Yes,29/03/2018,Yes,31/12/2023,Member State,DropCol,DropCol,DropCol,DropCol
+NAM,Namibia,AFR,African Region,UpperMiddleIncome,Yes,8/9/2020,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+NCL,New Caledonia,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+NER,Niger,AFR,African Region,LowIncome,Yes,18/06/2024,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+NGA,Nigeria,AFR,African Region,LowerMiddleIncome,Yes,28/04/2017,Yes,2/5/2024,Member State,DropCol,DropCol,DropCol,DropCol
+NIC,Nicaragua,AMR,Region of the Americas,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+NIU,Niue,WPR,Western Pacific Region,NA,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+NLD,Netherlands (Kingdom of the),EUR,European Region,HighIncome,Yes,20/07/2017,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+NOR,Norway,EUR,European Region,HighIncome,Yes,2/9/2016,Yes,28/06/2022,Member State,DropCol,DropCol,DropCol,DropCol
+NPL,Nepal,SEA,South-East Asia Region,LowerMiddleIncome,Yes,7/6/2018,Yes,30/07/2020,Member State,DropCol,DropCol,DropCol,DropCol
+NRU,Nauru,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+NZL,New Zealand,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+OMN,Oman,EMR,Eastern Mediterranean Region,HighIncome,Yes,16/05/2016,Yes,18/04/2022,Member State,DropCol,DropCol,DropCol,DropCol
+PAK,Pakistan,EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,15/06/2017,Yes,4/5/2022,Member State,DropCol,DropCol,DropCol,DropCol
+PAN,Panama,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+PER,Peru,AMR,Region of the Americas,UpperMiddleIncome,Yes,27/08/2019,Yes,27/08/2019,Member State,DropCol,DropCol,DropCol,DropCol
+PHL,Philippines,WPR,Western Pacific Region,LowerMiddleIncome,Yes,7/6/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+PLW,Palau,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+PNG,Papua New Guinea,WPR,Western Pacific Region,LowerMiddleIncome,Yes,28/05/2021,Yes,27/06/2020,Member State,DropCol,DropCol,DropCol,DropCol
+POL,Poland,EUR,European Region,HighIncome,Yes,4/8/2016,Yes,18/03/2022,Member State,DropCol,DropCol,DropCol,DropCol
+PRI,Puerto Rico,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Associate Member,DropCol,DropCol,DropCol,DropCol
+PRK,Democratic People's Republic of Korea,SEA,South-East Asia Region,LowIncome,Yes,29/08/2018,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+PRT,Portugal,EUR,European Region,HighIncome,NA,NA,Yes,1/2/2022,Member State,DropCol,DropCol,DropCol,DropCol
+PRY,Paraguay,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+PSE,"occupied Palestinian territory, including east Jerusalem",EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,28/05/2019,Yes,13/04/2022,Territory or Area,DropCol,DropCol,DropCol,DropCol
+PYF,French Polynesia,WPR,Western Pacific Region,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+QAT,Qatar,EMR,Eastern Mediterranean Region,HighIncome,Yes,4/9/2019,Yes,11/4/2022,Member State,DropCol,DropCol,DropCol,DropCol
+ROU,Romania,EUR,European Region,HighIncome,NA,NA,Yes,3/2/2022,Member State,DropCol,DropCol,DropCol,DropCol
+RUS,Russian Federation,EUR,European Region,HighIncome,Yes,4/12/2017,Yes,30/06/2022,Member State,DropCol,DropCol,DropCol,DropCol
+RWA,Rwanda,AFR,African Region,LowIncome,Yes,16/06/2023,Yes,16/06/2023,Member State,DropCol,DropCol,DropCol,DropCol
+SAU,Saudi Arabia,EMR,Eastern Mediterranean Region,HighIncome,Yes,3/5/2017,Yes,31/12/2023,Member State,DropCol,DropCol,DropCol,DropCol
+SDN,Sudan,EMR,Eastern Mediterranean Region,LowIncome,Yes,5/7/2018,Yes,8/6/2022,Member State,DropCol,DropCol,DropCol,DropCol
+SEN,Senegal,AFR,African Region,LowerMiddleIncome,Yes,7/4/2023,Yes,3/11/2023,Member State,DropCol,DropCol,DropCol,DropCol
+SGP,Singapore,WPR,Western Pacific Region,HighIncome,Yes,18/09/2019,Yes,20/12/2023,Member State,DropCol,DropCol,DropCol,DropCol
+SLB,Solomon Islands,WPR,Western Pacific Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SLE,Sierra Leone,AFR,African Region,LowIncome,Yes,21/10/2021,Yes,22/10/2021,Member State,DropCol,DropCol,DropCol,DropCol
+SLV,El Salvador,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SMR,San Marino,EUR,European Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SOM,Somalia,EMR,Eastern Mediterranean Region,LowIncome,Yes,9/10/2020,Yes,11/4/2022,Member State,DropCol,DropCol,DropCol,DropCol
+SRB,Serbia,EUR,European Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SSD,South Sudan,AFR,African Region,LowIncome,NA,NA,Yes,14/01/2020,Member State,DropCol,DropCol,DropCol,DropCol
+STP,Sao Tome and Principe,AFR,African Region,LowerMiddleIncome,Yes,2/11/2023,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SUR,Suriname,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SVK,Slovakia,EUR,European Region,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SVN,Slovenia,EUR,European Region,HighIncome,NA,NA,Yes,3/2/2022,Member State,DropCol,DropCol,DropCol,DropCol
+SWE,Sweden,EUR,European Region,HighIncome,Yes,28/04/2016,Yes,22/11/2021,Member State,DropCol,DropCol,DropCol,DropCol
+SWZ,Eswatini,AFR,African Region,LowerMiddleIncome,Yes,21/04/2022,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SXM,Sint Maarten (Dutch part),AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+SYC,Seychelles,AFR,African Region,HighIncome,Yes,29/07/2024,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+SYR,Syrian Arab Republic,EMR,Eastern Mediterranean Region,LowIncome,Yes,2/7/2019,Yes,14/04/2022,Member State,DropCol,DropCol,DropCol,DropCol
+TCA,Turks and Caicos Islands,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+TCD,Chad,AFR,African Region,LowIncome,Yes,27/11/2019,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+TGO,Togo,AFR,African Region,LowIncome,Yes,22/10/2020,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+THA,Thailand,SEA,South-East Asia Region,UpperMiddleIncome,Yes,15/02/2017,Yes,29/11/2024,Member State,DropCol,DropCol,DropCol,DropCol
+TJK,Tajikistan,EUR,European Region,LowerMiddleIncome,Yes,15/06/2022,Yes,31/03/2022,Member State,DropCol,DropCol,DropCol,DropCol
+TKL,Tokelau,WPR,Western Pacific Region,NA,NA,NA,NA,NA,Associate Member,DropCol,DropCol,DropCol,DropCol
+TKM,Turkmenistan,EUR,European Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+TLS,Timor-Leste,SEA,South-East Asia Region,LowerMiddleIncome,Yes,2/10/2019,Yes,30/06/2020,Member State,DropCol,DropCol,DropCol,DropCol
+TON,Tonga,WPR,Western Pacific Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+TTO,Trinidad and Tobago,AMR,Region of the Americas,HighIncome,Yes,26/06/2020,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+TUN,Tunisia,EMR,Eastern Mediterranean Region,LowerMiddleIncome,Yes,18/05/2016,Yes,20/01/2020,Member State,DropCol,DropCol,DropCol,DropCol
+TUR,Turkey,EUR,European Region,UpperMiddleIncome,Yes,25/08/2022,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+TUV,Tuvalu,WPR,Western Pacific Region,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+TZA,United Republic of Tanzania,AFR,African Region,LowerMiddleIncome,Yes,20/03/2019,Yes,6/2/2020,Member State,DropCol,DropCol,DropCol,DropCol
+UGA,Uganda,AFR,African Region,LowIncome,Yes,29/07/2016,Yes,30/09/2021,Member State,DropCol,DropCol,DropCol,DropCol
+UKR,Ukraine,EUR,European Region,UpperMiddleIncome,Yes,30/03/2021,Yes,2/2/2022,Member State,DropCol,DropCol,DropCol,DropCol
+URY,Uruguay,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+USA,United States of America,AMR,Region of the Americas,HighIncome,Yes,13/12/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+UZB,Uzbekistan,EUR,European Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+VCT,Saint Vincent and the Grenadines,AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+VEN,Venezuela (Bolivarian Republic of),AMR,Region of the Americas,UpperMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+VGB,British Virgin Islands,AMR,Region of the Americas,HighIncome,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+VNM,Viet Nam,WPR,Western Pacific Region,LowerMiddleIncome,Yes,22/04/2021,Yes,1/7/2022,Member State,DropCol,DropCol,DropCol,DropCol
+VUT,Vanuatu,WPR,Western Pacific Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+WLF,Wallis and Futuna,WPR,Western Pacific Region,NA,NA,NA,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+WSM,Samoa,WPR,Western Pacific Region,LowerMiddleIncome,NA,NA,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol
+XKX,Kosovo (in accordance with UN Security Council resolution 1244 (1999)),EUR,European Region,UpperMiddleIncome,Yes,1/8/2019,NA,NA,Territory or Area,DropCol,DropCol,DropCol,DropCol
+YEM,Yemen,EMR,Eastern Mediterranean Region,LowIncome,Yes,25/07/2019,Yes,6/4/2022,Member State,DropCol,DropCol,DropCol,DropCol
+ZAF,South Africa,AFR,African Region,UpperMiddleIncome,Yes,17/06/2016,Yes,12/5/2022,Member State,DropCol,DropCol,DropCol,DropCol
+ZMB,Zambia,AFR,African Region,LowerMiddleIncome,Yes,5/5/2016,Yes,15/05/2024,Member State,DropCol,DropCol,DropCol,DropCol
+ZWE,Zimbabwe,AFR,African Region,LowerMiddleIncome,Yes,14/11/2016,NA,NA,Member State,DropCol,DropCol,DropCol,DropCol

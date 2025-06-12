@@ -1221,7 +1221,7 @@ amu_plot_layout <- function(
     with_download_controls = TRUE,
     with_switch = TRUE,
     sort_options = NULL,
-    padding_bottom = 0,
+    padding_bottom = 40,
     info_button = NULL
 ) {
     ns <- NS(id)
@@ -1241,7 +1241,7 @@ amu_plot_layout <- function(
             tags$p(subtitle)
         },
         div(
-            class = "plot-controls d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 60px;",
+            class = "plot-controls d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 10px;",
             div(
                 class = "col-10",
                 plotlyOutput(ns("plot"), height = "100%")
@@ -1288,7 +1288,6 @@ amu_plot_layout <- function(
                 },
                 if (with_legend) {
                     tagList(
-                        hr(),
                         uiOutput(ns("legend"))
                     )
                 }
@@ -1309,7 +1308,7 @@ NEW_generate_amu_section_layout <- function(
     title,
     summary = "",
     plot_section_ui = NULL,
-    padding_bottom = 100,
+    padding_bottom = 60,
     summary_padding_bottom = 0
 ) {
     ns <- NS(id)

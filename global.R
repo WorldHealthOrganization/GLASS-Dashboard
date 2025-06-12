@@ -262,9 +262,9 @@ PDF_coverage_plot_split <- 6
 
 
 g_min_year <- 2016
-g_max_year <- 2022
+g_max_year <- 2023
 g_yearRange <- g_min_year:g_max_year
-g_amr_year_range <- 2022:2020
+g_amr_year_range <- 2023:2020
 g_specimen_lookup <- c(
     "Bloodstream" = "BLOOD", "Gastrointestinal" = "STOOL",
     "Gonorrhoea" = "UROGENITAL", "Urinary tract" = "URINE"
