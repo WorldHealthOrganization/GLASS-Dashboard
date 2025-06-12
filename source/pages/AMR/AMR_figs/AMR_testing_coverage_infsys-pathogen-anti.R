@@ -224,7 +224,7 @@ testing_coverage_infsys_pathogen_anti_server <- function(id) {
                         arrange(PathogenName, AntibioticName)
 
                     filters <- list(
-                        "Infection syndrome" = names(g_specimen_lookup[g_specimen_lookup == specimen]),
+                        "Infection type" = names(g_specimen_lookup[g_specimen_lookup == specimen]),
                         "Region" = selected_region
                     )
 

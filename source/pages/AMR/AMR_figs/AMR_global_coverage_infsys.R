@@ -261,7 +261,7 @@ global_coverage_infsys_server <- function(id) {
 
                     filters <- list(
                         "Year" = selectedYear,
-                        "Infection syndrome" = names(g_specimen_lookup[g_specimen_lookup == selectedSyndrome])
+                        "Infection type" = names(g_specimen_lookup[g_specimen_lookup == selectedSyndrome])
                     )
 
                     data_dl_helper(con, dlData, filters = filters)
@@ -286,7 +286,7 @@ global_coverage_infsys_server <- function(id) {
 
                     filters <- list(
                         "Year" = selectedYear,
-                        "Infection syndrome" = names(g_specimen_lookup[g_specimen_lookup == selectedSyndrome])
+                        "Infection type" = names(g_specimen_lookup[g_specimen_lookup == selectedSyndrome])
                     )
 
                     g_whomapImageDownloader(map, legend, plotTitle = download_title, filters = filters, con, width = 1000, height = 600)

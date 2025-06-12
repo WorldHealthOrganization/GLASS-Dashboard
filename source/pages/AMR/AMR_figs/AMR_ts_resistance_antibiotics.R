@@ -455,7 +455,7 @@ ts_resistance_antibiotics_server <- function(id) {
                     sink(con)
                     cat("Filters\n")
                     cat(paste0("Region filter: ", names(g_glassRegions)[g_glassRegions == selectedRegion], "\n"))
-                    cat(paste0("Infection syndrome filter: ", names(g_specimen_lookup_with_sdg[g_specimen_lookup_with_sdg == selectedSpecimen]), "\n"))
+                    cat(paste0("Infection type filter: ", names(g_specimen_lookup_with_sdg[g_specimen_lookup_with_sdg == selectedSpecimen]), "\n"))
                     cat(paste0("Bacterial pathogen filter: ", selectedPathogen, "\n"))
                     cat(paste0("Antibiotic filter: ", selectedAntibiotic))
                     cat("\n\n")
@@ -545,7 +545,7 @@ ts_resistance_antibiotics_server <- function(id) {
 
                     filters <- list(
                         "Region" = selectedRegion,
-                        "Infection syndrome" = names(g_specimen_lookup_with_sdg[g_specimen_lookup_with_sdg == selectedSpecimen]),
+                        "Infection type" = names(g_specimen_lookup_with_sdg[g_specimen_lookup_with_sdg == selectedSpecimen]),
                         "Bacterial pathogen" = setPathogenNameItalic(selectedPathogen),
                         "Antibiotic" = selectedAntibiotic
                     )

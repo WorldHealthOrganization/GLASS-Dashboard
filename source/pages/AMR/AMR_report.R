@@ -814,7 +814,7 @@ amr_generate_pdf_title <- function(inputPDF) {
 amr_generate_pdf_details <- function(inputPDF) {
     syndromes_div <- tags$div(
         class = "header",
-        tags$p(class = "heading", "Infection syndrome: "),
+        tags$p(class = "heading", "Infection type: "),
         tags$p(
             paste(inputPDF$syndromes,
                 sep = ", ", collapse = ", "

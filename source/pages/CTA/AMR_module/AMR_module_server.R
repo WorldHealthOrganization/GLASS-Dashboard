@@ -1338,7 +1338,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     sink(fileName)
                     cat("Filters\n")
                     cat(paste0("CTAs filter: ", CTAsName(), "\n"))
-                    cat(paste0("Infection Syndrome filter: ", specimenName(), "\n"))
+                    cat(paste0("Infection Type filter: ", specimenName(), "\n"))
                     cat(paste0("Pathogen: ", pathogenName, "\n"))
                     cat(paste0("Resistance:", antibioticGroup, "\n"))
                     cat("\n\n")
@@ -1423,7 +1423,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 sink(con)
                 cat("Filters\n")
                 cat(paste0("CTAs filter: ", CTAsName(), "\n"))
-                cat(paste0("Infection Syndrome filter: ", specimenName(), "\n"))
+                cat(paste0("Infection Type filter: ", specimenName(), "\n"))
                 cat(paste0("Pathogen: ", cPathogen, "\n"))
                 cat(paste0("Year: ", max(g_yearRange), "\n"))
                 cat("\n\n")
@@ -1470,7 +1470,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 sink(con)
                 cat("Filters\n")
                 cat(paste0("CTAs filter: ", CTAsName(), "\n"))
-                cat(paste0("Infection Syndrome filter: ", specimenName(), "\n"))
+                cat(paste0("Infection Type filter: ", specimenName(), "\n"))
                 cat(paste0("Year filter: ", max(g_yearRange), "\n"))
                 cat("\n\n")
 
@@ -1543,7 +1543,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                             }
                             filters <- list(
                                 "CTAs" = CTAsName(),
-                                "Infection Syndrome" = specimenName(),
+                                "Infection Type" = specimenName(),
                                 "Pathogen" = pathogenName,
                                 "Resistance" = antibioticGroup,
                                 "Year" = max(g_yearRange)
@@ -1602,7 +1602,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     filters <- list(
                         list(
                             "CTAs" = CTAsName(),
-                            "Infection Syndrome" = specimenName(),
+                            "Infection Type" = specimenName(),
                             "Pathogen" = setPathogenNameItalic(names(cPathogenPair)),
                             "Resistance" = cPathogenPair
                         )
@@ -1646,7 +1646,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
 
                 filters <- list(
                     "CTAs" = CTAsName(),
-                    "Infection Syndrome" = specimenName(),
+                    "Infection Type" = specimenName(),
                     "Pathogen" = setPathogenNameItalic(cPathogen)
                 )
 
@@ -1750,7 +1750,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 filters <- list(
                     list(
                         "CTAs" = CTAsName(),
-                        "Infection Syndrome" = specimenName()
+                        "Infection Type" = specimenName()
                     )
                 )
                 filtersList <- rep(filters, length(plotList))
@@ -1891,7 +1891,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 filters <- list(
                     list(
                         "CTAs" = CTAsName(),
-                        "Infection Syndrome" = specimenName()
+                        "Infection Type" = specimenName()
                     )
                 )
                 filtersList <- rep(filters, length(completeDemographicPlots))

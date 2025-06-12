@@ -341,7 +341,7 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                 filters <- list(
                     "Year" = input[["year-select"]],
                     "Region" = names(g_glassRegions)[g_glassRegions == input[["region-select"]]],
-                    "Infection syndrome" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
+                    "Infection type" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
                     "Bacterial pathogen" = input[["pathogen-select"]],
                     "Antibiotic group" = selected_antibiotic
                 )
@@ -365,7 +365,7 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                 filters <- list(
                     "Year" = input[["year-select"]],
                     "Region" = names(g_glassRegions)[g_glassRegions == input[["region-select"]]],
-                    "Infection syndrome" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
+                    "Infection type" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
                     "Bacterial pathogen" = input[["pathogen-select"]],
                     "Antibiotic group" = selected_antibiotic
                 )

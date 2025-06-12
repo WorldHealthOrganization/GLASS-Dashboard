@@ -129,7 +129,7 @@ tagList(
   if(inputPDF$type == "AMR") {
       syndromes_div <- tags$div(
         class="header",
-         tags$p(class = "heading", "Infection syndrome: "),
+         tags$p(class = "heading", "Infection type: "),
          tags$p(
             paste(inputPDF$syndromes
                   , sep = ", ", collapse = ", "
