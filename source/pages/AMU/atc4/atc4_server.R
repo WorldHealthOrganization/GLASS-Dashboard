@@ -362,7 +362,7 @@ amu_use_by_atc4_server <- function(id) {
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Use of antibiotics by pharmacological subgroups (ATC4)",
-                    filters = filters, width = 1500, height = graph_height, fn = footnote, legend = legendElements, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
+                    filters = filters, width = 1500, height = graph_height, fn = footnote, legend = legendElements, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 50
                 )
             }
         )
