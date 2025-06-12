@@ -1536,7 +1536,7 @@ AMU_module_server <- function(id, cta_select) {
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of", antimicrobial_class, " by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
+                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             uiOutput(ns("ATC4Legend"))
