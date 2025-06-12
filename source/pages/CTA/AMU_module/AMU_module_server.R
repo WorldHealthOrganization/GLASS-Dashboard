@@ -977,7 +977,7 @@ AMU_module_server <- function(id, cta_select) {
                     )
                 )
 
-                for (yVal in c(20, 40, 80, 100)) {
+                for (yVal in c(20, 40, 60, 80, 100)) {
                     yaxisGridLine <- list(
                         type = "line",
                         y0 = yVal,
