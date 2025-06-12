@@ -560,7 +560,7 @@ cta_amc_generate_pdf_dl <- function(select_year, select_country, data_list, plot
     country <- filter(EI_Countrydta, Iso3 == select_country)$CountryTerritoryArea
 
     description_text <- HTML("
-        This downloadable version of the GLASS-AMU country, territory, and area (CTA) profile provides an overview of the antimicrobial use annual data reported by the CTA to GLASS by the end of 2023. The comprehensive CTA profile is available in the online version of the GLASS dashboard<sup>1</sup>, where Individual images and the underlying data can be downloaded.
+        This downloadable version of the GLASS-AMU country, territory, and area (CTA) profile provides an overview of the antimicrobial use annual data reported by the CTA to GLASS by the end of 2024. The comprehensive CTA profile is available in the online version of the GLASS dashboard<sup>1</sup>, where Individual images and the underlying data can be downloaded.
         <br><br>
         The profile begins by providing a few contextual information inherent to the national system for the reader to consider when interpreting the results. After presenting the total use by antimicrobial classes, the profile focuses on the use of antibiotics. For most sections, the profile provides a table summarizing the latest annual data and displays the 2016-2022 time series as plot(s).
         <br><br>

@@ -1233,7 +1233,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 tags$p(
                     style = "text-align: justify",
                     paste0(
-                        "The GLASS-AMR profile begins by describing the status of the national AMR surveillance system in 2022. Summary ",
+                        "The GLASS-AMR profile begins by describing the status of the national AMR surveillance system in 2023. Summary ",
                         max(g_yearRange),
                         " AMR data for bacteriologically confirmed infections (BCIs) due to bacterial pathogens under surveillance, are then shown by infection type in separate data tabs. Under the bloodstream tab, ",
                         min(g_yearRange), "-", max(g_yearRange),

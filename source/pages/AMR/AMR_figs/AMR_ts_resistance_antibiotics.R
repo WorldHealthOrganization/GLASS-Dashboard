@@ -31,7 +31,7 @@ ts_resistance_antibiotics_ui <- function(id) {
             div(
                 class = "col-md-8", style = "text-align: justify",
                 tags$p(
-                    "Percentage resistance to antibiotics is only shown for countries, territories, and areas (CTAs) reporting \u2265 10 bacteriologically confirmed infections (BCIs) with antimicrobial susceptibility test (AST) results each year without interruption, for the past five consecutive years."
+                    "Percentage resistance to antibiotics is shown only for countries, territories, and areas (CTAs) that report \u2265 10 bacteriologically confirmed infections (BCIs) with antimicrobial susceptibility test (AST) results for at least 70% of the calendar years in the time series."
                 ),
                 tags$p(
                     "Percentage resistance is summarized by the median and interquartile range of individual CTA observations over time if data were available from \u2265 5 CTAs."

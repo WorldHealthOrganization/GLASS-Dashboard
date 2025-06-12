@@ -78,14 +78,13 @@ AMR_UI <- function(id) {
                         "Global AMR data"
                     ),
                     div(class = "page-header-description",
-                        HTML("The global AMR data dashboard describes the implementation status, quality assurance, and standards of national AMR surveillance systems in 2022. It also describes the progress in global coverage of GLASS-AMR since its initiation (2016), and presents global antibiotic resistance estimates for the latest available calendar year (2022). Filters allow users to also access the estimates from the previous years (2020-2021). The main unit of observation for AMR data are bacteriologically confirmed infections (BCIs) with interpretable antibiotic susceptibility test (AST) results. The latter are presented for infection types, bacterial pathogens and antibiotics under surveillance. The reader is referred to previous
-                             <a class='page-header-links' href='https://www.who.int/publications/i/item/9789240062702' target='_blank'>report editions</a>
-                             and the
-                             <a class='page-header-links' href='https://apps.who.int/iris/handle/10665/188783' target='_blank'>manual for early implementation</a>
-                             for a detailed description of GLASS methods. The 2024 GLASS report uses mid-year population estimates of the United Nations World Population Prospects 2024, to calculate testing coverage per million population each year.
-                             <br><br>The new
-                             <a class='page-header-links'; href='https://apps.who.int/iris/handle/10665/372741' target='_blank'><i>GLASS manual for antimicrobial resistance surveillance in common bacteria causing human infection</i></a>
-                             considers a broader list of pathogens under surveillance. The 2024 dashboard update does not yet consider the extended methods of the new manual edition.")
+                        HTML(
+                            "<p>The global AMR data dashboard describes the implementation status, quality assurance, and standards of national AMR surveillance systems in 2023. It also outlines the progress in global coverage of GLASS-AMR since its initiation in 2016 and presents unadjusted (actual) global antibiotic resistance estimates for the latest available calendar year (2023). Filters allow users to access resistance estimates from previous years as well.</p>
+                            <p>The main unit of observation for AMR data is bacteriologically confirmed infections (BCIs) with interpretable antibiotic susceptibility test (AST) results. These are presented for infection types, bacterial pathogens, and antibiotics under surveillance.
+                                Readers are referred to the <a href='' target='_blank>2022 GLASS report</a> and the <a href='' target='_blank'>manual for early implementation</a> for a detailed description of GLASS methods, which focus on presenting unadjusted (actual) AMR data. The GLASS dashboard uses mid-year population estimates from the United Nations World Population Prospects 2024 to calculate testing coverage per million population each year.</p>
+                            <p>The new <a href='' target='_blank'>GLASS manual for antimicrobial resistance surveillance in common bacteria causing human infection</a> includes a broader list of pathogens under surveillance.
+                                The 2025 dashboard update does not yet incorporate the extended methods of the new manual edition.</p>"
+                        )
                     )
                 ),
                 div(class="offset-xxl-2 offset-xl-1 col-xxl-4 col-lg-5 col-12 page-navigation-container",
