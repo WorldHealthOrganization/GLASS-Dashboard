@@ -1241,7 +1241,7 @@ amu_plot_layout <- function(
             tags$p(subtitle)
         },
         div(
-            class = "d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 60px;",
+            class = "plot-controls d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 60px;",
             div(
                 class = "col-10",
                 plotlyOutput(ns("plot"), height = "100%")
@@ -1370,12 +1370,12 @@ generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL,
     summary_style <- sprintf(
         "text-align: justify; padding-bottom: %spx;", summary_padding_bottom
     )
-    
+
     has_downloads <- has_img_dl | has_dat_dl
-    
+
     if (layout_type == 1) {
         download_style <- ifelse(has_downloads, "col-md-8", "col-md-12")
-      
+
         div(
             id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
             div(class = "section-head", title),
@@ -1391,7 +1391,7 @@ generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL,
                         img_dl,
                         dat_dl
                     )
-                } 
+                }
             ),
             uiOutput(ns("filters_bar")),
             if (!is.null(plot_ui)) {

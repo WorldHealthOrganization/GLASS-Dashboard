@@ -681,6 +681,7 @@ header {
     color: var(--dark-blue);
 }
 
+.plot-controls .selectize-input.items.full.has-options.has-items,
 .filters-bar-inverted .selectize-input.items.full.has-options.has-items {
     color: var(--dark-blue);
     background-color: white;
@@ -690,10 +691,12 @@ header {
     padding-left: 0;
 }
 
+.plot-controls .selectize-control.single .selectize-input:after,
 .filters-bar-inverted .selectize-control.single .selectize-input:after {
     border-color: var(--dark-blue) transparent transparent transparent;
 }
 
+.plot-controls .selectize-control.single .selectize-input.dropdown-active:after,
 .filters-bar-inverted .selectize-control.single .selectize-input.dropdown-active:after {
     border-color: transparent transparent var(--dark-blue) transparent;
 }
