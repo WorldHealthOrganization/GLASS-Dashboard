@@ -100,12 +100,8 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
     return(
         tagList(div(
             class = "filters-bar-inverted",
-            if (!is.null(additional_filter)) {
-                class <- ifelse(additional_filter_first, "", "order-2")
-                div(
-                    class = class,
-                    additional_filter
-                )
+            if (additional_filter_first && !is.null(additional_filter)) {
+                tagList(additional_filter)
             },
             if ("year" %in% primary_filters) {
                 selectInput(
@@ -132,6 +128,9 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
                     materialSwitch(ns("display_switch")),
                     span(class = "switch-text off-label", "DID")
                 )
+            },
+            if (!additional_filter_first && !is.null(additional_filter)) {
+                tagList(additional_filter)
             },
             if (!is.null(sort_options)) {
                 selectInput(

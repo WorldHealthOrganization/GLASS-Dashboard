@@ -46,7 +46,7 @@ amu_use_by_atc4_server <- function(id) {
             tagList(
                 generateFilterBar(
                     ns,
-                    additional_filter = div(
+                    additional_filter = list(
                         selectInput(
                             ns("antimicrobial_select"),
                             "Antimicrobial class",
