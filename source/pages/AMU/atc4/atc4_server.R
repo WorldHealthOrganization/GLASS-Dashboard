@@ -22,21 +22,6 @@ amu_use_by_atc4_server <- function(id) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
 
-        antibiotics <- data_AMU %>%
-            select(ATC5, am_groups) %>%
-            filter(am_groups %like% "Antibacterials") %>%
-            mutate(ATC4 = substr(ATC5, 1, 5)) %>%
-            left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
-            distinct(ATC4, ATC_NAME) %>%
-            arrange(ATC4)
-
-        atc_df <- antibiotics %>%
-            select(ATC4, ATC_NAME) %>%
-            distinct()
-        atc_codes <- as.character(atc_df$ATC4)
-        names(atc_codes) <- atc_df$ATC_NAME
-
-
         all_atc4 <- data_AMU %>%
             select(ATC5, am_groups) %>%
             mutate(ATC4 = substr(ATC5, 1, 5)) %>%
@@ -44,21 +29,60 @@ amu_use_by_atc4_server <- function(id) {
             distinct(ATC4, ATC_NAME, am_groups) %>%
             arrange(ATC4)
 
+        get_ATC4_codes_for_group <- function(am_group = "Antibiotics") {
+            selected_group <- amGroupsAvailable[[am_group]]
+            filtered <- all_atc4 %>% filter(am_groups == selected_group)
+
+            atc_df <- filtered %>%
+                select(ATC4, ATC_NAME) %>%
+                distinct()
+            atc_codes <- as.character(atc_df$ATC4)
+            names(atc_codes) <- atc_df$ATC_NAME
+
+            return(atc_codes)
+        }
+
         output$filters_bar <- renderUI({
             tagList(
                 generateFilterBar(
                     ns,
-                    additional_filter = virtualSelectInput(
-                        ns("atc4_select"), "ATC4 class (max 12)",
-                        choices = as.list(atc_codes),
-                        multiple = TRUE,
-                        search = TRUE,
-                        disableSelectAll = TRUE
+                    additional_filter = div(
+                        selectInput(
+                            ns("antimicrobial_select"),
+                            "Antimicrobial class",
+                            names(amGroupsAvailable)
+                        ),
+                        virtualSelectInput(
+                            ns("atc4_select"), "ATC4 class (max 12)",
+                            choices = get_ATC4_codes_for_group(),
+                            multiple = TRUE,
+                            search = TRUE,
+                            disableSelectAll = TRUE
+                        )
                     )
                 ),
                 uiOutput(ns("atc4_class_list"))
             )
         })
+
+
+        filtered_atc4_codes <- reactive({
+            group <- input$antimicrobial_select
+
+            if (is.null(group)) {
+                group <- "Antibiotics"
+            }
+
+            return(get_ATC4_codes_for_group(group))
+        })
+
+        observe({
+            updateVirtualSelect(
+                "atc4_select",
+                choices = filtered_atc4_codes(),
+                disable = FALSE
+            )
+        }) %>% bindEvent(input$antimicrobial_select)
 
         plotColors <- c("#009ADE", "#A00452", "#8EDCE6", "#5B2C86", "#7FAA22", "#EB49B9", "#008489", "#BABABA",
                         "#00205C", "#FF681E", "#A71D8E", "#DDEFF9")
@@ -97,7 +121,10 @@ amu_use_by_atc4_server <- function(id) {
 
         generateListItem <- function(itemIndex) {
             atc_4 <- input$atc4_select[[itemIndex]]
-            atcName <- antibiotics$ATC_NAME[match(atc_4, antibiotics$ATC4)]
+            selected_group <- amGroupsAvailable[[input$antimicrobial_select]]
+            am_group <- all_atc4 %>% filter(am_groups == selected_group)
+            atcName <- am_group$ATC_NAME[match(atc_4, am_group$ATC4)]
+
             buttonId <- paste0("remove_atc4_", atc_4)
             divId <- paste0("atc4-list-item-", atc_4)
 
@@ -140,7 +167,6 @@ amu_use_by_atc4_server <- function(id) {
             req(!is.na(input$year_select))
             data_AMU %>%
                 filter(YEAR == input$year_select) %>%
-                filter(am_groups %like% "Antibacterials") %>%
                 mutate(ATC4 = substr(ATC5, 1, 5)) %>%
                 group_by(COUNTRY, YEAR) %>%
                 mutate(OVERALL_TOTAL_DID = sum(DID)) %>%
@@ -345,34 +371,24 @@ amu_use_by_atc4_server <- function(id) {
             names(amGroupsAvailable)
         )
 
-        filtered_atc4_codes <- reactive({
+        ts_filtered_atc4_codes <- reactive({
             group <- input$ts_antimicrobial_select
 
             if (is.null(group)) {
                 group <- "Antibiotics"
             }
 
-            selected_group <- amGroupsAvailable[[group]]
-            filtered <- all_atc4 %>% filter(am_groups == selected_group)
-
-            atc_df <- filtered %>%
-                select(ATC4, ATC_NAME) %>%
-                distinct()
-            atc_codes <- as.character(atc_df$ATC4)
-            names(atc_codes) <- atc_df$ATC_NAME
-
-
-            return(atc_codes)
+            return(get_ATC4_codes_for_group(group))
         })
 
         atc4ClassSelect <- selectInput(
             ns("ts_filter_select"),
             "ATC4 class",
-            filtered_atc4_codes()
+            ts_filtered_atc4_codes()
         )
 
         observe({
-            updateSelectInput(session, "ts_filter_select", choices = filtered_atc4_codes())
+            updateSelectInput(session, "ts_filter_select", choices = ts_filtered_atc4_codes())
         }) %>% bindEvent(input$ts_antimicrobial_select)
 
 
