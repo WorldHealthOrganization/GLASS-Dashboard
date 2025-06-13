@@ -278,7 +278,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
             div(
                 class = "amc-plot-footer",
-                fn_plot_html(footnote_text())
+                fn_plot_html(footnote_text(), display_mode = "OneLine")
             )
         })
 

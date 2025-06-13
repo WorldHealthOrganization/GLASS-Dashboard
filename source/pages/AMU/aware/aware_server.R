@@ -255,7 +255,7 @@ amu_use_by_aware_server <- function(id) {
 
             div(
                 class = "amc-plot-footer",
-                fn_plot_html(reactive_vals$fn_text())
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
             )
         })
 

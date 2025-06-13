@@ -154,7 +154,7 @@ amu_use_roa_server <- function(id) {
         output[["usage_plot-footnotes"]] <- renderUI({
             div(
                 class = "amc-plot-footer",
-                fn_plot_html(reactive_vals$fn_text())
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
             )
         })
 
