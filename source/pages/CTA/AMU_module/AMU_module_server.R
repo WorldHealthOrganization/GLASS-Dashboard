@@ -1073,6 +1073,10 @@ AMU_module_server <- function(id, cta_select) {
                             tabPanel(
                                 title = "Antibiotics",
                                 uiOutput(ns("antibiotics_tab"))
+                            ),
+                            tabPanel(
+                                title = "Antimicrobial use by ATC4",
+                                uiOutput(ns("atc4_tab"))
                             )
                         )
                     )
@@ -1125,7 +1129,17 @@ AMU_module_server <- function(id, cta_select) {
                         uiOutput(ns("consumptionDU75")),
                         has_img_dl = FALSE,
                         select_ns = ns("du75select")
-                    ),
+                    )
+                )
+            })
+
+            output$atc4_tab <- renderUI({
+                shiny::validate(errorClass = "no-data-plot", need(
+                    ((cta_select() %in% data_AMU$COUNTRY) & (cta_select() %in% amu_summary$COUNTRY) & nrow(amcFiltered()) > 0),
+                    "No data for selected country, territory or area"
+                ))
+
+                tagList(
                     generateAMCSectionLayout(
                         "plot-cta-amc-atc4",
                         "Use by pharmacological subgroup (ATC4)",
@@ -1134,10 +1148,10 @@ AMU_module_server <- function(id, cta_select) {
                         Anatomical Therapeutic Chemical (ATC) classification system</a>
                         organizes drugs into different groups based on their therapeutic use and chemical composition. For antibiotics, the ATC4 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.
                         <br><br>
-                         For antibiotics, the ATC4 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action."),
+                            For antibiotics, the ATC4 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action."),
                         ns("plot_cta_amc_atc4_dl"),
                         uiOutput(ns("atc4Section"))
-                    ),
+                    )
                 )
             })
 
@@ -1473,6 +1487,7 @@ AMU_module_server <- function(id, cta_select) {
             })
 
             ATC4ColourData <- reactive({
+                req(nrow(ATC4PlotData()) > 0)
                 baseDF <- ATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
                 baseDF[!duplicated(baseDF$ATC4), ] %>%
                     arrange(ATC4)
@@ -1503,6 +1518,7 @@ AMU_module_server <- function(id, cta_select) {
 
             output$atc4Section <- renderUI({
                 div(
+                    class = "plot-controls",
                     selectInput(
                         ns("antimicrobial_select"),
                         "Antimicrobial class",
