@@ -418,45 +418,6 @@ cta_amc_fig_subection_functions <- list(
             )
         )
     },
-    # Use by pharmacological subgroup (ATC4) (table + graph)
-    function(data_list, plot_list, maxYear, ...) {
-        data <- data_list$amu_atc4
-
-        table <- datatable(
-            data,
-            colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
-            options = list(
-                dom = "t",
-                ordering = FALSE,
-                pageLength = nrow(data),
-                columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1)))
-            ),
-            rownames = FALSE,
-            selection = "none"
-        )
-
-        legendElements <- plot_list$amu_atc4_legend
-        plot <- plot_list$amu_atc4
-        plot_percentage <- plot_list$amu_atc4_percentage
-
-        list(
-            p(sprintf("Antimicrobial class: %s", data_list$atc4_select)),
-            div(
-                div(class = "section-head-sub", sprintf("Use of Antimicrobial by subgroup (ATC4) in %s", maxYear)),
-                div(
-                    style = "padding-right: 15%;",
-                    table
-                )
-            ),
-            div(
-                class = "page-break",
-                div(class = "section-head-sub", sprintf("Use of Antimicrobial by subgroup (ATC4), %s-%s", min(g_yearRange), maxYear)),
-                legendElements,
-                plot,
-                plot_percentage
-            )
-        )
-    },
     # Use by route of administration (table + graph)
     function(data_list, plot_list, maxYear, ...) {
         legendCategory <- c(
@@ -549,6 +510,45 @@ cta_amc_fig_subection_functions <- list(
 
         list(
             table
+        )
+    },
+    # Use by pharmacological subgroup (ATC4) (table + graph)
+    function(data_list, plot_list, maxYear, ...) {
+        data <- data_list$amu_atc4
+
+        table <- datatable(
+            data,
+            colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
+            options = list(
+                dom = "t",
+                ordering = FALSE,
+                pageLength = nrow(data),
+                columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1)))
+            ),
+            rownames = FALSE,
+            selection = "none"
+        )
+
+        legendElements <- plot_list$amu_atc4_legend
+        plot <- plot_list$amu_atc4
+        plot_percentage <- plot_list$amu_atc4_percentage
+
+        list(
+            p(sprintf("Antimicrobial class: %s", data_list$atc4_select)),
+            div(
+                div(class = "section-head-sub", sprintf("Use of Antimicrobial by subgroup (ATC4) in %s", maxYear)),
+                div(
+                    style = "padding-right: 15%;",
+                    table
+                )
+            ),
+            div(
+                class = "page-break",
+                div(class = "section-head-sub", sprintf("Use of Antimicrobial by subgroup (ATC4), %s-%s", min(g_yearRange), maxYear)),
+                legendElements,
+                plot,
+                plot_percentage
+            )
         )
     }
     # Not included
