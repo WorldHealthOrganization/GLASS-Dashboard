@@ -138,11 +138,7 @@ global_coverage_infsys_server <- function(id) {
             })
 
             global_coverage_legend <- reactive({
-                req(filtered_global_coverage_infsys_data())
-
-                filtered_data <- filtered_global_coverage_infsys_data()
-                legend <- getWhoLegends(filtered_data)
-
+                legend <- xm_get_global_coverage_infsys_legend()
                 return(legend)
             })
 
