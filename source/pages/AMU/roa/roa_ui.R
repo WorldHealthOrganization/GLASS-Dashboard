@@ -39,7 +39,8 @@ amu_use_roa_ui <- function(id) {
                 amu_plot_layout(
                     ns("usage_plot"),
                     with_legend = TRUE,
-                    with_footnotes = TRUE
+                    with_footnotes = TRUE,
+                    sort_options = c("Alphabetical", "Oral", "Parenteral", "Inhalation", "Rectal"),
                 )
             )
         )
