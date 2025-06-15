@@ -201,7 +201,7 @@ amu_use_by_atc4_server <- function(id) {
 
 
 
-        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC4", prop_column_name = "OVERALL_PROP")
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC_NAME", prop_column_name = "OVERALL_PROP")
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
 
@@ -253,7 +253,7 @@ amu_use_by_atc4_server <- function(id) {
                     base_data(),
                     "ATC_NAME",
                     value_col = value_col,
-                    sort_col = "ATC4"
+                    sort_col = "ATC_NAME"
                 )
 
                 filters <- list(
@@ -273,7 +273,7 @@ amu_use_by_atc4_server <- function(id) {
 
 
         usage_plot_data <- reactive({
-            atc4_usage_plot_data(base_data)
+            atc4_usage_plot_data(base_data, sort = input[["usage_plot-sort_select"]])
         })
 
         output[["usage_plot-title"]] <- renderUI({

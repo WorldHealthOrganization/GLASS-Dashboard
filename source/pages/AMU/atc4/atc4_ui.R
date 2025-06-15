@@ -29,12 +29,14 @@ amu_use_by_atc4_ui <- function(id) {
             plot_section_ui = tagList(
                 amu_plot_layout(
                     ns("distribution_plot"),
-                    with_footnotes = TRUE
+                    with_footnotes = TRUE,
+                    sort_options = c("Alphabetical", "Median")
                 ),
                 amu_plot_layout(
                     ns("usage_plot"),
                     with_legend = TRUE,
-                    with_footnotes = TRUE
+                    with_footnotes = TRUE,
+                    sort_options = c("Alphabetical", "Percentage")
                 )
             )
         ),
