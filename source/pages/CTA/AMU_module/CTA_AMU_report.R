@@ -39,7 +39,7 @@ cta_amc_subsection_text <- list(
         <li>antimalarials (ATC class P01AB)</li></ul>
         This section shows the total use by antimicrobial class expressed as DDD per 1,000 inhabitants per day. It showcases the latest available data in the table and the 2016 to 2023 time series graph. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system.</div>",
     "", # Antibiotics header
-    "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use. Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 60% of total national antibiotic use being Access group antibiotics (GPW13 Target 4 b).
+    "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use. Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 70% of total national antibiotic use being Access group antibiotics.
         <br>This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by AWaRe categories expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) of each category as a proportion of the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'.",
     "The <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>Anatomical Therapeutic Chemical (ATC) classification system</a> organizes drugs into different groups based on their therapeutic use and chemical composition. For antibiotics, the ATC3 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action. This section shows use of antibiotics (ATC J01, A07AA, P01A) by ATC level 3 subgroup expressed as DDD per 1,000 inhabitants per day and as relative use (percentage) over total antibiotics use.",
     "",
@@ -254,7 +254,7 @@ cta_amc_fig_subection_functions <- list(
             div(
                 class = "d-flex align-items-center mx-5",
                 div(class = "simple-legend-indicator", style = "color: #2D7712; padding-right: 5px; font-weight: bolder; width: 2.5%; margin-right: 3px; margin-bottom: 3px;", "- - -"),
-                div(class = "simple-legend-text", "60% Access (GPW13 Target4b)")
+                div(class = "simple-legend-text", "70% Access target")
             )
         )
         legendElements <- tagList(legendElements, line_60_legend)
