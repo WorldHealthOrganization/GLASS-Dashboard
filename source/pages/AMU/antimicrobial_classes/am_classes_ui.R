@@ -44,21 +44,21 @@ AMU_Antimicrobial_Classes_UI <- function(id) {
                     with_switch = FALSE,
                     sort_options = c("Alphabetical", "Total Use"),
                     info_button = tooltip(
-                      div(
-                        bsicons::bs_icon("info-circle"),
-                        "Help to investigate low values."
-                      ),
-                      div(
-                        "Click and drag to zoom to a specific x-axis range. Double-click the plot to reset zoom level.",
-                        img(
-                          style = "padding-top: 10px;",
-                          src = "img/placeholder.gif",
-                          alt = "Gif explaining how to investigate low values", width = "100%"
-                        )
-                      ),
-                      options = list(customClass = "custom-tooltip"),
-                      show = TRUE,
-                      placement = "bottom"
+                        div(
+                            bsicons::bs_icon("info-circle"),
+                            "Help to investigate low values."
+                        ),
+                        div(
+                            "Click and drag to zoom to a specific x-axis range. Double-click the plot to reset zoom level.",
+                            img(
+                                style = "padding-top: 10px;",
+                                src = "img/WHO-zoom_1.gif",
+                                alt = "Gif explaining how to investigate low values", width = "100%"
+                            )
+                        ),
+                        options = list(customClass = "custom-tooltip"),
+                        show = TRUE,
+                        placement = "bottom"
                     )
                 )
             )
