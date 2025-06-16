@@ -15,7 +15,7 @@
 #
 #
 
-atc4_usage_plot_data <- function(base_data, sort = "Alphabetical") {
+atc4_usage_plot_data <- function(base_data, sort = "Alphabetical", did = FALSE) {
     baseDF <- base_data()
 
     # create order for color and label
@@ -33,10 +33,12 @@ atc4_usage_plot_data <- function(base_data, sort = "Alphabetical") {
         names(cta_order) <- gsub("^o", "O", cta_order) # Handle 'occupied Palestinian territory...' case
         cta_order <- cta_order[sort(names(cta_order), decreasing = TRUE)]
     } else {
+        sort_col <- ifelse(did, "DID", "OVERALL_PROP")
+      
         cta_order <- tmpDF %>%
-            select(CountryTerritoryAreaLabel, OVERALL_PROP) %>%
+            select(CountryTerritoryAreaLabel, {{ sort_col }}) %>%
             group_by(CountryTerritoryAreaLabel) %>%
-            summarise(total = sum(OVERALL_PROP, na.rm = TRUE)) %>%
+            summarise(total = sum(!!sym(sort_col), na.rm = TRUE)) %>%
             arrange(total) %>%
             select(CountryTerritoryAreaLabel) %>%
             unlist()
