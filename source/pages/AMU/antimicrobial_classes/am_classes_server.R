@@ -55,7 +55,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         })
 
         global_quartile_data <- reactive({
-            if (input$region_select == "All") {
+            if (input$region_select == "All" && input$income_select == "All") {
                 return(NULL)
             }
             list(
