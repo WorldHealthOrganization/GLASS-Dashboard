@@ -24,9 +24,13 @@ create_distribution_plot <- function(
     category_col,
     value_col = "DID",
     sort_col = NULL,
+    hover_text_col = NULL,
     global_quartile_data = NULL
 ) {
     use_did <- value_col == "DID"
+    if (is.null(hover_text_col)) {
+        hover_text_col <- category_col
+    }
 
     data <- as.data.frame(data) %>%
         mutate(hovertext = sprintf(
@@ -35,13 +39,14 @@ create_distribution_plot <- function(
             } else {
                 "<b>%s</b><br>%s: %.2f%%"
             },
-            CountryTerritoryAreaLabel, !!sym(category_col), !!sym(value_col)
+            CountryTerritoryAreaLabel, !!sym(hover_text_col), !!sym(value_col)
         ))
 
     data[[value_col]][is.na(data[[value_col]])] <- 0
 
     quartile_data <- data %>%
-        group_by(!!sym(category_col), COLOR) %>%
+        # .name_repair is needed in case category_col == hover_text_col
+        group_by(!!sym(category_col), !!sym(hover_text_col), COLOR, .name_repair = "minimal") %>%
         summarize(
             min            = round(min(!!sym(value_col)), digits = 2),
             lower_quartile = round(quantile(!!sym(value_col), 0.25), digits = 2),
@@ -55,7 +60,7 @@ create_distribution_plot <- function(
             } else {
                 "%s: median (IQR): %.2f%% (%.2f-%.2f)<br>min-max: %.2f-%.2f%%"
             },
-            !!sym(category_col), median, lower_quartile, upper_quartile, min, max
+            !!sym(hover_text_col), median, lower_quartile, upper_quartile, min, max
         ))
 
     num_categories <- length(unique(data[[category_col]]))
@@ -258,6 +263,7 @@ distribution_plot_server <- function(id,
     sort_col = NULL,
     DID_column_name = "DID",
     prop_column_name = "PROP",
+    hover_text_col = NULL,
     global_quartile_data = NULL
 ) {
     moduleServer(id, function(input, output, session) {
@@ -287,6 +293,7 @@ distribution_plot_server <- function(id,
                 category_col,
                 value_col = value_col,
                 sort_col = sort_col,
+                hover_text_col = hover_text_col,
                 global_quartile_data = global_quartile_data
             )
         })

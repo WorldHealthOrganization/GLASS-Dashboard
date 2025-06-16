@@ -126,11 +126,19 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             if (input$region_select == "All") {
                 dist_plot_data$WHORegionName <- "Global"
             }
+            dist_plot_data$am_group_name <- input$antimicrobial_select
 
             return(dist_plot_data)
         })
 
-        distribution_plot_server("distribution_plot", reactive_vals, distribution_plot_data, "WHORegionName", global_quartile_data = global_quartile_data)
+        distribution_plot_server(
+            "distribution_plot",
+            reactive_vals,
+            distribution_plot_data,
+            "WHORegionName",
+            hover_text_col = "am_group_name",
+            global_quartile_data = global_quartile_data
+        )
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
 
