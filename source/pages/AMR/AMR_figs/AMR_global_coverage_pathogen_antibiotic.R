@@ -58,7 +58,7 @@ global_coverage_pathogen_antibiotic_ui <- function(id) {
                     selectizeInput(ns("year-select"),
                         label = "Year",
                         choices = rev(g_yearRange),
-                        selected = max(g_yearRange)
+                        selected = max(g_yearRange) - 1
                     )
                 ),
                 div(
@@ -85,7 +85,7 @@ global_coverage_pathogen_antibiotic_ui <- function(id) {
                 ),
                 tags$script("Shiny.setInputValue('filtersChanged', Math.random());")
             ),
-            uiOutput(ns("amr_global_coverage_pathogen_antibiotic_map")) |> g_Spinner(),
+            uiOutput(ns("amr_global_coverage_pathogen_antibiotic_map")) |> g_Spinner()
         ),
         # UI elements related to map data table
         tagList(
@@ -196,7 +196,17 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                         class = "d-flex",
                         legend
                     )
-                )
+                ),
+                tags$script(sprintf(
+                    '
+                    var id = "%s";
+                    setTimeout(function () {
+                        Shiny.setInputValue(id, %d)
+                    }, 5000)
+                    ',
+                    ns("reset_input"),
+                    max(g_yearRange)
+                ))
             )
         })
 
@@ -373,6 +383,15 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                 g_whomapImageDownloader(fig, legend, con, plotTitle = download_title, filters = filters, width = 1000, height = 600)
             }
         )
+
+        first_setup <- TRUE
+        observe({
+            if (!first_setup) {
+                return()
+            }
+            updateSelectizeInput(session, "year-select", selected = input$reset_input)
+            first_setup <- FALSE
+        }) %>% bindEvent(input$reset_input)
 
         return(reactive({
             list("legend" = global_coverage_pathogen_antibiotic_legend())
