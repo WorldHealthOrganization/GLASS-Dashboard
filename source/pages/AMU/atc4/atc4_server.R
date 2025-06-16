@@ -273,7 +273,7 @@ amu_use_by_atc4_server <- function(id) {
 
 
         usage_plot_data <- reactive({
-            atc4_usage_plot_data(base_data)
+            atc4_usage_plot_data(base_data, sort = input[["usage_plot-sort_select"]], did = input[["usage_plot-use_did"]])
         })
 
         output[["usage_plot-title"]] <- renderUI({

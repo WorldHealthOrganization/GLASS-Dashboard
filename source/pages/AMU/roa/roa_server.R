@@ -141,7 +141,7 @@ amu_use_roa_server <- function(id) {
         )
 
         usage_plot_data <- reactive({
-            roa_usage_plot_data(base_data)
+            roa_usage_plot_data(base_data, sort = input[["usage_plot-sort_select"]])
         })
 
         output[["usage_plot-legend"]] <- renderUI({

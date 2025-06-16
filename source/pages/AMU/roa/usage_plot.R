@@ -15,14 +15,32 @@
 #
 #
 
-roa_usage_plot_data <- function(base_data) {
+roa_usage_plot_data <- function(base_data, sort = "Alphabetical") {
     tmpDF <- base_data()
 
-    # set order of Y axis country
-    cta_order <- unique(tmpDF$CountryTerritoryAreaLabel)
-    names(cta_order) <- gsub("^o", "O", cta_order) # Handle 'occupied Palestinian territory...' case
-    cta_order <- cta_order[sort(names(cta_order), decreasing = TRUE)]
-
+    if (sort == "Alphabetical") {
+        # set order of Y axis country
+        cta_order <- unique(tmpDF$CountryTerritoryAreaLabel)
+        names(cta_order) <- gsub("^o", "O", cta_order) # Handle 'occupied Palestinian territory...' case
+        cta_order <- cta_order[sort(names(cta_order), decreasing = TRUE)]
+    } else {
+        cta_order <- tmpDF %>%
+            select(CountryTerritoryAreaLabel, PROP, ROA_NAME) %>%
+            filter(ROA_NAME == sort) %>%
+            arrange(PROP) %>%
+            pull(CountryTerritoryAreaLabel)
+        
+        # Make sure all countries are included in the factor levels
+        # with unmatched countries put at the end
+        all_countries <- unique(tmpDF$CountryTerritoryAreaLabel)
+        
+        missing <- setdiff(all_countries, cta_order)
+        names(missing) <- gsub("^o", "O", missing) # Handle 'occupied Palestinian territory...' case
+        missing <- missing[sort(names(missing), decreasing = TRUE)]
+        
+        cta_order <- c(missing, cta_order)
+    }
+    
     tmpDF$CountryTerritoryAreaLabel <- factor(tmpDF$CountryTerritoryAreaLabel, levels = cta_order)
 
     tmpDF <- tmpDF %>%
