@@ -270,7 +270,7 @@ distribution_plot_server <- function(id,
         ns <- session$ns
 
         output$subtitle <- renderUI({
-            tags$p("Each coloured dot represents one CTA. The large black dot represents the median, and the lines represent the interquartile range.")
+            tags$p("Each coloured dot represents one CTA. The large black dot represents the median, and the line represents the interquartile range.")
         })
 
         output$plot <- renderPlotly({

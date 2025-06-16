@@ -34,7 +34,7 @@ atc4_usage_plot_data <- function(base_data, sort = "Alphabetical", did = FALSE) 
         cta_order <- cta_order[sort(names(cta_order), decreasing = TRUE)]
     } else {
         sort_col <- ifelse(did, "DID", "OVERALL_PROP")
-      
+
         cta_order <- tmpDF %>%
             select(CountryTerritoryAreaLabel, {{ sort_col }}) %>%
             group_by(CountryTerritoryAreaLabel) %>%
@@ -110,7 +110,10 @@ atc4_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
         select(totalX) %>%
         max()
 
-    xAxisAdjusted <- (xAxisMax * 1.1)
+    xAxisAdjusted <- xAxisMax
+    if (showDIDPlot) {
+        xAxisAdjusted <- (xAxisMax * 1.1)
+    }
 
     # Done this way to make nice divisions when values are very small
     x_axis_tick_details <- case_when(
