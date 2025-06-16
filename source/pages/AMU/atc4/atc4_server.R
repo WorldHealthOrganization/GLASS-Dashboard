@@ -453,7 +453,7 @@ amu_use_by_atc4_server <- function(id) {
                 selectedCTAs <- selectedCTAs[!is.na(selectedCTAs)]
 
                 filters <- list(
-                    "ATC4 class" = names(which(input$ts_filter_select == atc_codes)),
+                    "ATC4 class" = names(which(input$ts_filter_select == ts_filtered_atc4_codes())),
                     "CTAs" = selectedCTAs
                 )
 
@@ -470,7 +470,7 @@ amu_use_by_atc4_server <- function(id) {
                 fig <- ts_server$fig()
 
                 filters <- list(
-                    "ATC4 Class" = names(which(input$ts_filter_select == atc_codes))
+                    "ATC4 Class" = names(which(input$ts_filter_select == ts_filtered_atc4_codes()))
                 )
 
                 legendElements <- tagList(
