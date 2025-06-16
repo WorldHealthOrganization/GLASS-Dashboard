@@ -238,7 +238,7 @@ amu_use_by_atc3_server <- function(id) {
 
                 legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", legendWrap = TRUE)
 
-                graph_height <- 30 * length(unique((usage_plot_data()$data)$CountryTerritoryArea)) + 160
+                graph_height <- 30 * length(unique((usage_plot_data()$data)$CountryTerritoryArea)) + 200
 
                 includes_uk <- "GBR" %in% usage_plot_data()$data$COUNTRY
                 footnote <- reactive_vals$fn_text() %>%
