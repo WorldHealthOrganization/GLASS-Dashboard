@@ -36,7 +36,7 @@ amu_use_by_atc4_ui <- function(id) {
                     ns("usage_plot"),
                     with_legend = TRUE,
                     with_footnotes = TRUE,
-                    sort_options = c("Alphabetical", "Usage")
+                    sort_options = c("Alphabetical", "Use")
                 )
             )
         ),
