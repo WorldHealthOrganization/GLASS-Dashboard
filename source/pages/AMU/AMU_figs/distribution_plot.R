@@ -15,6 +15,8 @@
 #' @param use_did If TRUE, uses DID as x axis values. If FALSE, uses PROP as x axis values.
 #' @param sort_col The name of the column to sort the categories by.
 #' If not specified, the plot will be sorted by `category_col`.
+#' @param hover_text_col The name of the column whose data will be displayed in hover labels.
+#' If not specified, the hover label will use the `category_col` instead.
 #' @param global_quartile_data If not NULL, should be a list containing three numeric values:
 #' `lower_quartile`, `median`, and `upper_quartile`
 #' @return A plotly object representing the distribution plot.
