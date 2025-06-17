@@ -1071,7 +1071,7 @@ AMU_module_server <- function(id, cta_select) {
                         tabsetPanel(
                             id = ns("tabs"),
                             tabPanel(
-                                title = "Antibiotics",
+                                title = "Antibiotic use - focus",
                                 uiOutput(ns("antibiotics_tab"))
                             ),
                             tabPanel(
