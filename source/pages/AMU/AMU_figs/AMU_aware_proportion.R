@@ -46,10 +46,6 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
             hovertext = getHoverTemplate(
                 AWR_NAME,
                 sprintf("Percentage: %.2f%% (%s DDD)", `Percentage (%)`, comma(DDD))
-            ),
-            AWR_NAME = case_when(
-                AWR_NAME == "Not classified/Not recommended" ~ "Not classified/<br />Not recommended",
-                TRUE ~ as.character(AWR_NAME)
             )
         )
 
@@ -71,7 +67,7 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
 
     tmpDF$AWR_NAME <- factor(
         tmpDF$AWR_NAME,
-        levels = c("Not classified/<br />Not recommended", "Reserve", "Watch", "Access")
+        levels = c("Not classified/Not recommended", "Reserve", "Watch", "Access")
     )
 
     tmpDF <- tmpDF %>% arrange(AWR_NAME)
