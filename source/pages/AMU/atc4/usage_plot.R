@@ -81,7 +81,7 @@ atc4_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
             CountryTerritoryArea,
             paste0(
                 ATC_NAME, ": ", format(round(DID, 2), nsmall = 2), " DDD/1000 inh./day<br>",
-                "(", format(round(OVERALL_PROP, 2), nsmall = 2), "% of antibiotics use)"
+                "(", format(round(OVERALL_PROP, 2), nsmall = 2), "% of ", tolower(am_group_name), " use)"
             )
         ))
 

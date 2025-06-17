@@ -198,6 +198,8 @@ amu_use_by_atc4_server <- function(id) {
                 left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
                 mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
 
+            DATA_ATC4$am_group_name <- input$antimicrobial_select
+
             return(DATA_ATC4)
         })
 
