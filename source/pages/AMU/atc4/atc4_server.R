@@ -254,12 +254,13 @@ amu_use_by_atc4_server <- function(id) {
             },
             content = function(con) {
                 value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "OVERALL_PROP")
+                sort_col <- if (input[["distribution_plot-sort_select"]] == "Median") "Median" else "ATC4"
 
                 fig <- create_distribution_plot(
                     base_data(),
                     "ATC_NAME",
                     value_col = value_col,
-                    sort_col = "ATC4"
+                    sort_col = sort_col
                 )
 
                 filters <- list(
