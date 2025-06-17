@@ -1267,13 +1267,15 @@ AMU_module_server <- function(id, cta_select) {
 
                 max_year <- max(g_yearRange)
                 min_year <- min(g_yearRange)
+                data <- amcOverallConsumption()
+                last_year <- max(data$YEAR)
 
                 # Output
                 div(
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use by antibiotic classes in ", max_year)),
+                        div(class = "section-head-sub", paste0("Use by antibiotic classes in ", last_year)),
                         dataTableOutput(ns("overallconsumptionTable"))
                     ),
                     div(
@@ -1410,6 +1412,8 @@ AMU_module_server <- function(id, cta_select) {
                 legendElements <- generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC3)", legendWrap = TRUE, legendSplit = TRUE)
 
                 max_year <- max(g_yearRange)
+                data <- amcConsuptionAtc3()
+                last_year <- max(data$YEAR)
 
                 tableFootnoteText <- ""
                 if (" NR" %in% consumptionATC3TableData()$DID) {
@@ -1421,7 +1425,7 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC3) in ", max_year)),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC3) in ", last_year)),
                         dataTableOutput(ns("consumptionAntiBSubGroupsTable")),
                         tags$p(tableFootnoteText)
                     ),
@@ -1535,6 +1539,8 @@ AMU_module_server <- function(id, cta_select) {
                     "No data for selected filters"
                 ))
 
+                data <- amuAtc4()
+                last_year <- max(data$YEAR)
                 max_year <- max(g_yearRange)
 
                 # tableFootnoteText <- ""
@@ -1547,7 +1553,7 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4) in ", max_year)),
+                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4) in ", last_year)),
                         dataTableOutput(ns("ATC4Table"))
                         # tags$p(tableFootnoteText)
                     ),
@@ -1634,7 +1640,7 @@ AMU_module_server <- function(id, cta_select) {
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", "Relative use of antibiotics by route of administration, 2016-2022"),
+                        div(class = "section-head-sub", sprintf("Relative use of antibiotics by route of administration, %s-%s", min(g_yearRange), max(g_yearRange))),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements
@@ -1708,12 +1714,15 @@ AMU_module_server <- function(id, cta_select) {
                     )
                 )
 
+                data <- amcConsuptionAWaReClass()
+                last_year <- max(data$YEAR)
+
                 # Output
                 div(
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics by AWaRe classification in ", max(g_yearRange))),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by AWaRe classification in ", last_year)),
                         dataTableOutput(ns("consumptionAWaReClassTable"))
                     ),
                     div(

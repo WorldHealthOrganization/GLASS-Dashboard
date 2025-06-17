@@ -238,7 +238,7 @@ cta_amc_fig_subection_functions <- list(
             ),
             div(
                 class = "page-break",
-                div(class = "section-head-sub", sprintf("Use by antimicrobial classes, %s-%s", min(g_yearRange), maxYear)),
+                div(class = "section-head-sub", sprintf("Use by antimicrobial classes, %s-%s", min(g_yearRange), max(g_yearRange))),
                 legendElements,
                 plot
             )
@@ -307,7 +307,7 @@ cta_amc_fig_subection_functions <- list(
             ),
             div(
                 class = "page-break",
-                div(class = "section-head-sub", sprintf("Use of antibiotics by AWaRe classification,  %s-%s", minYear, maxYear)),
+                div(class = "section-head-sub", sprintf("Use of antibiotics by AWaRe classification,  %s-%s", minYear, max(g_yearRange))),
                 legendElements,
                 plot_percentage,
                 plot
@@ -411,7 +411,7 @@ cta_amc_fig_subection_functions <- list(
             ),
             div(
                 class = "page-break",
-                div(class = "section-head-sub", sprintf("Use of antibiotics by pharmacological subgroup (ATC3), %s-%s", min(g_yearRange), maxYear)),
+                div(class = "section-head-sub", sprintf("Use of antibiotics by pharmacological subgroup (ATC3), %s-%s", min(g_yearRange), max(g_yearRange))),
                 legendElements,
                 plot,
                 plot_percentage
@@ -471,7 +471,7 @@ cta_amc_fig_subection_functions <- list(
                 )
             ),
             div(
-                div(class = "section-head-sub", sprintf("Relative use of antibiotics by route of administration, %s-%s", min(g_yearRange), maxYear)),
+                div(class = "section-head-sub", sprintf("Relative use of antibiotics by route of administration, %s-%s", min(g_yearRange), max(g_yearRange))),
                 legendElements,
                 plot,
                 plot_percentage
