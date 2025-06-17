@@ -174,8 +174,7 @@ amu_use_by_atc4_server <- function(id) {
                 group_by(COUNTRY, YEAR) %>%
                 mutate(OVERALL_TOTAL_DID = sum(DID)) %>%
                 ungroup() %>%
-                filter(ATC4 %in% input$atc4_select) %>%
-                filter(OVERALL_TOTAL_DID > 0)
+                filter(ATC4 %in% input$atc4_select)
         })
 
         reactive_vals <- amu_filter_reactive_values(input, input$atc4_select, data_filtered)
