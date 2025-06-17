@@ -1560,6 +1560,10 @@ fieldset:disabled .btn {
     padding: 10px 15px;
 }
 
+.cta-tabs.amc-nav-tabs .tabbable .nav-tabs li a {
+    max-width: unset;
+}
+
 .amc-nav-tabs .tabbable .nav-tabs li.active a {
     border-bottom: var(--border-large) solid var(--dark-blue);
     color: var(--dark-blue);
