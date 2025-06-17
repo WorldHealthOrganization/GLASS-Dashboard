@@ -48,6 +48,7 @@ AMU_module_ui <- function(id) {
                 headerDescription,
                 ns("plot_cta_amc_intro"),
                 div(),
+                padding_bottom = 60,
                 has_img_dl = FALSE,
                 has_dat_dl = FALSE
             ),
@@ -60,6 +61,7 @@ AMU_module_ui <- function(id) {
                     class = "map-table",
                     uiOutput(ns("summarytable"))
                 ),
+                padding_bottom = 60,
                 summary_padding_bottom = 8,
                 has_img_dl = FALSE
             ),
