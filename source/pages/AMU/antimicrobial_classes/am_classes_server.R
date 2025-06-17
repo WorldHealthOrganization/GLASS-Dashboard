@@ -402,11 +402,14 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         time_series_data <- reactive({
             req(!is.na(input$ts_filter_select))
 
-            data_AMU %>%
+            data <- data_AMU %>%
                 filter(am_groups == amGroupsAvailable[input$ts_filter_select]) %>%
                 group_by(COUNTRY, am_groups, YEAR) %>%
                 dplyr::summarize(DDD = sum(DDD), DID = sum(DID)) %>%
                 ungroup()
+
+            data$am_group_name <- input$ts_filter_select
+            return(data)
         })
 
         bg_colors <- c(
@@ -423,7 +426,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
         ts_server <- AMU_time_series_plot_server(
             "time_series",
             time_series_data,
-            "am_groups",
+            "am_group_name",
             bg_color = bg_color,
             footnote_options = list(onlyAntibiotic = FALSE, exclude_footnotes = c("fn_h", "fn_l"))
         )
