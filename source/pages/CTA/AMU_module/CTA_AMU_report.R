@@ -23,7 +23,6 @@ cta_amc_subsection_title <- list(
     "", # Antibiotics header
     "Use by AWaRe classification",
     "Use by antibiotic subgroups (ATC level 3)",
-    "Use by antimicrobial subgroups (ATC level 4)",
     "Use by route of administration",
     "Antibiotics substances that made up 75% (DU75) of use"
     # "Use of penicillins",
@@ -42,7 +41,6 @@ cta_amc_subsection_text <- list(
     "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use. Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 70% of total national antibiotic use being Access group antibiotics.
         <br>This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by AWaRe categories expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) of each category as a proportion of the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'.",
     "The <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>Anatomical Therapeutic Chemical (ATC) classification system</a> organizes drugs into different groups based on their therapeutic use and chemical composition. For antibiotics, the ATC3 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action. This section shows use of antibiotics (ATC J01, A07AA, P01A) by ATC level 3 subgroup expressed as DDD per 1,000 inhabitants per day and as relative use (percentage) over total antibiotics use.",
-    "",
     "Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages. High relative use of parenteral antibiotics (e.g., >15-20%) may investigated and could be a target for antibiotic stewardship interventions. This section shows the use of antibiotics (ATC J01, A07AA, P01AB) by route of administration expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) over total antibiotics use.",
     "This section lists the antibiotic substances (ATC J01, A07AA, P01AB) that account for 75% (DU75) of the national oral and parenteral antibiotic use. Use is expressed as relative use (percentage). Substances are sorted from the most used and the text is colour-coded according to the AWaRe classification: Access (green), Watch (yellow), Reserved (red) and Not classified / Not recommended (grey)."
 )
@@ -510,45 +508,6 @@ cta_amc_fig_subection_functions <- list(
 
         list(
             table
-        )
-    },
-    # Use by pharmacological subgroup (ATC4) (table + graph)
-    function(data_list, plot_list, maxYear, ...) {
-        data <- data_list$amu_atc4
-
-        table <- datatable(
-            data,
-            colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
-            options = list(
-                dom = "t",
-                ordering = FALSE,
-                pageLength = nrow(data),
-                columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1)))
-            ),
-            rownames = FALSE,
-            selection = "none"
-        )
-
-        legendElements <- plot_list$amu_atc4_legend
-        plot <- plot_list$amu_atc4
-        plot_percentage <- plot_list$amu_atc4_percentage
-
-        list(
-            p(sprintf("Antimicrobial class: %s", data_list$atc4_select)),
-            div(
-                div(class = "section-head-sub", sprintf("Use of Antimicrobial by subgroup (ATC4) in %s", maxYear)),
-                div(
-                    style = "padding-right: 15%;",
-                    table
-                )
-            ),
-            div(
-                class = "page-break",
-                div(class = "section-head-sub", sprintf("Use of Antimicrobial by subgroup (ATC4), %s-%s", min(g_yearRange), maxYear)),
-                legendElements,
-                plot,
-                plot_percentage
-            )
         )
     }
     # Not included
