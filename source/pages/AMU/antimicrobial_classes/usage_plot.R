@@ -18,7 +18,7 @@
 am_classes_usage_plot_data <- function(base_data, sort = "Alphabetical") {
     tmpDF <- base_data()
 
-    tmpDF <- tmpDF %>% mutate(hovertext = getHoverTemplate(CountryTerritoryArea, paste0(am_groups, ": ", format(round(DID, 2), nsmall = 2), " DDD/1000 inh./day")))
+    tmpDF <- tmpDF %>% mutate(hovertext = getHoverTemplate(CountryTerritoryArea, paste0(am_group_name, ": ", format(round(DID, 2), nsmall = 2), " DDD/1000 inh./day")))
 
     all_ctas <- unique(tmpDF$CountryTerritoryAreaLabel)
     cta_order <- all_ctas

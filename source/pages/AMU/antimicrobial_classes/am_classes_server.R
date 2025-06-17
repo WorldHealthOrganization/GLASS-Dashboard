@@ -113,6 +113,8 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
                     TRUE ~ "#FFFFFF"
                 ))
 
+            data$am_group_name <- input$antimicrobial_select
+
             return(data)
         })
 
@@ -126,7 +128,6 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             if (input$region_select == "All") {
                 dist_plot_data$WHORegionName <- "Global"
             }
-            dist_plot_data$am_group_name <- input$antimicrobial_select
 
             return(dist_plot_data)
         })
