@@ -1624,7 +1624,7 @@ getBCIsPanelPlot <- function(ns, id) {
 }
 
 generateHorizontalLegends <- function(legendsCategory, title = "", legendWrap = FALSE, legendSplit = FALSE, extraClass = "", additionalTextStyle = "", icons = NULL, hasOutline = NULL, wrapperStyle = "", additionalElements = NULL) {
-    legendsElement <- lapply(1:length(legendsCategory), function(legendIdx) {
+    legendsElement <- lapply(seq_along(legendsCategory), function(legendIdx) {
         legendText <- as.character(legendsCategory[legendIdx])
         legendColor <- names(legendsCategory[legendIdx])
 

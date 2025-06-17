@@ -152,26 +152,31 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             tags$span(figure_title)
         })
 
+        iqr_legend <- c("#F5F5F5" = "Global IQR")
+
+        global_use_legend <- tagList(
+            div(
+                class = "d-flex justify-items-center",
+                div(class = "simple-legend-indicator", style = "border-bottom: 2px #9A9A9A solid; padding-right: 5px; height: 50%; width: 15px;"),
+                div(class = "simple-legend-text", "Global median use")
+            )
+        )
+
+        distribution_plot_legend <- tagList(
+            generateHorizontalLegends(iqr_legend, additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = global_use_legend)
+        )
+
         output[["distribution_plot-legend"]] <- renderUI({
             req(reactive_vals$inputsReady())
 
-            if (input$region_select == "All") {
+            if (input$region_select == "All" && input$income_select == "All") {
                 return(tagList())
             }
 
-            legendCategory <- c("#F5F5F5" = "Global IQR")
-
-            global_use_legend <- tagList(
-                div(
-                    class = "d-flex justify-items-center",
-                    div(class = "simple-legend-indicator", style = "border-bottom: 2px #9A9A9A solid; padding-right: 5px; height: 50%; width: 15px;"),
-                    div(class = "simple-legend-text", "Global median use")
-                )
-            )
 
             tagList(
                 hr(),
-                generateHorizontalLegends(legendCategory, additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = global_use_legend)
+                distribution_plot_legend
             )
         })
 
@@ -237,7 +242,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Distribution of use by antimicrobials classes",
-                    filters = filters, width = 1500, height = graph_height, fn = NULL, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
+                    filters = filters, width = 1500, height = graph_height, fn = NULL, legend = distribution_plot_legend, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
                 )
             }
         )
@@ -287,6 +292,35 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
             div(
                 class = "amc-plot-footer",
                 fn_plot_html(footnote_text(), display_mode = "OneLine")
+            )
+        })
+
+        usage_median_legend <- tagList(
+            div(
+                class = "d-flex justify-items-center",
+                div(class = "simple-legend-indicator", style = "border-bottom: 2px #313333 dashed; padding-right: 5px; height: 50%; width: 15px;"),
+                div(class = "simple-legend-text", "Median use")
+            )
+        )
+
+        usage_plot_legend <- tagList(
+            generateHorizontalLegends(c(), additionalTextStyle = "white-space: normal;", legendWrap = TRUE, additionalElements = usage_median_legend)
+        )
+
+        output[["usage_plot-legend"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+
+            medianLegend <- tagList(
+                div(
+                    class = "d-flex justify-items-center",
+                    div(class = "simple-legend-indicator", style = "border-bottom: 2px #313333 dashed; padding-right: 5px; height: 50%; width: 15px;"),
+                    div(class = "simple-legend-text", "Median use")
+                )
+            )
+
+            tagList(
+                hr(),
+                usage_plot_legend
             )
         })
 
@@ -347,7 +381,7 @@ AMU_Antimicrobial_Classes_Server <- function(id) {
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Use by antimicrobials classes",
-                    filters = filters, width = 2500, height = graph_height, fn = footnote, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
+                    filters = filters, width = 2500, height = graph_height, fn = footnote, legend = usage_plot_legend, isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 90
                 )
             }
         )
