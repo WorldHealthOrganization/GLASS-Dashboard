@@ -19,14 +19,15 @@ AMU_module_ui <- function(id) {
     ns <- NS(id)
 
     headerDescription <- "
-                    The GLASS-AMU country, territory, and area (CTA) profile summarizes the antimicrobial use annual data reported to GLASS by the end of 2024.
+                    The GLASS-AMU country, territory, and area (CTA) profile summarizes the 2016-2023 antimicrobial use annual data reported to GLASS by the end of 2024.
                     <br><br>
                     The profile begins by providing a few contextual information inherent to the national system for the reader to consider when interpreting the results.
-                    After presenting the total use by antimicrobial classes, the profile focuses on the use of antibiotics.
-                    Users can also explore Antimicrobial Use (AMU) data at the ATC4 level for each antimicrobial class.
+                    After the profile presents the total use by antimicrobial classes, it then provides on the \"Antibiotics\" tab a focus on the use of antibiotics by the AWaRe classification, the pharmaceutical subgroups, (at the ATC3 level), the route of adimistration, and the most used antibiotics overally, and specifically for the oral and parenteral substances.
+                    In a seperate tab, users can also explore the use of all the antimicrobial cases reported at the ATC4 level.
                     For most sections, the profile provides a table summarizing the latest available annual data and the selected period time series as plot(s).
+                    Individual images and the underlying data can be downloaded from each section using the <strong>'Download image'</strong> and <strong>'Download data'</strong> buttons.
+                    <br><br>
                     The country profile displaying a subset of information can be downloaded from the 'Download CTA AMU profile' displayed at the up-right corner of this profile.
-                    Individual images and the underlying data can be downloaded from each section using the 'Download image' and 'Download data' buttons.
                     <br><br>
                     Antimicrobials are classified according to the <a href='https://atcddd.fhi.no/atc_ddd_index/' target='_blank'>Anatomical Therapeutic Chemical (ATC) classification system</a>, and the use volume is expressed in number of Defined Daily Doses (DDDs).
                     Use is reported for the total care (community and hospital level and public and private sector, aggregated) if else indicated, and expressed as number of DDDs per 1000 inhabitants per day and as relative use.  The population is obtained from the
