@@ -1579,7 +1579,7 @@ AMU_module_server <- function(id, cta_select) {
                         ordering = FALSE,
                         pageLength = nrow(data),
                         columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1))),
-                        scrollY = "800px",
+                        scrollY = if (nrow(data) >= 15) "800px" else NULL,
                         scroller = TRUE
                     ),
                     rownames = FALSE,
