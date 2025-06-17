@@ -126,7 +126,7 @@ amu_use_by_aware_server <- function(id) {
                     "Year" = input$year_select
                 )
 
-                graph_height <- 120 * nrow(aware_proportion_data())
+                graph_height <- 80 * nrow(aware_proportion_data())
 
                 g_getImageDownloader(fig, con,
                     plotTitle = "Use of antibiotics by AWaRe classification",

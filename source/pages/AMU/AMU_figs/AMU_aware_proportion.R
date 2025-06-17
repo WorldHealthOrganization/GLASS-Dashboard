@@ -64,7 +64,7 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
         TRUE ~ P_AXES_TITLE_FONTSIZE
     )
 
-    graph_height <- 120 * nrow(tmpDF)
+    graph_height <- 80 * nrow(tmpDF)
 
     x_axis_text <- "Percentage (%)"
     x_axis_tickvals <- seq(0, 100, by = 20)
