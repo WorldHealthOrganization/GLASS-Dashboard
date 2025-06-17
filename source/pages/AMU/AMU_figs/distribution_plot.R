@@ -27,7 +27,8 @@ create_distribution_plot <- function(
     value_col = "DID",
     sort_col = NULL,
     hover_text_col = NULL,
-    global_quartile_data = NULL
+    global_quartile_data = NULL,
+    is_compact = FALSE
 ) {
     use_did <- value_col == "DID"
     if (is.null(hover_text_col)) {
@@ -67,6 +68,9 @@ create_distribution_plot <- function(
 
     num_categories <- length(unique(data[[category_col]]))
     plot_height <- max(160, (80 * num_categories))
+    if (is_compact) {
+        plot_height <- max(120, (60 * num_categories))
+    }
 
     if (use_did) {
         maxDID <- max(quartile_data$max)
@@ -127,7 +131,7 @@ create_distribution_plot <- function(
             fillcolor = "rgba(0, 0, 0, 0)", # Hide the box fill by setting it to transparent
             line = list(color = "rgba(0, 0, 0, 0)"), # Hide the box line by setting it to transparent
             boxpoints = "all", # show all points for the category
-            pointpos = 1.5, # move the points 1 unit above the line
+            pointpos = if (is_compact) 1.2 else 1.5, # move the points 1 unit above the line
             jitter = 1,
             marker = list(size = 8),
             color = as.formula(sprintf("~%s", category_col)),
@@ -266,7 +270,8 @@ distribution_plot_server <- function(id,
     DID_column_name = "DID",
     prop_column_name = "PROP",
     hover_text_col = NULL,
-    global_quartile_data = NULL
+    global_quartile_data = NULL,
+    is_compact = FALSE
 ) {
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
@@ -296,7 +301,8 @@ distribution_plot_server <- function(id,
                 value_col = value_col,
                 sort_col = sort_col,
                 hover_text_col = hover_text_col,
-                global_quartile_data = global_quartile_data
+                global_quartile_data = global_quartile_data,
+                is_compact = is_compact
             )
         })
     })

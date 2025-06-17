@@ -90,7 +90,7 @@ amu_use_by_atc3_server <- function(id) {
         })
 
 
-        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC3")
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC3", is_compact = TRUE)
         output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
             figure_title <- get_amu_plot_title(
