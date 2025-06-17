@@ -1067,7 +1067,7 @@ AMU_module_server <- function(id, cta_select) {
                         uiOutput(ns("overallconsumption"))
                     ),
                     div(
-                        class = "cta-tabs",
+                        class = "cta-tabs amc-nav-tabs",
                         tabsetPanel(
                             id = ns("tabs"),
                             tabPanel(
