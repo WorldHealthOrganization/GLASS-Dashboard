@@ -66,7 +66,10 @@ am_classes_usage_plot <- function(AMGroupsData, fn, hasLegend = FALSE, windowWid
     )
     TICK_FONTSIZE_X <- ifelse(isPDF, yes = P_PDF_TICK_XAXIS_SMALL, no = TICK_FONTSIZE)
 
-    bottom_margin <- (nrow(fn) * 40) + ifelse(isPDF, yes = 20, no = 100)
+    bottom_margin <- (nrow(fn) * 40)
+    if (isPDF) {
+        bottom_margin <- bottom_margin + 20
+    }
     if (isDownload) {
         bottom_margin <- bottom_margin + 20
     }
