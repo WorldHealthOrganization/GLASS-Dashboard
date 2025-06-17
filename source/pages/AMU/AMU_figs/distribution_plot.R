@@ -204,7 +204,7 @@ create_distribution_plot <- function(
             margin = list(
                 pad = 15,
                 b = 0,
-                t = 0
+                t = 2
             ),
             # set border around plots
             shapes = list(

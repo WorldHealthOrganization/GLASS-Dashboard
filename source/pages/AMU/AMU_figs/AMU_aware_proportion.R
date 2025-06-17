@@ -148,7 +148,8 @@ amu_aware_proportion_plot <- function(tmpDF, hasLegend = FALSE, isDownload = FAL
                 showgrid = TRUE
             ),
             margin = list(
-                pad = 10
+                pad = 10,
+                t = 10
             ),
             showlegend = hasLegend,
             bargap = 0.2
