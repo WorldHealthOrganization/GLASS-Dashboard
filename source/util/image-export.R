@@ -318,7 +318,7 @@ getImageFooter <- function(cssPath, bootstrapPath, logoPath, host = "", path = "
 
     report_text <- "Global Antimicrobial Resistance and Use Surveillance System (GLASS): data reported by December 2024"
     if (AmcFooter) {
-        report_text <- HTML(paste(report_text, "<br>ATC/DDD version: 2023"))
+        report_text <- HTML(paste(report_text, "<br>ATC/DDD version: 2024"))
     }
 
     footerElement <- tagList(

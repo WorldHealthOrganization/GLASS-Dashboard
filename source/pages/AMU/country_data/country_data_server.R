@@ -93,7 +93,7 @@ amu_country_data_server <- function(id) {
             },
             content = function(con) {
                 fig <- amu_map(max(filter_years), input$region_select, isDtDl = FALSE)
-                g_whomapImageDownloader(fig, whoLegends = NULL, plotTitle = "Global AMU Map", filters = NULL, con, width = 1000, height = 600, isAMC = TRUE, AmcFooter = TRUE)
+                g_whomapImageDownloader(fig, whoLegends = NULL, plotTitle = "Global AMU Map", filters = NULL, con, width = 1000, height = 600, isAMC = TRUE)
             }
         )
 
