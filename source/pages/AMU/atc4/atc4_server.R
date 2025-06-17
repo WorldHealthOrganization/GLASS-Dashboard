@@ -165,10 +165,12 @@ amu_use_by_atc4_server <- function(id) {
         selected_atc4 <- reactive(input$atc4_select)
         data_filtered <- reactive({
             req(!is.na(input$year_select))
+            selected_group <- amGroupsAvailable[[input$antimicrobial_select]]
+
             data_AMU %>%
                 filter(YEAR == input$year_select) %>%
                 mutate(ATC4 = substr(ATC5, 1, 5)) %>%
-                filter(ATC4 %in% filtered_atc4_codes()) %>%
+                filter(am_groups == selected_group) %>%
                 group_by(COUNTRY, YEAR) %>%
                 mutate(OVERALL_TOTAL_DID = sum(DID)) %>%
                 ungroup() %>%
