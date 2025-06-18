@@ -1726,8 +1726,7 @@ AMU_module_server <- function(id, cta_select) {
                     formatStyle(1:4, "vertical-align" = "top")
             })
 
-
-            # Other ATC4 section
+            # --- ATC4 SHARED FUNCTIONS
 
             get_atc4_table_data <- function(atc4_data) {
                 atc4_data %>%
@@ -1744,21 +1743,7 @@ AMU_module_server <- function(id, cta_select) {
                     )
             }
 
-            OtherATC4TableData <- reactive({
-                get_atc4_table_data(otherATC4Data())
-            })
-
-            AntibioticATC4TableData <- reactive({
-                get_atc4_table_data(antibioticATC4Data())
-            })
-
-
-            OtherATC4ColourData <- reactive({
-                req(nrow(OtherATC4PlotData()) > 0)
-                baseDF <- OtherATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
-                baseDF[!duplicated(baseDF$ATC4), ] %>%
-                    arrange(ATC4)
-            })
+            # Antibiotic ATC4 section
 
             AntibioticATC4ColourData <- reactive({
                 req(nrow(AntibioticATC4PlotData()) > 0)
@@ -1785,27 +1770,8 @@ AMU_module_server <- function(id, cta_select) {
                         ATC4 = ifelse(ATC_NAME == "Other", "Other", ATC4)
                     )
 
-
                 data
             })
-
-            OtherATC4PlotData <- reactive({
-                otherATC4Data()
-            })
-
-            other_atc4_groups <- amGroupsAvailable[amGroupsAvailable != "Antibacterials (ATC J01, A07AA, P01AB)"]
-            output$otherATC4Section <- renderUI({
-                div(
-                    class = "plot-controls",
-                    selectInput(
-                        ns("antimicrobial_select"),
-                        "Antimicrobial class",
-                        names(other_atc4_groups)
-                    ),
-                    uiOutput(ns("OtherATC4Outputs")),
-                )
-            })
-
 
             output$AntibioticATC4Outputs <- renderUI({
                 # Handle no data display
@@ -1839,6 +1805,80 @@ AMU_module_server <- function(id, cta_select) {
                         div("Fig.b Relative use (%) over total antibiotic use"),
                         plotlyOutput(ns("AntibioticATC4PercentagePlot"), height = 300)
                     )
+                )
+            })
+
+            output$AntibioticATC4Table <- renderDataTable({
+                data <- AntibioticATC4TableData()
+
+                # Output
+                datatable(
+                    data,
+                    colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
+                    options = list(
+                        dom = "t",
+                        ordering = FALSE,
+                        pageLength = nrow(data),
+                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1))),
+                        scrollY = if (nrow(data) >= 15) "800px" else NULL,
+                        scroller = TRUE
+                    ),
+                    rownames = FALSE,
+                    selection = "none"
+                )
+            })
+
+            AntibioticATC4Legend <- reactive({
+                legendCategory <- AntibioticATC4ColourData()$ATC_NAME
+                names(legendCategory) <- AntibioticATC4ColourData()$COLOR
+
+                generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC4)", legendWrap = TRUE, legendSplit = TRUE)
+            })
+
+            output$AntibioticATC4Legend <- renderUI({
+                AntibioticATC4Legend()
+            })
+
+            output$AntibioticATC4Plot <- renderPlotly({
+                atc4Plot(AntibioticATC4PlotData, AntibioticATC4ColourData)
+            })
+
+            output$AntibioticATC4PercentagePlot <- renderPlotly({
+                atc4PercentagePlot(AntibioticATC4PlotData, AntibioticATC4ColourData)
+            })
+
+
+            # Other ATC4 tab
+
+            OtherATC4TableData <- reactive({
+                get_atc4_table_data(otherATC4Data())
+            })
+
+            AntibioticATC4TableData <- reactive({
+                get_atc4_table_data(antibioticATC4Data())
+            })
+
+            OtherATC4ColourData <- reactive({
+                req(nrow(OtherATC4PlotData()) > 0)
+                baseDF <- OtherATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
+                baseDF[!duplicated(baseDF$ATC4), ] %>%
+                    arrange(ATC4)
+            })
+
+            OtherATC4PlotData <- reactive({
+                otherATC4Data()
+            })
+
+            other_atc4_groups <- amGroupsAvailable[amGroupsAvailable != "Antibacterials (ATC J01, A07AA, P01AB)"]
+            output$otherATC4Section <- renderUI({
+                div(
+                    class = "plot-controls",
+                    selectInput(
+                        ns("antimicrobial_select"),
+                        "Antimicrobial class",
+                        names(other_atc4_groups)
+                    ),
+                    uiOutput(ns("OtherATC4Outputs")),
                 )
             })
 
@@ -1898,26 +1938,6 @@ AMU_module_server <- function(id, cta_select) {
                 )
             })
 
-            output$AntibioticATC4Table <- renderDataTable({
-                data <- AntibioticATC4TableData()
-
-                # Output
-                datatable(
-                    data,
-                    colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
-                    options = list(
-                        dom = "t",
-                        ordering = FALSE,
-                        pageLength = nrow(data),
-                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1))),
-                        scrollY = if (nrow(data) >= 15) "800px" else NULL,
-                        scroller = TRUE
-                    ),
-                    rownames = FALSE,
-                    selection = "none"
-                )
-            })
-
             OtherATC4Legend <- reactive({
                 legendCategory <- OtherATC4ColourData()$ATC_NAME
                 names(legendCategory) <- OtherATC4ColourData()$COLOR
@@ -1929,17 +1949,6 @@ AMU_module_server <- function(id, cta_select) {
                 OtherATC4Legend()
             })
 
-            AntibioticATC4Legend <- reactive({
-                legendCategory <- AntibioticATC4ColourData()$ATC_NAME
-                names(legendCategory) <- AntibioticATC4ColourData()$COLOR
-
-                generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC4)", legendWrap = TRUE, legendSplit = TRUE)
-            })
-
-            output$AntibioticATC4Legend <- renderUI({
-                AntibioticATC4Legend()
-            })
-
             output$OtherATC4Plot <- renderPlotly({
                 atc4Plot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select))
             })
@@ -1948,13 +1957,6 @@ AMU_module_server <- function(id, cta_select) {
                 atc4PercentagePlot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select))
             })
 
-            output$AntibioticATC4Plot <- renderPlotly({
-                atc4Plot(AntibioticATC4PlotData, AntibioticATC4ColourData)
-            })
-
-            output$AntibioticATC4PercentagePlot <- renderPlotly({
-                atc4PercentagePlot(AntibioticATC4PlotData, AntibioticATC4ColourData)
-            })
 
             # Download handling - data ---------------------------------------------
 
@@ -2081,7 +2083,7 @@ AMU_module_server <- function(id, cta_select) {
                     col_order <- c("COUNTRY", "YEAR", "ATC4", "ATC_NAME", "DID", "PROP")
                     dat <- dat[, col_order]
 
-                    amc_data_dl_helper(con, dat, extraFilters = "antimicrobial")
+                    amc_data_dl_helper(con, dat)
                 }
             )
 
@@ -2335,6 +2337,63 @@ AMU_module_server <- function(id, cta_select) {
                 }
             )
 
+            output$plot_cta_amc_antibiotic_atc4_dl_img <- downloadHandler(
+                filename = function() {
+                    return(paste0("plot-cta-amc_antibiotic_atc4_", country(), "_", as.numeric(Sys.time()), ".png"))
+                },
+                content = function(con) {
+                    atc4Plot <- atc4Plot(AntibioticATC4PlotData, AntibioticATC4ColourData, download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.a DDD per 1000 inhabitants per day",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
+
+                    atc4PercentagePlot <- atc4PercentagePlot(AntibioticATC4PlotData, AntibioticATC4ColourData, download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.b Relative use (%) over total antimicrobial use",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
+
+                    fig <- subplot(atc4Plot, atc4PercentagePlot, titleX = TRUE, titleY = TRUE, margin = c(0.04, 0.04, 0, 0))
+
+                    legendElements <- AntibioticATC4Legend()
+
+                    g_getImageDownloader(fig, con,
+                        plotTitle = appendLocName("Use by pharmacological subgroup (ATC4) - Antibiotics"),
+                        fn = fn_add_index_version(),
+                        filters = NULL, width = 1500, height = 400, legend = legendElements
+                    )
+                }
+            )
+
             output$plot_cta_amc_other_atc4_dl_img <- downloadHandler(
                 filename = function() {
                     return(paste0("plot-cta-amc_antimicrobial-subgroups_", country(), "_", as.numeric(Sys.time()), ".png"))
@@ -2392,62 +2451,7 @@ AMU_module_server <- function(id, cta_select) {
                 }
             )
 
-            output$plot_cta_amc_antibiotic_atc4_dl_img <- downloadHandler(
-                filename = function() {
-                    return(paste0("plot-cta-amc_antibiotic_atc4_", country(), "_", as.numeric(Sys.time()), ".png"))
-                },
-                content = function(con) {
-                    atc4Plot <- atc4Plot(AntibioticATC4PlotData, AntibioticATC4ColourData, download = TRUE) %>%
-                        add_annotations(
-                            x = -0.09,
-                            y = 1.05,
-                            xref = "paper",
-                            yref = "paper",
-                            align = "left",
-                            xanchor = "left",
-                            yanchor = "bottom",
-                            text = "Fig.a DDD per 1000 inhabitants per day",
-                            showarrow = FALSE,
-                            font = list(
-                                size = P_GRAPH_TITLE_FONTSIZE,
-                                family = P_FONT_FAMILY
-                            )
-                        ) %>%
-                        layout(
-                            margin = list(t = 75)
-                        )
 
-                    atc4PercentagePlot <- atc4PercentagePlot(AntibioticATC4PlotData, AntibioticATC4ColourData, download = TRUE) %>%
-                        add_annotations(
-                            x = -0.09,
-                            y = 1.05,
-                            xref = "paper",
-                            yref = "paper",
-                            align = "left",
-                            xanchor = "left",
-                            yanchor = "bottom",
-                            text = "Fig.b Relative use (%) over total antimicrobial use",
-                            showarrow = FALSE,
-                            font = list(
-                                size = P_GRAPH_TITLE_FONTSIZE,
-                                family = P_FONT_FAMILY
-                            )
-                        ) %>%
-                        layout(
-                            margin = list(t = 75)
-                        )
-
-                    fig <- subplot(atc4Plot, atc4PercentagePlot, titleX = TRUE, titleY = TRUE, margin = c(0.04, 0.04, 0, 0))
-
-                    legendElements <- AntibioticATC4Legend()
-
-                    g_getImageDownloader(fig, con,
-                        plotTitle = appendLocName("Use by pharmacological subgroup (ATC4) - Antibiotics"),
-                        fn = fn_add_index_version(),
-                        filters = NULL, width = 1500, height = 400, legend = legendElements
-                    )
-                }
-            )
 
             # Download handling - pdf -------------------------------------------------
 
