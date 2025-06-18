@@ -597,11 +597,11 @@ AMU_module_server <- function(id, cta_select) {
                 fig
             }
 
-            atc4Plot <- function(atc_data, color_data, download = FALSE, isPDF = FALSE) {
+            atc4Plot <- function(atc_data, color_data, am_group = "antibiotics", download = FALSE, isPDF = FALSE) {
                 # generate hover template
                 data <- atc_data() %>%
                     mutate(
-                        hovertext = hoverDIDPropformat(YEAR, ATC_NAME, DID, PROP, "antimicrobials", groupLineBreak = TRUE),
+                        hovertext = hoverDIDPropformat(YEAR, ATC_NAME, DID, PROP, am_group, groupLineBreak = TRUE),
                         assure_names = 0
                     )
 
@@ -661,11 +661,11 @@ AMU_module_server <- function(id, cta_select) {
                 fig
             }
 
-            atc4PercentagePlot <- function(atc4_data, color_data, download = FALSE, isPDF = FALSE) {
+            atc4PercentagePlot <- function(atc4_data, color_data, am_group = "antibiotics", download = FALSE, isPDF = FALSE) {
                 # generate hover template
                 data <- atc4_data() %>%
                     mutate(
-                        hovertext = hoverPropDIDformat(YEAR, ATC_NAME, PROP, "antimicrobials", DID)
+                        hovertext = hoverPropDIDformat(YEAR, ATC_NAME, PROP, am_group, DID)
                     )
 
                 colorOrder <- color_data() %>%
@@ -1088,7 +1088,7 @@ AMU_module_server <- function(id, cta_select) {
                                 uiOutput(ns("antibiotics_tab"))
                             ),
                             tabPanel(
-                                title = "Antimicrobial use by ATC4",
+                                title = "Other antimicrobial use by ATC4",
                                 uiOutput(ns("other_atc4_tab"))
                             )
                         )
@@ -1872,7 +1872,7 @@ AMU_module_server <- function(id, cta_select) {
                         div("Fig.a DDD per 1000 inhabitants per day"),
                         plotlyOutput(ns("OtherATC4Plot"), height = 300),
                         div(style = "padding-bottom: 30px;"),
-                        div("Fig.b Relative use (%) over total antibiotic use"),
+                        div(paste0("Fig.b Relative use (%) over total ", antimicrobial_class, " use")),
                         plotlyOutput(ns("OtherATC4PercentagePlot"), height = 300)
                     )
                 )
@@ -1941,11 +1941,11 @@ AMU_module_server <- function(id, cta_select) {
             })
 
             output$OtherATC4Plot <- renderPlotly({
-                atc4Plot(OtherATC4PlotData, OtherATC4ColourData)
+                atc4Plot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select))
             })
 
             output$OtherATC4PercentagePlot <- renderPlotly({
-                atc4PercentagePlot(OtherATC4PlotData, OtherATC4ColourData)
+                atc4PercentagePlot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select))
             })
 
             output$AntibioticATC4Plot <- renderPlotly({
@@ -2340,7 +2340,7 @@ AMU_module_server <- function(id, cta_select) {
                     return(paste0("plot-cta-amc_antimicrobial-subgroups_", country(), "_", as.numeric(Sys.time()), ".png"))
                 },
                 content = function(con) {
-                    atc4Plot <- atc4Plot(OtherATC4PlotData, OtherATC4ColourData, download = TRUE) %>%
+                    atc4Plot <- atc4Plot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select), download = TRUE) %>%
                         add_annotations(
                             x = -0.09,
                             y = 1.05,
@@ -2360,7 +2360,7 @@ AMU_module_server <- function(id, cta_select) {
                             margin = list(t = 75)
                         )
 
-                    atc4PercentagePlot <- atc4PercentagePlot(OtherATC4PlotData, OtherATC4ColourData, download = TRUE) %>%
+                    atc4PercentagePlot <- atc4PercentagePlot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select), download = TRUE) %>%
                         add_annotations(
                             x = -0.09,
                             y = 1.05,
@@ -2369,7 +2369,7 @@ AMU_module_server <- function(id, cta_select) {
                             align = "left",
                             xanchor = "left",
                             yanchor = "bottom",
-                            text = "Fig.b Relative use (%) over total antimicrobial use",
+                            text = paste0("Fig.b Relative use (%) over total ",  tolower(input$antimicrobial_select), " use"),
                             showarrow = FALSE,
                             font = list(
                                 size = P_GRAPH_TITLE_FONTSIZE,
