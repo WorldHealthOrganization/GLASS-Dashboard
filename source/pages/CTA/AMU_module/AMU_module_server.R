@@ -1471,147 +1471,6 @@ AMU_module_server <- function(id, cta_select) {
                 atc3PercentagePlot()
             })
 
-            # ATC4 section
-
-            ATC4TableData <- reactive({
-                data <- amuAtc4() %>%
-                    filter(YEAR == max(amuAtc4()$YEAR)) %>%
-                    select(ATC_NAME, DID, PROP) %>%
-                    mutate(
-                        DID = case_when(DID < 0 ~ 0, TRUE ~ DID),
-                        PROP = case_when(PROP < 0 ~ 0, TRUE ~ PROP)
-                    ) %>%
-                    arrange(desc(DID)) %>%
-                    mutate( # Handle text formatting
-                        DID = formatDecimalAsTextLessThan(DID),
-                        PROP = formatDecimalAsTextLessThan(PROP, 1)
-                    )
-
-                data
-            })
-
-            ATC4ColourData <- reactive({
-                req(nrow(ATC4PlotData()) > 0)
-                baseDF <- ATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
-                baseDF[!duplicated(baseDF$ATC4), ] %>%
-                    arrange(ATC4)
-            })
-
-            ATC4PlotData <- reactive({
-                data <- amuAtc4()
-
-                if (input$antimicrobial_select == "Antibiotics") {
-                    other_atcs <- amuAtc4() %>%
-                        group_by(ATC_NAME) %>%
-                        summarise(DID = sum(DID), PROP = sum(PROP)) %>%
-                        ungroup() %>%
-                        arrange(desc(DID)) %>%
-                        mutate(id = row_number()) %>%
-                        filter(id >= 12) %>%
-                        pull(ATC_NAME)
-
-                    data <- data %>%
-                        mutate(
-                            ATC_NAME = ifelse(ATC_NAME %in% other_atcs, "Other", ATC_NAME),
-                            ATC4 = ifelse(ATC_NAME == "Other", "Other", ATC4)
-                        )
-                }
-
-                data
-            })
-
-            output$atc4Section <- renderUI({
-                div(
-                    class = "plot-controls",
-                    selectInput(
-                        ns("antimicrobial_select"),
-                        "Antimicrobial class",
-                        names(amGroupsAvailable)
-                    ),
-                    uiOutput(ns("ATC4Outputs")),
-                )
-            })
-
-            output$ATC4Outputs <- renderUI({
-                # Handle no data display
-                shiny::validate(errorClass = "no-data-plot", need(
-                    (nrow(amuAtc4()) != 0),
-                    "No data for selected filters"
-                ))
-
-                data <- amuAtc4()
-                last_year <- max(data$YEAR)
-                max_year <- max(g_yearRange)
-
-                # tableFootnoteText <- ""
-                # if (" NR" %in% consumptionATC3TableData()$DID) {
-                #   tableFootnoteText <- "NR: Not reported"
-                # }
-                antimicrobial_class <- input$antimicrobial_select %>% tolower()
-
-                div(
-                    class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
-                    div(
-                        style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4) in ", last_year)),
-                        dataTableOutput(ns("ATC4Table"))
-                        # tags$p(tableFootnoteText)
-                    ),
-                    div(
-                        style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
-                        div(
-                            class = "mt-5", style = "padding-bottom: 20px;",
-                            uiOutput(ns("ATC4Legend"))
-                        ),
-                        div("Fig.a DDD per 1000 inhabitants per day"),
-                        plotlyOutput(ns("ATC4Plot"), height = 300),
-                        div(style = "padding-bottom: 30px;"),
-                        div("Fig.b Relative use (%) over total antibiotic use"),
-                        plotlyOutput(ns("ATC4PercentagePlot"), height = 300)
-                    )
-                )
-            })
-
-            output$ATC4Table <- renderDataTable({
-                data <- ATC4TableData()
-
-                # Output
-                datatable(
-                    data,
-                    colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
-                    options = list(
-                        dom = "t",
-                        ordering = FALSE,
-                        pageLength = nrow(data),
-                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1))),
-                        scrollY = if (nrow(data) >= 15) "800px" else NULL,
-                        scroller = TRUE
-                    ),
-                    rownames = FALSE,
-                    selection = "none"
-                )
-            })
-
-            ATC4Legend <- reactive({
-                legendCategory <- ATC4ColourData()$ATC_NAME
-                names(legendCategory) <- ATC4ColourData()$COLOR
-
-                generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC3)", legendWrap = TRUE, legendSplit = TRUE)
-            })
-
-            output$ATC4Legend <- renderUI({
-                ATC4Legend()
-            })
-
-            output$ATC4Plot <- renderPlotly({
-                atc4Plot()
-            })
-
-            output$ATC4PercentagePlot <- renderPlotly({
-                atc4PercentagePlot()
-            })
-
             # Use by route of administration
 
             output$consumptionAdministration <- renderUI({
@@ -1841,6 +1700,149 @@ AMU_module_server <- function(id, cta_select) {
                 ) %>%
                     formatStyle(1:4, "vertical-align" = "top")
             })
+
+
+            # Other ATC4 section
+
+            ATC4TableData <- reactive({
+                data <- amuAtc4() %>%
+                    filter(YEAR == max(amuAtc4()$YEAR)) %>%
+                    select(ATC_NAME, DID, PROP) %>%
+                    mutate(
+                        DID = case_when(DID < 0 ~ 0, TRUE ~ DID),
+                        PROP = case_when(PROP < 0 ~ 0, TRUE ~ PROP)
+                    ) %>%
+                    arrange(desc(DID)) %>%
+                    mutate( # Handle text formatting
+                        DID = formatDecimalAsTextLessThan(DID),
+                        PROP = formatDecimalAsTextLessThan(PROP, 1)
+                    )
+
+                data
+            })
+
+            ATC4ColourData <- reactive({
+                req(nrow(ATC4PlotData()) > 0)
+                baseDF <- ATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
+                baseDF[!duplicated(baseDF$ATC4), ] %>%
+                    arrange(ATC4)
+            })
+
+            ATC4PlotData <- reactive({
+                data <- amuAtc4()
+
+                if (input$antimicrobial_select == "Antibiotics") {
+                    other_atcs <- amuAtc4() %>%
+                        group_by(ATC_NAME) %>%
+                        summarise(DID = sum(DID), PROP = sum(PROP)) %>%
+                        ungroup() %>%
+                        arrange(desc(DID)) %>%
+                        mutate(id = row_number()) %>%
+                        filter(id >= 12) %>%
+                        pull(ATC_NAME)
+
+                    data <- data %>%
+                        mutate(
+                            ATC_NAME = ifelse(ATC_NAME %in% other_atcs, "Other", ATC_NAME),
+                            ATC4 = ifelse(ATC_NAME == "Other", "Other", ATC4)
+                        )
+                }
+
+                data
+            })
+
+            output$atc4Section <- renderUI({
+                div(
+                    class = "plot-controls",
+                    selectInput(
+                        ns("antimicrobial_select"),
+                        "Antimicrobial class",
+                        names(amGroupsAvailable)
+                    ),
+                    uiOutput(ns("ATC4Outputs")),
+                )
+            })
+
+            output$ATC4Outputs <- renderUI({
+                # Handle no data display
+                shiny::validate(errorClass = "no-data-plot", need(
+                    (nrow(amuAtc4()) != 0),
+                    "No data for selected filters"
+                ))
+
+                data <- amuAtc4()
+                last_year <- max(data$YEAR)
+                max_year <- max(g_yearRange)
+
+                # tableFootnoteText <- ""
+                # if (" NR" %in% consumptionATC3TableData()$DID) {
+                #   tableFootnoteText <- "NR: Not reported"
+                # }
+                antimicrobial_class <- input$antimicrobial_select %>% tolower()
+
+                div(
+                    class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
+                    div(
+                        style = "width: 47%;",
+                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4) in ", last_year)),
+                        dataTableOutput(ns("ATC4Table"))
+                        # tags$p(tableFootnoteText)
+                    ),
+                    div(
+                        style = "width: 47%;",
+                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
+                        div(
+                            class = "mt-5", style = "padding-bottom: 20px;",
+                            uiOutput(ns("ATC4Legend"))
+                        ),
+                        div("Fig.a DDD per 1000 inhabitants per day"),
+                        plotlyOutput(ns("ATC4Plot"), height = 300),
+                        div(style = "padding-bottom: 30px;"),
+                        div("Fig.b Relative use (%) over total antibiotic use"),
+                        plotlyOutput(ns("ATC4PercentagePlot"), height = 300)
+                    )
+                )
+            })
+
+            output$ATC4Table <- renderDataTable({
+                data <- ATC4TableData()
+
+                # Output
+                datatable(
+                    data,
+                    colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
+                    options = list(
+                        dom = "t",
+                        ordering = FALSE,
+                        pageLength = nrow(data),
+                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1))),
+                        scrollY = if (nrow(data) >= 15) "800px" else NULL,
+                        scroller = TRUE
+                    ),
+                    rownames = FALSE,
+                    selection = "none"
+                )
+            })
+
+            ATC4Legend <- reactive({
+                legendCategory <- ATC4ColourData()$ATC_NAME
+                names(legendCategory) <- ATC4ColourData()$COLOR
+
+                generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC3)", legendWrap = TRUE, legendSplit = TRUE)
+            })
+
+            output$ATC4Legend <- renderUI({
+                ATC4Legend()
+            })
+
+            output$ATC4Plot <- renderPlotly({
+                atc4Plot()
+            })
+
+            output$ATC4PercentagePlot <- renderPlotly({
+                atc4PercentagePlot()
+            })
+
 
             # Download handling - data ---------------------------------------------
 
