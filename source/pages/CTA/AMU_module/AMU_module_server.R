@@ -1379,7 +1379,7 @@ AMU_module_server <- function(id, cta_select) {
 
                 # Order, handle missing
                 groups <- data.frame(ATC_NAME = c(
-                    "Intestinal antiinfectives (A07AA)", # NR case
+                    "Intestinal antiinfectives (A07A)", # NR case
                     "Tetracyclines (J01A)",
                     "Amphenicols (J01B)",
                     "Beta-lactam antibacterials, penicillins (J01C)", # antibiotics
@@ -1397,12 +1397,12 @@ AMU_module_server <- function(id, cta_select) {
                 data <- data %>% mutate(
                     DID = case_when(
                         !(is.na(data$DID)) ~ DID,
-                        ATC_NAME %in% c("Intestinal antiinfectives (A07AA)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
+                        ATC_NAME %in% c("Intestinal antiinfectives (A07A)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
                         TRUE ~ " 0.00"
                     ),
                     PROP = case_when(
                         !(is.na(data$PROP)) ~ PROP,
-                        ATC_NAME %in% c("Intestinal antiinfectives (A07AA)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
+                        ATC_NAME %in% c("Intestinal antiinfectives (A07A)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
                         TRUE ~ " 0.0"
                     )
                 )
