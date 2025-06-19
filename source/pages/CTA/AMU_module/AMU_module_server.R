@@ -1084,7 +1084,7 @@ AMU_module_server <- function(id, cta_select) {
                         tabsetPanel(
                             id = ns("tabs"),
                             tabPanel(
-                                title = "Antibiotics",
+                                title = "Antibiotic use - focus",
                                 uiOutput(ns("antibiotics_tab"))
                             ),
                             tabPanel(
@@ -1206,7 +1206,7 @@ AMU_module_server <- function(id, cta_select) {
                         pop = ifelse(AMC_DAT_SOURCE == "", "", COVERAGE),
                         classesreported = ifelse(AMC_DAT_SOURCE == "", "", paste0(
                             "<b>Antibiotics:</b> ", AB, "<br>",
-                            "<b>Antifungal and antimycotics:</b> ", AFM, "<br>",
+                            "<b>Antifungal:</b> ", AFM, "<br>",
                             "<b>Antivirals:</b> ", AV, "<br>",
                             "<b>TB drugs:</b> ", AT, "<br>",
                             "<b>Antimalarials:</b> ", AM
