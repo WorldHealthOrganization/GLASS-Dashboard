@@ -23,7 +23,7 @@ AMU_module_server <- function(id, cta_select) {
         function(input, output, session) {
             ns <- session$ns
 
-            fn_index_version <- paste0("ATC/DDD index version: 2023", "<br>")
+            fn_index_version <- paste0("ATC/DDD index version: 2024", "<br>")
             fn_add_index_version <- function() {
                 data.frame("fn" = "", "fn_l" = "", "fnText" = fn_index_version)
             }

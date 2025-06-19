@@ -89,7 +89,7 @@ amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, ext
             "ATC4 Class" = input$atc4_select
         ))
     }
-    filters[["ATC/DDD index version"]] <- 2023
+    filters[["ATC/DDD index version"]] <- 2024
 
     # Use general dl helper
     data_dl_helper(con, dat, filters = filters, fn_df = dat_fn, isTimeSeries = isTimeSeries)
