@@ -1125,6 +1125,18 @@ AMU_module_server <- function(id, cta_select) {
                         uiOutput(ns("consumptionAntiBSubGroups"))
                     ),
                     generateAMCSectionLayout(
+                      "plot-cta-amc-atc4",
+                      "Use by pharmacological subgroup (ATC4)",
+                      HTML("
+                      This section presents the use of antibiotics by ATC level 4 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic use. The plots display the 10 most commonly used ATC4 antibiotic subgroups in the latest available year, with all remaining subgroups grouped under the \\\"Other\\\" category.
+                      <br><br>
+                      The <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
+                        Anatomical Therapeutic Chemical (ATC) classification system</a>
+                        organizes drugs into groups based on their therapeutic use and chemical composition. For antibiotics, the ATC4 level provides a more detailed subgrouping within the broader antibiotic category. It distinguishes different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action."),
+                      ns("plot_cta_amc_antibiotic_atc4_dl"),
+                      uiOutput(ns("AntibioticATC4Outputs"))
+                    ),
+                    generateAMCSectionLayout(
                         "plot-cta-amc-rotueofadmin",
                         "Use by route of administration",
                         HTML("Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Use of oral formulations is a surrogate for use in the community (i.e., outside hospitals). Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages, for example avoidance of risks associated with vascular access lines (infections, thrombosis) and avoidance of hospitalization. Countries with a high relative use of parenteral antibiotics (e.g., >15-20%) should investigate the underlying reasons since it may reflect inappropriate use of parenteral antibiotics which could be a target for antibiotic stewardship interventions.
@@ -1143,18 +1155,6 @@ AMU_module_server <- function(id, cta_select) {
                         uiOutput(ns("consumptionDU75")),
                         has_img_dl = FALSE,
                         select_ns = ns("du75select")
-                    ),
-                    generateAMCSectionLayout(
-                        "plot-cta-amc-atc4",
-                        "Use by pharmacological subgroup (ATC4)",
-                        HTML("The
-                        <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
-                        Anatomical Therapeutic Chemical (ATC) classification system</a>
-                        organizes drugs into groups based on their therapeutic use and chemical composition. For antibiotics, the ATC4 level provides a more detailed subgrouping within the broader antibiotic category. It distinguishes different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.
-                        <br><br>
-                            For antibiotics, the ATC4 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action."),
-                        ns("plot_cta_amc_antibiotic_atc4_dl"),
-                        uiOutput(ns("AntibioticATC4Outputs"))
                     )
                 )
             })
@@ -1261,7 +1261,9 @@ AMU_module_server <- function(id, cta_select) {
                         data,
                         options = list(
                             dom = "t",
-                            ordering = FALSE
+                            ordering = FALSE,
+                            scrollY = "450px",
+                            scroller = TRUE
                         ),
                         rownames = FALSE,
                         selection = "none",

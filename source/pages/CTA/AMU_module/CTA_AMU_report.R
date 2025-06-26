@@ -147,9 +147,6 @@ cta_amc_fig_subection_functions <- list(
             escape = FALSE
         )
 
-        page_break_fn <- div(class = ifelse(nrow(data) > 1, "page-break", ""))
-
-
         table_description <- HTML("<i class='report-footnote %s'>
             <sup>a</sup> <b>Healthcare level:</b> Com=Community; Hos=Hospital; Tot=community and hospital aggregated
             <br>
@@ -159,8 +156,7 @@ cta_amc_fig_subection_functions <- list(
         # Output
         list(
             table,
-            table_description,
-            page_break_fn
+            table_description
         )
     },
     # overall use (table + graph)
