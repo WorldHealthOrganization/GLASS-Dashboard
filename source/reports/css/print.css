@@ -151,10 +151,6 @@ FOR PRINT ON PAPER
       page-break-after: always;
   }
 
-  .bottom-plot-padding {
-      padding-bottom:100px;
-  }
-
   .dl-html-padding {
      padding: 0;
   }
