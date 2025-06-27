@@ -1263,6 +1263,7 @@ AMU_module_server <- function(id, cta_select) {
                             dom = "t",
                             ordering = FALSE,
                             scrollY = "450px",
+                            scrollCollapse = TRUE,
                             scroller = TRUE
                         ),
                         rownames = FALSE,
