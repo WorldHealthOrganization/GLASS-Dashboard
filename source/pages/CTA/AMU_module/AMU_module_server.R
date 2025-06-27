@@ -1234,7 +1234,7 @@ AMU_module_server <- function(id, cta_select) {
                 }
 
                 data <- data %>%
-                    group_by(AMC_DAT_SOURCE, health, pop, classesreported, Disclaimer_i) %>%
+                    group_by(AMC_DAT_SOURCE, health, pop, classesreported, Disclaimer_i, LEVEL) %>%
                     mutate(year_str = years_combining(YEAR)) %>%
                     select(
                         "Year" = year_str,
@@ -1263,6 +1263,7 @@ AMU_module_server <- function(id, cta_select) {
                             dom = "t",
                             ordering = FALSE,
                             scrollY = "450px",
+                            scrollCollapse = TRUE,
                             scroller = TRUE
                         ),
                         rownames = FALSE,
