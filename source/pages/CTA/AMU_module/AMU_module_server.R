@@ -1040,9 +1040,9 @@ AMU_module_server <- function(id, cta_select) {
             # Read more JS ---------------------------------------------------------
             descriptionJSAware <- readmoreJSGeneration(
                 init_text = paste0(
-                "This section of the dashboard presents antibiotic use according to the 2025 version of the WHO AWaRe (Access, Watch, Reserve) classification in DID and as relative use (%) of each category over the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'.",
-                "<br>The WHO AWaRe classification and the <a href='https://iris.who.int/handle/10665/365237' target='_blank'>AWaRe antibiotic book</a> are tools associated with the <a href='https://www.who.int/groups/expert-committee-on-selection-and-use-of-essential-medicines/essential-medicines-lists' target='_blank'>WHO Model List of Essential Medicines (WHO EML)</a>. They guide the selection and prescription of antibiotics for common infections based on their spectrum of activity and potential to contribute to antimicrobial resistance. These form the basis for the only globally endorsed target for antibiotic use: that at least 70% of antibiotics used globally should belong to the WHO AWaRe Access group (the \\\"70% Access target\\\")."
-                ),
+                "The WHO AWaRe classification and the <a href='https://iris.who.int/handle/10665/365237' target='_blank' class='page-header-links'>AWaRe antibiotic book</a> are tools associated with the <a href='https://www.who.int/groups/expert-committee-on-selection-and-use-of-essential-medicines/essential-medicines-lists' target='_blank' class='page-header-links'>WHO Model List of Essential Medicines (WHO EML)</a>. They guide the selection and prescription of antibiotics for common infections based on their spectrum of activity and potential to contribute to antimicrobial resistance. These form the basis for the only globally endorsed target for antibiotic use: that at least 70% of antibiotics used globally should belong to the WHO AWaRe Access group (the \\\"70% Access target\\\").",
+                "<br>",
+                "This section of the dashboard presents antibiotic use according to the 2025 version of the WHO AWaRe (Access, Watch, Reserve) classification in DID and as relative use (%) of each category over the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'."),
                 more_text = paste0(
                     "Since its initial launch alongside the WHO EML update in 2017, the classification has been updated every two years, most recently in July 2025. Antibiotics are grouped into three main categories based on their impact on antimicrobial resistance and their activity against multidrug-resistant organisms.",
                     "<ul>",
@@ -1116,11 +1116,12 @@ AMU_module_server <- function(id, cta_select) {
                     generateAMCSectionLayout(
                         "plot-cta-amc-atc3",
                         "Use by pharmacological subgroup (ATC3)",
-                        HTML("This section presents antibiotic use by ATC level 3 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic consumption.
-                        <br>
+                        HTML("
                         The <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
                         Anatomical Therapeutic Chemical (ATC) classification system</a>
-                        system organizes drugs into groups based on their therapeutic use and chemical composition. For antibiotics, the ATC3 level provides a more detailed subgrouping within the broader antibiotic category. It identifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action."),
+                        system organizes drugs into groups based on their therapeutic use and chemical composition. For antibiotics, the ATC3 level provides a more detailed subgrouping within the broader antibiotic category. It identifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.
+                        <br>
+                        This section presents antibiotic use by ATC level 3 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic consumption."),
                         ns("plot_cta_amc_atc3_dl"),
                         uiOutput(ns("consumptionAntiBSubGroups"))
                     ),

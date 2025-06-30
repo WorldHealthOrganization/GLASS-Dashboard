@@ -80,7 +80,7 @@ amu_country_data_server <- function(id) {
                 "reported AMU data for ",
                 tags$strong(input$year_select),
                 tags$br(), tags$br(),
-                "Comprehensive CTA profiles for AMU are accessible in the ", tags$a(href = "#!/cta-profiles", "CTA profiles section."),
+                "Comprehensive CTA profiles for AMU are accessible in the ", tags$a(href = "#!/cta-profiles", class='page-header-links', "CTA profiles section."),
             )
         })
 

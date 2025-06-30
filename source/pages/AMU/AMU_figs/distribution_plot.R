@@ -72,15 +72,13 @@ create_distribution_plot <- function(
         plot_height <- max(120, (60 * num_categories))
     }
 
+    upperBounds <- getUpperBounds(max(data[[value_col]]), 10)
+    
     if (use_did) {
-        maxDID <- max(quartile_data$max)
-
-        upperBounds <- getUpperBounds(maxDID, 20)
         x_axis_text <- "DDD/1000 inh./day"
         x_axis_tickvals <- seq(0, upperBounds, by = getGraphtick(upperBounds))
         x_axis_gridcolor <- ifelse(x_axis_tickvals %% 10 == 0 & x_axis_tickvals != 20, "grey", "transparent")
     } else {
-        upperBounds <- 100
         x_axis_text <- "Percentage (%)"
         x_axis_tickvals <- seq(0, 100, by = 10)
         x_axis_gridcolor <- ifelse(x_axis_tickvals %% 20 == 0, "grey", "transparent")
