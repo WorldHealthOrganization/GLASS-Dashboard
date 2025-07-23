@@ -1300,7 +1300,7 @@ AMU_module_server <- function(id, cta_select) {
                     "#9467BD" = "Antimalarials"
                 )
                 legendicons <- c("square", "circle", "diamond", "triangle", "x")
-                legendElements <- generateHorizontalLegends(legendCategory, "Antibiotic classes", legendWrap = TRUE, legendSplit = TRUE, icons = legendicons)
+                legendElements <- generateHorizontalLegends(legendCategory, "Antimicrobial classes", legendWrap = TRUE, legendSplit = TRUE, icons = legendicons)
 
                 max_year <- max(g_yearRange)
                 min_year <- min(g_yearRange)
@@ -1312,7 +1312,7 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use by antibiotic classes in ", last_year)),
+                        div(class = "section-head-sub", paste0("Use by antimicrobial classes in ", last_year)),
                         dataTableOutput(ns("overallconsumptionTable"))
                     ),
                     div(
@@ -1359,7 +1359,7 @@ AMU_module_server <- function(id, cta_select) {
                 # Output
                 datatable(
                     tabledata,
-                    colnames = c("Antibiotic classes", "DDD/1000 inh./day"),
+                    colnames = c("Antimicrobial classes", "DDD/1000 inh./day"),
                     options = list(
                         dom = "t",
                         columnDefs = list(list(className = "dt-center", targets = 1:(ncol(tabledata) - 1)))
@@ -2133,7 +2133,7 @@ AMU_module_server <- function(id, cta_select) {
                         "#9467BD" = "Antimalarials"
                     )
                     legendicons <- c("square", "circle", "diamond", "triangle", "x")
-                    legendElements <- generateHorizontalLegends(legendCategory, "Antibiotic classes", legendWrap = TRUE, icons = legendicons)
+                    legendElements <- generateHorizontalLegends(legendCategory, "Antimicrobial classes", legendWrap = TRUE, icons = legendicons)
 
                     g_getImageDownloader(fig, con,
                         plotTitle = appendLocName("Overall use"),
