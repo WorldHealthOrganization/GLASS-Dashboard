@@ -1129,7 +1129,7 @@ AMU_module_server <- function(id, cta_select) {
                       "plot-cta-amc-atc4",
                       "Use by pharmacological subgroup (ATC4)",
                       HTML("
-                      This section presents the use of antibiotics by ATC level 4 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic use. The plots display the 10 most commonly used ATC4 antibiotic subgroups in the latest available year, with all remaining subgroups grouped under the \\\"Other\\\" category.
+                      This section presents the use of antibiotics by ATC level 4 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic use. The plots display the 10 most commonly used ATC4 antibiotic subgroups in the latest available year, with all remaining subgroups grouped under the \"Other\" category.
                       <br><br>
                       The <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
                         Anatomical Therapeutic Chemical (ATC) classification system</a>
@@ -1198,8 +1198,14 @@ AMU_module_server <- function(id, cta_select) {
                 data <- amcTableData()
 
                 # Generate data for table
-
                 data <- data %>%
+                    mutate(
+                      AB = ifelse(AB == "Y", "Yes", AB),
+                      AFM = ifelse(AFM == "Y", "Yes", AFM),
+                      AV = ifelse(AV == "Y", "Yes", AV),
+                      AT = ifelse(AT == "Y", "Yes", AT),
+                      AM = ifelse(AM == "Y", "Yes", AM)
+                    ) %>%
                     mutate(
                         health = ifelse(AMC_DAT_SOURCE == "", "", paste0(
                             "<b>Level:</b> ", H.LEVELS, "<br>",
@@ -1208,7 +1214,7 @@ AMU_module_server <- function(id, cta_select) {
                         pop = ifelse(AMC_DAT_SOURCE == "", "", COVERAGE),
                         classesreported = ifelse(AMC_DAT_SOURCE == "", "", paste0(
                             "<b>Antibiotics:</b> ", AB, "<br>",
-                            "<b>Antifungal and antimycotic:</b> ", AFM, "<br>",
+                            "<b>Antifungals:</b> ", AFM, "<br>",
                             "<b>Antivirals:</b> ", AV, "<br>",
                             "<b>TB drugs:</b> ", AT, "<br>",
                             "<b>Antimalarials:</b> ", AM

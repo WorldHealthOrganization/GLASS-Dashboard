@@ -88,7 +88,7 @@ amu_use_by_aware_server <- function(id) {
 
             figure_title <- get_amu_plot_title(
                 filtered_data(),
-                "Fig. 1. Proportion of the volume of antibiotics",
+                "Fig. 1. Proportion of total antibiotic volume by WHO AWaRe classification",
                 input$year_select
             )
 
