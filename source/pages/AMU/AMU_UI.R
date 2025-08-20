@@ -63,9 +63,9 @@ AMU_UI <- function(id) {
                 class = "mt-lg-4",
                 a(
                     class = "download-link", style = "width: 240px;",
-                    href = "data/global/GLASS-AMU_2016-2022_dataset.xlsx",
+                    href = "data/global/GLASS-AMU_2016-23_dataset.xlsx",
                     target = "_blank",
-                    download = "GLASS-AMU_2016-22_dataset.xlsx",
+                    download = "GLASS-AMU_2016-23_dataset.xlsx",
                     type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     tags$span(
                         tags$img(src = "img/icons/download.svg"),
