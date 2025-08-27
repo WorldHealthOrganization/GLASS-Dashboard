@@ -545,10 +545,9 @@ cta_amc_generate_pdf_dl <- function(select_year, select_country, data_list, plot
         <a class = 'page-header-links' href='https://population.un.org/wpp/Download/Standard/MostUsed/' target='_blank'>
         https://population.un.org/wpp/Download/Standard/MostUsed/
         </a></em><br>
-        <sup>4</sup> Web Annex C. WHO AWaRe (access, watch, reserve) classification of antibiotics for evaluation and monitoring of use, 2023. In: The selection and use of essential medicines 2023: Executive summary of the report of the 24th WHO Expert Committee on the Selection and Use of Essential Medicines, 24 - 28 April 2023. Geneva: World Health Organization; 2023 (WHO/MHP/HPS/EML/2023.04). Licence: CC BY-NC-SA 3.0 IGO. Available at:
-        <a class = 'page-header-links' href='https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.04' target='_blank'>
-        https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.04
-        </a><br>
+        <sup>4</sup> The selection and use of essential medicines, 2025: WHO AWaRe (access, watch, reserve) classification of antibiotics for evaluation and monitoring of use. Geneva: World Health Organization; 2025. 
+        <a class = 'page-header-links' href='https://doi.org/10.2471/B09489'>https://doi.org/10.2471/B09489</a>. Licence: 
+        <a class = 'page-header-links' href='https://creativecommons.org/licenses/by-nc-sa/3.0/igo/deed.en'>CC BY-NC-SA 3.0 IGO</a>.<br>
         <sup>5</sup> Global antimicrobial resistance and use surveillance system (GLASS) report 2022. Geneva: World Health Organization; 2022. Licence: CC BY-NC-SA 3.0 IGO. Available at:
         <a class = 'page-header-links' href='https://www.who.int/publications/i/item/9789240062702' target='_blank'>
         https://www.who.int/publications/i/item/9789240062702
