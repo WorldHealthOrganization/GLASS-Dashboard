@@ -33,7 +33,7 @@ AMU_module_ui <- function(id) {
                     Use is reported for the total care (community and hospital level and public and private sector, aggregated) if else indicated, and expressed as number of DDDs per 1000 inhabitants per day and as relative use.  The population is obtained from the
                     <a class='page-header-links' href='https://population.un.org/wpp/' target='_blank'>World Population Prospects 2024</a>
                     (mid-year population estimates) and adjusted by the level of coverage of the system indicated by the CTA, when this is below 95% of the UN population. To get the relative use of antibiotics by AWaRe categories (%), the
-                    <a class='page-header-links' href='https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.04' target='_blank'>2025 version of the AWaRe classification</a>
+                    <a class='page-header-links' href='https://iris.who.int/bitstream/handle/10665/382244/B09489-eng.xlsx' target='_blank'>2025 version of the AWaRe classification</a>
                     is applied. A detailed description of GLASS methods is provided in previous
                     <a class='page-header-links' href='https://www.who.int/publications/i/item/9789240062702' target='_blank'>GLASS report</a>
                     editions and in the '
