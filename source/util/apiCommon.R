@@ -47,7 +47,15 @@ xm_fetch <- function(ver = "uat", mart_code, table = "", filters = NA, columns =
 #'
 #' @return The formatted and encoded XMART query URL, to be used in xm_retrieve_data_from_URL function
 
-XMART_REMOTE_URL <- function(ver = "prod", mart_code = "DATA_", table = "RELAY_GLASS_AMR", filters = NA, columns = NA, query_param = NA, format = NA) {
+XMART_REMOTE_URL <- function(
+    ver = "uat",
+    mart_code = "GLASS",
+    table = "RELAY_GLASS_AMR",
+    filters = NA,
+    columns = NA,
+    query_param = NA,
+    format = NA
+) {
     base_url <- case_when(
         ver == "uat" ~ "https://xmart-api-public-uat.who.int/",
         ver == "prod" ~ "https://xmart-api-public.who.int/",
@@ -60,7 +68,12 @@ XMART_REMOTE_URL <- function(ver = "prod", mart_code = "DATA_", table = "RELAY_G
     }
 
     # if we have a format, query_param or filters specified, then set the parameters_frag to ? and combine these together
-    if (!is.null(query_param) || !is.null(filters) || !is.null(columns) || format != "") {
+    if (
+        !is.null(query_param) ||
+            !is.null(filters) ||
+            !is.null(columns) ||
+            format != ""
+    ) {
         parameters_frag <- "?"
 
         if (all(!is.na(columns))) {
@@ -85,7 +98,9 @@ XMART_REMOTE_URL <- function(ver = "prod", mart_code = "DATA_", table = "RELAY_G
         if (!is.na(format)) {
             # verify that the format is one of csv, json, xml
             if (!format %in% c("", "csv", "json", "xml")) {
-                stop("Error: format must be unspecified \"\" or one of csv, json, xml")
+                stop(
+                    "Error: format must be unspecified \"\" or one of csv, json, xml"
+                )
             }
 
             if (format != "") {
@@ -96,7 +111,14 @@ XMART_REMOTE_URL <- function(ver = "prod", mart_code = "DATA_", table = "RELAY_G
         }
 
         # combine the filters, query_param and format together
-        parameters_frag <- paste(parameters_frag, filters, columns, query_param, format, sep = "&")
+        parameters_frag <- paste(
+            parameters_frag,
+            filters,
+            columns,
+            query_param,
+            format,
+            sep = "&"
+        )
         # strip out any NA values that have been included in the parameters fragment
         parameters_frag <- gsub("NA&", "", parameters_frag)
         # edge case for format (the last value) being NA

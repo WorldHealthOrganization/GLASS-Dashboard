@@ -67,11 +67,24 @@ CTAProfiles_Server <- function(id, activated) {
         }
 
         getOverviewInfo <- function(df) {
-            enrollmentAMCData <- as.Date(df$EnrollmentDateAMC, format = "%d/%m/%Y")
-            enrollmentAMRData <- as.Date(df$EnrollmentDateAMR, format = "%d/%m/%Y")
+            enrollmentAMCData <- as.Date(
+                df$EnrollmentDateAMC,
+                format = "%d/%m/%Y"
+            )
+            enrollmentAMRData <- as.Date(
+                df$EnrollmentDateAMR,
+                format = "%d/%m/%Y"
+            )
 
             glassAMCEnrollmentYear <- year(enrollmentAMCData)
             glassAMREnrollmentYear <- year(enrollmentAMRData)
+
+            cta_title <- if (input$cta_select != "XKX") {
+                df$CountryTerritoryArea
+            } else {
+                # insert the superscript for Kosovo, immediately after the name and before the parentheses
+                "Kosovo<sup>[1]</sup> (in accordance with UN Security Council resolution 1244 (1999))"
+            }
 
             tagList(
                 div(
@@ -79,21 +92,64 @@ CTAProfiles_Server <- function(id, activated) {
                     div(
                         span(class = "info-label", "Country, Territory, Area:"),
                         HTML(
-                            ifelse(input$cta_select != "XKX", df$CountryTerritoryArea, sprintf("%s <sup>[1]</sup>", df$CountryTerritoryArea))
+                            cta_title
                         )
                     ),
-                    div(span(class = "info-label", "WHO Region:"), df$WHORegionName),
-                    div(span(class = "info-label", "Income group (June 2022, World Bank):"), names(filter_income)[filter_income == df$IncomeWorldBankJune2023]),
-                    div(span(class = "info-label", "GLASS-AMU enrollment year:"), ifelse(!is.na(glassAMCEnrollmentYear), glassAMCEnrollmentYear, "Not enrolled")),
-                    div(span(class = "info-label", "GLASS-AMR enrollment year:"), ifelse(!is.na(glassAMREnrollmentYear), glassAMREnrollmentYear, "Not enrolled"))
+                    div(
+                        span(class = "info-label", "WHO Region:"),
+                        df$WHORegionName
+                    ),
+                    div(
+                        span(
+                            class = "info-label",
+                            "Income group (June 2022, World Bank):"
+                        ),
+                        names(filter_income)[
+                            filter_income == df$IncomeWorldBankJune2023
+                        ]
+                    ),
+                    div(
+                        span(
+                            class = "info-label",
+                            "GLASS-AMU enrollment year:"
+                        ),
+                        ifelse(
+                            !is.na(glassAMCEnrollmentYear),
+                            glassAMCEnrollmentYear,
+                            "Not enrolled"
+                        )
+                    ),
+                    div(
+                        span(
+                            class = "info-label",
+                            "GLASS-AMR enrollment year:"
+                        ),
+                        ifelse(
+                            !is.na(glassAMREnrollmentYear),
+                            glassAMREnrollmentYear,
+                            "Not enrolled"
+                        )
+                    )
                 ),
                 div(
                     class = "data-availability-section",
-                    div(class = "section-header", "Data Availability", infoLightboxBtn(ns("data-availability"))),
+                    div(
+                        class = "section-header",
+                        "Data Availability",
+                        infoLightboxBtn(ns("data-availability"))
+                    ),
                     div(
                         class = "d-flex flex-wrap",
-                        div(class = "col-6", "GLASS-AMU:", ifelse(amcDataAvailable(), "Yes", "No")),
-                        div(class = "col-6", "GLASS-AMR:", ifelse(amrDataAvailable(), "Yes", "No"))
+                        div(
+                            class = "col-6",
+                            "GLASS-AMU:",
+                            ifelse(amcDataAvailable(), "Yes", "No")
+                        ),
+                        div(
+                            class = "col-6",
+                            "GLASS-AMR:",
+                            ifelse(amrDataAvailable(), "Yes", "No")
+                        )
                     )
                 )
             )

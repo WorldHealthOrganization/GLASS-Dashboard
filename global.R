@@ -216,6 +216,10 @@ filter_ctas_raw <- EI_Countrydta %>%
     arrange(ctasPlain)
 filter_ctas <- as.character(filter_ctas_raw$Iso3)
 names(filter_ctas) <- filter_ctas_raw$CountryTerritoryArea
+
+# move Kosovo to the bottom of the list
+filter_ctas <- c(filter_ctas[filter_ctas != "XKX"], filter_ctas[filter_ctas == "XKX"])
+
 amGroupsAvailable <- c(
     "Antibiotics" = "Antibacterials (ATC J01, A07AA, P01AB)",
     "Antifungals" = "Antimycotics and antifungals for systemic use (J02, D01B)",
@@ -262,7 +266,7 @@ PDF_coverage_plot_split <- 6
 
 
 g_min_year <- 2016
-g_max_year <- 2023
+g_max_year <- 2022
 g_yearRange <- g_min_year:g_max_year
 g_amr_year_range <- 2023:2020
 g_specimen_lookup <- c(
