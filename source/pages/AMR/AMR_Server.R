@@ -213,37 +213,52 @@ AMR_Server <- function(id, activated) {
 
         # Activate AMR modules on page load -----------------------------------------------------------
 
-
         obs <- observeEvent(activated(), {
             req(activated())
             message("Switching to Global AMR and activating module(s)...")
 
             # GLASS-AMR implementation indicators ----------------------------------------------------------
-            amr_base_data$implementation_ind <- implementation_ind_server("implementation_ind")
+            amr_base_data$implementation_ind <- implementation_ind_server(
+                "implementation_ind"
+            )
 
             # Number of CTAs reporting data to GLASS-AMR ---------------------------------------------------
             amr_base_data$cta_reported <- cta_reported_server("cta_reported")
 
             # Testing coverage by infection type -----------------------------------------------------------
-            amr_base_data$testing_coverage_infsys <- testing_coverage_infsys_server("tc_infsys")
+            amr_base_data$testing_coverage_infsys <- testing_coverage_infsys_server(
+                "tc_infsys"
+            )
 
             # Global maps of testing coverage by infection type --------------------------------------
-            amr_base_data$global_coverage_infsys <- global_coverage_infsys_server("gc_infsys")
+            amr_base_data$global_coverage_infsys <- global_coverage_infsys_server(
+                "gc_infsys"
+            )
 
             # Testing coverage by infection type and bacterial pathogen ------------------------------
-            amr_base_data$testing_coverage_infsys_pathogen <- testing_coverage_infsys_pathogen_server("tc_infsys_pathogen")
+            amr_base_data$testing_coverage_infsys_pathogen <- testing_coverage_infsys_pathogen_server(
+                "tc_infsys_pathogen"
+            )
 
             # Testing coverage by bacterial pathogen and antibiotic group ---------------------------------
-            amr_base_data$testing_coverage_infsys_pathogen_anti <- testing_coverage_infsys_pathogen_anti_server("tc_infsys_pathogen_anti")
+            amr_base_data$testing_coverage_infsys_pathogen_anti <- testing_coverage_infsys_pathogen_anti_server(
+                "tc_infsys_pathogen_anti"
+            )
 
             # Global maps of testing coverage by bacterial pathogen and antibiotic group ------------------
-            amr_base_data$global_coverage_pathogen_antibiotic <- global_coverage_pathogen_antibiotic_server("gc_pathogen_anti")
+            amr_base_data$global_coverage_pathogen_antibiotic <- global_coverage_pathogen_antibiotic_server(
+                "gc_pathogen_anti"
+            )
 
             # Resistance to antibiotics in selected calendar year -----------------------------------------
-            amr_base_data$resistance_antibiotics_year <- resistance_antibiotics_year_server("resistance_antibiotics_year")
+            amr_base_data$resistance_antibiotics_year <- resistance_antibiotics_year_server(
+                "resistance_antibiotics_year"
+            )
 
             # Time series of resistance to antibiotics ----------------------------------------------------
-            amr_base_data$ts_resistance_antibiotics <- ts_resistance_antibiotics_server("ts_resistance_antibiotics")
+            amr_base_data$ts_resistance_antibiotics <- ts_resistance_antibiotics_server(
+                "ts_resistance_antibiotics"
+            )
 
             # destroy observeEvent after activation
             obs$destroy()
