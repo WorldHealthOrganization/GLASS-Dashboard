@@ -73,7 +73,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
 
         frequencyPathogenDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen)
-            yearSelected <- input[["resistance_individual_year"]]
+            yearSelected <- input[["freq_bci_year"]]
             getFrequencyPathogenXMartData(
                 cta_select(),
                 reactiveData$cSpecimen,
@@ -83,7 +83,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
 
         frequencyResistantDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen)
-            yearSelected <- input[["resistance_individual_year"]]
+            yearSelected <- input[["freq_bci_demo_year"]]
             getFrequencyResistantXMartData(
                 cta_select(),
                 reactiveData$cSpecimen,
@@ -93,7 +93,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
 
         frequencyDemographicsDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen)
-            yearSelected <- input[["resistance_individual_year"]]
+            yearSelected <- input[["freq_bci_demo_year"]]
             getFrequencyDemographicsXMartData(
                 cta_select(),
                 reactiveData$cSpecimen,

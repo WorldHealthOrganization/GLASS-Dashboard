@@ -161,7 +161,8 @@ CTAProfiles_Server <- function(id, activated) {
             div(
                 class = "filters-bar filters-bar-cta white-text align-items-center",
                 selectInput(
-                    ns("cta_select"), "Country, Territory or Area",
+                    ns("cta_select"),
+                    "Country, Territory or Area",
                     filter_ctas
                 )
             )
@@ -222,7 +223,10 @@ CTAProfiles_Server <- function(id, activated) {
                             label = tags$div(
                                 class = "model-switch-label",
                                 span(class = "label-title", "AMR"),
-                                span(class = "label-subtitle", "Antibiotic resistance")
+                                span(
+                                    class = "label-subtitle",
+                                    "Antibiotic resistance"
+                                )
                             ),
                             right = TRUE
                         ),

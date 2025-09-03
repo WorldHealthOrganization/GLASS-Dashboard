@@ -1,19 +1,25 @@
-has_missing_indicators <- function(df, required_indicators, chart_indicator_code = NULL, print_missing = FALSE) {
+has_missing_indicators <- function(
+    df,
+    required_indicators,
+    chart_indicator_code = NULL,
+    print_missing = TRUE
+) {
     value_indicators <- df %>%
         select("IND_CODE") %>%
         distinct() %>%
         unlist() %>%
         as.character()
 
-    missing_indicators <- required_indicators[!(required_indicators %in% value_indicators)]
+    missing_indicators <- required_indicators[
+        !(required_indicators %in% value_indicators)
+    ]
 
     if (is.null(missing_indicators) || length(missing_indicators) == 0) {
         return(FALSE)
     }
 
-
     if (print_missing) {
-        print(
+        message(
             paste0(
                 "Missing values",
                 if (!is.null(chart_indicator_code)) {
@@ -23,7 +29,7 @@ has_missing_indicators <- function(df, required_indicators, chart_indicator_code
             )
         )
 
-        print(missing_indicators)
+        message(paste(missing_indicators, collapse = ", "))
     }
 
     return(TRUE)
