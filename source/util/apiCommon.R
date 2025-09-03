@@ -1,12 +1,10 @@
 # API retrieval dependencies ----------------------------------------------
 
-
 library(httr)
 library(jsonlite)
 
 
 # API retrieval functions -------------------------------------------------
-
 
 #' @title xm_fetch
 #'
@@ -20,8 +18,22 @@ library(jsonlite)
 #'
 #' @return The data frame returned from the XMART API query
 
-xm_fetch <- function(ver = "uat", mart_code, table = "", filters = NA, columns = NA, format = NA) {
-    query_url <- XMART_REMOTE_URL(ver, mart_code, table, filters, columns, format)
+xm_fetch <- function(
+    ver = "uat",
+    mart_code,
+    table = "",
+    filters = NA,
+    columns = NA,
+    format = NA
+) {
+    query_url <- XMART_REMOTE_URL(
+        ver,
+        mart_code,
+        table,
+        filters,
+        columns,
+        format
+    )
     data <- xm_retrieve_data_from_URL(query_url)
 
     return(data)
@@ -36,7 +48,9 @@ xm_fetch <- function(ver = "uat", mart_code, table = "", filters = NA, columns =
 #' * format should be after the object_code in URL with ?$format=XXX
 #' * if the format is JSON (default), do not specify format=json, this will cause a 400 / 500 error code
 #'
-#' @param mart_code Character string - which mart should this query refer to. Default is "GLASS" based on DDI guidance
+#' @param ver Character string - which XMART API version should this refer to. One of 'uat' or 'prod'
+#' @param mart_code Character string - which mart should this query refer to.
+#' For Production XMART API, mart_code should be DATA_. For UAT, this should be "GLASS"
 #' @param table Character string - which table should this query refer to. Default is "RELAY_GLASS_AMR" based on DDI guidance
 #' @param filters Optional Character string - which filters should be applied to the query. Default is NA.
 #' Note that filters need to be constructed using OData API documentation (see https://extranet.who.int/xmart4/docs/xmart_api/use_API.html).
@@ -152,7 +166,9 @@ xm_retrieve_data_from_URL <- function(url, extract_table = TRUE) {
         if (grepl("\\$format=csv", url)) {
             data <- read.csv(text = content)
         } else if (grepl("\\$format=xml", url)) {
-            stop("XML format is not supported yet. Please use either JSON or CSV format for query.")
+            stop(
+                "XML format is not supported yet. Please use either JSON or CSV format for query."
+            )
         } else {
             data <- jsonlite::fromJSON(content)
         }
@@ -162,7 +178,6 @@ xm_retrieve_data_from_URL <- function(url, extract_table = TRUE) {
             data <- data$value
         }
 
-
         return(data)
     } else {
         stop("Error: ", response$status_code)
@@ -170,9 +185,7 @@ xm_retrieve_data_from_URL <- function(url, extract_table = TRUE) {
 }
 
 
-
 # get required XMART reference data -----------------------------------------------------------
-
 
 #' @title xm_get_region_mapping
 #'
@@ -183,30 +196,45 @@ xm_retrieve_data_from_URL <- function(url, extract_table = TRUE) {
 
 xm_get_region_mapping <- function() {
     regions <- xm_fetch(
-        ver = "prod", mart_code = "REFMART", table = "REF_GROUPS_FULL",
+        ver = "prod",
+        mart_code = "REFMART",
+        table = "REF_GROUPS_FULL",
         filter = "GROUP_TYPE_CODE in ('WHO_REGION')",
-        columns = c("GROUP_CODE", "GROUP_NAME", "GEO_CODE_M49", "GEO_NAME_SHORT")
+        columns = c(
+            "GROUP_CODE",
+            "GROUP_NAME",
+            "GEO_CODE_M49",
+            "GEO_NAME_SHORT"
+        )
     )
 
     # Manually join Hong Kong
-    regions <- rbind(regions, data.frame(
-        GEO_CODE_M49 = 344, GROUP_CODE = 958,
-        GEO_NAME_SHORT = "China, Hong Kong SAR",
-        GROUP_NAME = "Western Pacific"
-    ))
+    regions <- rbind(
+        regions,
+        data.frame(
+            GEO_CODE_M49 = 344,
+            GROUP_CODE = 958,
+            GEO_NAME_SHORT = "China, Hong Kong SAR",
+            GROUP_NAME = "Western Pacific"
+        )
+    )
 
     # Manually join Kosovo
-    regions <- rbind(regions, data.frame(
-        GEO_CODE_M49 = 412, GROUP_CODE = 956,
-        GEO_NAME_SHORT = "Kosovo", GROUP_NAME = "Europe"
-    ))
+    regions <- rbind(
+        regions,
+        data.frame(
+            GEO_CODE_M49 = 412,
+            GROUP_CODE = 956,
+            GEO_NAME_SHORT = "Kosovo",
+            GROUP_NAME = "Europe"
+        )
+    )
 
     return(regions)
 }
 
 
 # Other test functions ----------------------------------------------------
-
 
 #' @title xm_get_available_tables
 #'
@@ -218,7 +246,10 @@ xm_get_region_mapping <- function() {
 
 xm_get_available_tables <- function(mart_code = "GLASS") {
     glass_URL <- XMART_REMOTE_URL(mart_code)
-    tables_metadata <- xm_retrieve_data_from_URL(glass_URL, extract_table = TRUE)
+    tables_metadata <- xm_retrieve_data_from_URL(
+        glass_URL,
+        extract_table = TRUE
+    )
 
     return(tables_metadata)
 }
@@ -232,7 +263,12 @@ xm_get_available_tables <- function(mart_code = "GLASS") {
 #' @return The data frame of all available data under the GLASS/RELAY_GLASS_AMR table
 
 xm_get_all_AMR_data <- function() {
-    test_url <- XMART_REMOTE_URL("uat", "GLASS", "RELAY_GLASS_AMR", format = "csv")
+    test_url <- XMART_REMOTE_URL(
+        "uat",
+        "GLASS",
+        "RELAY_GLASS_AMR",
+        format = "csv"
+    )
 
     test_data <- xm_retrieve_data_from_URL(test_url)
 }
@@ -245,7 +281,13 @@ xm_get_all_AMR_data <- function() {
 #' @return The data frame of all available IND_GRP_CODEs under the GLASS/RELAY_GLASS
 
 xm_get_all_AMR_groups <- function() {
-    test_url <- XMART_REMOTE_URL("uat", "GLASS", "RELAY_GLASS_AMR", columns = "IND_GRP_CODE", format = "csv")
+    test_url <- XMART_REMOTE_URL(
+        "uat",
+        "GLASS",
+        "RELAY_GLASS_AMR",
+        columns = "IND_GRP_CODE",
+        format = "csv"
+    )
 
     test_data <- xm_retrieve_data_from_URL(test_url) |>
         distinct(IND_GRP_CODE)
@@ -265,7 +307,10 @@ xm_get_all_AMR_groups <- function() {
 xm_get_all_codes_by_group <- function(group_code) {
     group_filter <- sprintf("IND_GRP_CODE eq '%s'", group_code)
 
-    test_url <- XMART_REMOTE_URL("uat", "GLASS", "RELAY_GLASS_AMR",
+    test_url <- XMART_REMOTE_URL(
+        "uat",
+        "GLASS",
+        "RELAY_GLASS_AMR",
         filters = group_filter,
         columns = "IND_CODE",
         format = "csv"
@@ -291,9 +336,13 @@ xm_get_all_codes_by_group <- function(group_code) {
 xm_get_group_data <- function(ind_grp, all_cols = FALSE) {
     # columns to retrieve from the relay table
     columns <- c(
-        "DIM_GEO_CODE_M49", "DIM_MEMBER_1_CODE",
-        "DIM_MEMBER_2_CODE", "DIM_MEMBER_3_CODE",
-        "IND_CODE", "VALUE_NUMERIC", "VALUE_LABEL"
+        "DIM_GEO_CODE_M49",
+        "DIM_MEMBER_1_CODE",
+        "DIM_MEMBER_2_CODE",
+        "DIM_MEMBER_3_CODE",
+        "IND_CODE",
+        "VALUE_NUMERIC",
+        "VALUE_LABEL"
     )
 
     if (all_cols) {
@@ -301,10 +350,17 @@ xm_get_group_data <- function(ind_grp, all_cols = FALSE) {
     }
 
     # filter values
-    ind_grp_filter <- sprintf("IND_GRP_CODE in ('%s')", paste(ind_grp, collapse = "','"))
+    ind_grp_filter <- sprintf(
+        "IND_GRP_CODE in ('%s')",
+        paste(ind_grp, collapse = "','")
+    )
 
     # construct the API query URL
-    url <- XMART_REMOTE_URL(filters = ind_grp_filter, columns = columns, format = "csv")
+    url <- XMART_REMOTE_URL(
+        filters = ind_grp_filter,
+        columns = columns,
+        format = "csv"
+    )
 
     # Get the data from the API
     xm_data <- xm_retrieve_data_from_URL(url)

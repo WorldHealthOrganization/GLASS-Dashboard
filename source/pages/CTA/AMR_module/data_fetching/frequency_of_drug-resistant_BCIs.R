@@ -54,12 +54,26 @@ getFrequencyResistantXMartData <- function(Iso3, specimen, year = g_max_year) {
     query <- XMART_REMOTE_URL(
         table = "RELAY_GLASS_AMR_CTA",
         filters = paste0(
-            "DIM_GEO_CODE_ISO3 eq '", Iso3, "'",
-            " and IND_GRP_CODE in ('", chart_indicator_code, "')",
-            " and DIM_TIME eq '", year, "'",
-            " and DIM_MEMBER_1_CODE eq '", specimen, "'"
+            "DIM_GEO_CODE_ISO3 eq '",
+            Iso3,
+            "'",
+            " and IND_GRP_CODE in ('",
+            chart_indicator_code,
+            "')",
+            " and DIM_TIME eq '",
+            year,
+            "'",
+            " and DIM_MEMBER_1_CODE eq '",
+            specimen,
+            "'"
         ),
-        columns = c("DIM_GEO_CODE_ISO3", "IND_CODE", "DIM_MEMBER_2_CODE", "DIM_MEMBER_5_CODE", "VALUE_NUMERIC")
+        columns = c(
+            "DIM_GEO_CODE_ISO3",
+            "IND_CODE",
+            "DIM_MEMBER_2_CODE",
+            "DIM_MEMBER_5_CODE",
+            "VALUE_NUMERIC"
+        )
     )
 
     xm_data <- xm_retrieve_data_from_URL(query)
@@ -76,7 +90,13 @@ getFrequencyResistantXMartData <- function(Iso3, specimen, year = g_max_year) {
         "lower" = "RESITANCEFREQUENCYLOWER"
     )
 
-    if (has_missing_indicators(xm_data, required_indicators, chart_indicator_code)) {
+    if (
+        has_missing_indicators(
+            xm_data,
+            required_indicators,
+            chart_indicator_code
+        )
+    ) {
         return(NULL)
     }
 
@@ -91,7 +111,10 @@ getFrequencyResistantXMartData <- function(Iso3, specimen, year = g_max_year) {
         dplyr::filter(AntibioticGroup != "Third-generation cephalosporins") %>%
         distinct() %>%
         as.data.table() %>%
-        dcast(PathogenName + AntibioticGroup + Iso3 ~ value_name, value.var = "value") %>%
+        dcast(
+            PathogenName + AntibioticGroup + Iso3 ~ value_name,
+            value.var = "value"
+        ) %>%
         safe_rename_columns(required_indicators) %>%
         dplyr::distinct()
 
