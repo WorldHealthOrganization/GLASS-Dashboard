@@ -170,7 +170,7 @@ atc_classification <- read.csv("data/AMU/atc_classification.csv") %>%
     mutate(ATC_NAME = str_replace_all(ATC_NAME, "\\?", "\u3b2"))
 atc_colors <- read.csv("data/AMU/atc_colors.csv")
 atc_aware <- read.csv("data/AMU/atc_aware_20250627.csv")
-amu_summary <- read.csv("data/AMU/data_summary_20250815.csv")
+amu_summary <- read.csv("data/AMU/data_summary_20250826.csv")
 amu_footnotes <- read.csv("data/AMU/footnotes_20240908.csv")
 data_income <- read.csv("data/AMU/data_income_20250511.csv")
 
@@ -266,7 +266,7 @@ PDF_coverage_plot_split <- 6
 
 
 g_min_year <- 2016
-g_max_year <- 2023
+g_max_year <- 2022
 g_yearRange <- g_min_year:g_max_year
 g_amr_year_range <- 2023:2020
 g_specimen_lookup <- c(

@@ -38,7 +38,7 @@ AMU_UI <- function(id) {
             "<li><strong>Antituberculosis medicines:</strong> ATC class J04A <em>Drugs for the treatment of tuberculosis</em>;</li>",
             "<li><strong>Antimalarials:</strong> ATC class P01B <em>Antimalarials</em>.</li>",
             "</ul></p>",
-            "<p>For the data currently displayed, antimicrobials are classified and the volume of AMU is calculated in DDDs according to the 2024 version of the <a href='https://atcddd.fhi.no/atc_ddd_index/' target='_blank' class='page-header-links'>ATC/DDD index</a>. The 2025 version of the <a href='https://iris.who.int/handle/10665/371093' target='_blank' class='page-header-links'>WHO AWaRe classification</a> is used to categorize antibiotics into the respective AWaRe groups.</p>",
+            "<p>For the data currently displayed, antimicrobials are classified and the volume of AMU is calculated in DDDs according to the 2024 version of the <a href='https://atcddd.fhi.no/atc_ddd_index/' target='_blank' class='page-header-links'>ATC/DDD index</a>. The 2025 version of the <a href='https://iris.who.int/bitstream/handle/10665/382244/B09489-eng.xlsx' target='_blank' class='page-header-links'>WHO AWaRe classification</a> is used to categorize antibiotics into the respective AWaRe groups.</p>",
             "<p>A more detailed description of the GLASS methodology is available in previous <a href='https://www.who.int/initiatives/glass' target='_blank' class='page-header-links'>GLASS report</a> editions and in the <a href='https://iris.who.int/handle/10665/336215' target='_blank' class='page-header-links'>GLASS Methodology for Surveillance of National Antimicrobial Use</a>.</p>"
         ),
         class_name = "amuDescriptionMore"
