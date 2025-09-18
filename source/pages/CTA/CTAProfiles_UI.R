@@ -20,7 +20,9 @@ CTAProfiles_UI <- function(id) {
 
 
     dataAvailabilityModalContent <- div(
-        HTML("You can choose to display AMU or AMR related data in the filter provided at the bottom of this page. Some enrolled CTAs may have only contributed some of the data during the 2016 to 2022 period.")
+        HTML(
+            "You can choose to display AMU or AMR related data in the filter provided at the bottom of this page. Some enrolled CTAs may have only contributed some of the data during the 2016 to 2023 period."
+        )
     )
 
     tagList(

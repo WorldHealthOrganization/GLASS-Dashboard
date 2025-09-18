@@ -36,8 +36,21 @@ AMR_module_ui <- function(id) {
             class = "map-container cta-amr-page",
             uiOutput(ns("detailed-panel-info"))
         ),
-        lightboxBody(ns("data-amr-surveillance-system-indicators"), title = "National AMR Surveillance System Indicators", content = "The indicators describe the implementation status, quality assurance, and standards of the national AMR surveillance system in 2022."),
-        lightboxBody(ns("data-amr-surveillance-sites-reporting"), title = "Numbers of Surveillance Sites Reporting Data to GLASS-AMR", content = "Number of healthcare facilities reporting data to GLASS-AMR in 2022."),
-        lightboxPopupBody(ns("cta_amr_dl_pdf"), ns, uiOutput(ns("reportModalContent")), "Customise your report")
+        lightboxBody(
+            ns("data-amr-surveillance-system-indicators"),
+            title = "National AMR Surveillance System Indicators",
+            content = "The indicators describe the implementation status, quality assurance, and standards of the national AMR surveillance system in 2023."
+        ),
+        lightboxBody(
+            ns("data-amr-surveillance-sites-reporting"),
+            title = "Numbers of Surveillance Sites Reporting Data to GLASS-AMR",
+            content = "Number of healthcare facilities reporting data to GLASS-AMR in 2023."
+        ),
+        lightboxPopupBody(
+            ns("cta_amr_dl_pdf"),
+            ns,
+            uiOutput(ns("reportModalContent")),
+            "Customise your report"
+        )
     )
 }

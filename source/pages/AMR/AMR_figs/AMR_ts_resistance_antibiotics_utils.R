@@ -1,6 +1,5 @@
 # Code developed by Epi-interactive -----------------------------------------------------------
 
-
 # Code developed by Epi-interactive (www.epi-interactive.com)
 # CLIENT: WHO
 # PROJECT: GLASS Dashboard
@@ -15,12 +14,9 @@
 #  - any distribution of the software that is not conducted with approval from Epi-interactive.
 #  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
 
-
 # ---------------------------------------------------------------------------------------------
 
-
-
-ts_resistance_year_range <- 2018:2022
+ts_resistance_year_range <- 2018:2023
 
 
 # XMART data retrieval / processing ---------------------------------------
