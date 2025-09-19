@@ -102,7 +102,7 @@ CTAProfiles_Server <- function(id, activated) {
                     div(
                         span(
                             class = "info-label",
-                            "Income group (June 2022, World Bank):"
+                            "Income group (June 2023, World Bank):"
                         ),
                         names(filter_income)[
                             filter_income == df$IncomeWorldBankJune2023

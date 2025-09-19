@@ -443,11 +443,19 @@ getSDGDemographicsAgegroupPlotSection <- function(df, plotTitle, chartFootnote =
 
 # Method to calculate table data for [Resistance to individual microbials (2020)]
 getDemographicsAgegroupTableData <- function(df, resistGroup, antibioticGroup) {
+
     tmpDF <- df %>%
-        filter(AntibioticGroup == antibioticGroup) %>%
-        select(AntibioticGroup, AntibioticResistGroup, AgeGrouping, TotalPathogenIsolates, InterpretableAST, percentageTotal) %>%
+        filter(antibiotic == antibioticGroup) %>%
+        select(
+            antibiotic,
+            AntibioticResistGroup,
+            AgeGrouping,
+            TotalPathogenIsolates,
+            InterpretableAST,
+            percentageTotal
+        ) %>%
         complete(
-            AntibioticGroup = antibioticGroup,
+            antibiotic = antibioticGroup,
             AntibioticResistGroup = resistGroup,
             AgeGrouping = c("<1", "01<04", ">5", "Total"),
             fill = list(
@@ -551,7 +559,12 @@ getCompleteResistGroupPair <- function(specimen, pathogenName) {
 }
 
 # Method to generate table UI for [Resistance to individual microbials (2020)]
-getDemographicsAgegroupTable <- function(xm_data, specimen, pathogenName, isPDF = FALSE) {
+getDemographicsAgegroupTable <- function(
+    xm_data,
+    specimen,
+    pathogenName,
+    isPDF = FALSE
+) {
     completeResistGroup <- getCompleteResistGroupPair(specimen, pathogenName)
     allAvailableResistGroup <- names(completeResistGroup)
 
@@ -568,32 +581,64 @@ getDemographicsAgegroupTable <- function(xm_data, specimen, pathogenName, isPDF 
             filter(antibiotic %in% availableAntibiotics) %>%
             mutate(AntibioticResistGroup = resistGroup)
 
-        demograpicsCountTableCell <- lapply(availableAntibiotics, function(antibioticGroup) {
-            resDF <- getDemographicsAgegroupTableData(antibiotic_xm, resistGroup, antibioticGroup)
+        demograpicsCountTableCell <- lapply(
+            availableAntibiotics,
+            function(antibioticGroup) {
+                resDF <- getDemographicsAgegroupTableData(
+                    antibiotic_xm,
+                    resistGroup,
+                    antibioticGroup
+                )
 
-            total <- (resDF %>% filter(AgeGrouping == "Total"))$InterpretableAST
-            percentageTotal <- (resDF %>% filter(AgeGrouping == "Total"))$percentageTotal
-            lessThan1YearAge <- (resDF %>% filter(AgeGrouping == "<1"))$InterpretableAST
-            between1YearAnd5YearAge <- (resDF %>% filter(AgeGrouping == "01<04"))$InterpretableAST
-            moreThan5YearAge <- (resDF %>% filter(AgeGrouping == ">5"))$InterpretableAST
+                total <- (resDF %>%
+                    filter(AgeGrouping == "Total"))$InterpretableAST
+                percentageTotal <- (resDF %>%
+                    filter(AgeGrouping == "Total"))$percentageTotal
+                lessThan1YearAge <- (resDF %>%
+                    filter(AgeGrouping == "<1"))$InterpretableAST
+                between1YearAnd5YearAge <- (resDF %>%
+                    filter(AgeGrouping == "01<04"))$InterpretableAST
+                moreThan5YearAge <- (resDF %>%
+                    filter(AgeGrouping == ">5"))$InterpretableAST
 
-
-            tags$tr(
-                tags$td(antibioticGroup),
-                if (!is.na(total) && length(total) > 0 && total != 0) {
-                    tags$td(sprintf("%s (%.1f)", formatBigNumber_V(total), percentageTotal))
-                } else {
-                    tags$td("-")
-                },
-                tags$td(sprintf("%s", formatBigNumber_V(lessThan1YearAge, treatZeroAsNA = TRUE))),
-                tags$td(sprintf("%s", formatBigNumber_V(between1YearAnd5YearAge, treatZeroAsNA = TRUE))),
-                tags$td(sprintf("%s", formatBigNumber_V(moreThan5YearAge, treatZeroAsNA = TRUE)))
-            )
-        })
+                tags$tr(
+                    tags$td(antibioticGroup),
+                    if (!is.na(total) && length(total) > 0 && total != 0) {
+                        tags$td(sprintf(
+                            "%s (%.1f)",
+                            formatBigNumber_V(total),
+                            percentageTotal
+                        ))
+                    } else {
+                        tags$td("-")
+                    },
+                    tags$td(sprintf(
+                        "%s",
+                        formatBigNumber_V(
+                            lessThan1YearAge,
+                            treatZeroAsNA = TRUE
+                        )
+                    )),
+                    tags$td(sprintf(
+                        "%s",
+                        formatBigNumber_V(
+                            between1YearAnd5YearAge,
+                            treatZeroAsNA = TRUE
+                        )
+                    )),
+                    tags$td(sprintf(
+                        "%s",
+                        formatBigNumber_V(
+                            moreThan5YearAge,
+                            treatZeroAsNA = TRUE
+                        )
+                    ))
+                )
+            }
+        )
 
         append(resistSubheader, demograpicsCountTableCell)
     })
-
 
     tagList(
         div(
@@ -603,15 +648,31 @@ getDemographicsAgegroupTable <- function(xm_data, specimen, pathogenName, isPDF 
                 tags$thead(
                     tags$tr(
                         tags$th(class = "th-padding", ""),
-                        tags$th(colspan = "4", style = "text-align: center", "BCIs with AST")
+                        tags$th(
+                            colspan = "4",
+                            style = "text-align: center",
+                            "BCIs with AST"
+                        )
                     ),
                     tags$tr(
                         style = "text-align: left;",
                         tags$th(width = "15%", "Antibiotic"),
-                        tags$th(width = ifelse(isPDF, "15.5%", "21.25%"), "Total (n (%))"),
-                        tags$th(width = ifelse(isPDF, "20%", "21.25%"), "< 1 year of age (n)"),
-                        tags$th(width = ifelse(isPDF, "28.25%", "21.25%"), "\u2265 1 and < 5 years of age (n)"),
-                        tags$th(width = ifelse(isPDF, "21.25%", "21.25%"), "\u2265 5 years of age (n)")
+                        tags$th(
+                            width = ifelse(isPDF, "15.5%", "21.25%"),
+                            "Total (n (%))"
+                        ),
+                        tags$th(
+                            width = ifelse(isPDF, "20%", "21.25%"),
+                            "< 1 year of age (n)"
+                        ),
+                        tags$th(
+                            width = ifelse(isPDF, "28.25%", "21.25%"),
+                            "\u2265 1 and < 5 years of age (n)"
+                        ),
+                        tags$th(
+                            width = ifelse(isPDF, "21.25%", "21.25%"),
+                            "\u2265 5 years of age (n)"
+                        )
                     )
                 ),
                 tags$tbody(
