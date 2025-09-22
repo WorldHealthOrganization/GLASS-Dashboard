@@ -599,7 +599,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRBloodUI <- function() {
             reactiveData$cSpecimen <- "BLOOD"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
+
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -608,11 +613,14 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 )
             }
 
-
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",
@@ -884,7 +892,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRStoolUI <- function() {
             reactiveData$cSpecimen <- "STOOL"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
+
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -896,7 +909,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",
@@ -1034,8 +1051,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRGenitalUI <- function() {
             reactiveData$cSpecimen <- "UROGENITAL"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
 
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -1047,7 +1068,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",
@@ -1181,7 +1206,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRUrineUI <- function() {
             reactiveData$cSpecimen <- "URINE"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
+
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -1193,7 +1223,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",

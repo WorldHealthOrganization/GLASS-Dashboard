@@ -56,7 +56,7 @@ homepage_UI <- function(id = "") {
                             "Further information about GLASS can be found in the link below. The link also provides access to comprehensive pdf GLASS reports for previous years."
                         ),
                         tags$p(tags$strong(
-                            "Last updated on 25 September 2025, with 2016- 2023 data (submitted by end of 2024)"
+                            "Last updated on 10 September 2025, with 2016- 2023 data (submitted by end of 2024)"
                         ))
                     ),
                     tags$a(

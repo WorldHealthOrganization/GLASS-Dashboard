@@ -316,7 +316,7 @@ getImageHeader <- function(cssPath, bootstrapPath, plotTitle, filters = list(), 
 getImageFooter <- function(cssPath, bootstrapPath, logoPath, host = "", path = "", fn = NULL, fontSizeClass = "", AmcFooter = FALSE, isTimeSeries = FALSE, widthMargin = 15) {
     trimmedPath <- gsub("^/(.*)/(.*)?", "/\\1/", path)
 
-    report_text <- "Global Antimicrobial Resistance and Use Surveillance System (GLASS): Last updated on 25 September 2025, with 2016-2023 data (submitted by end of 2024)"
+    report_text <- "Global Antimicrobial Resistance and Use Surveillance System (GLASS): Last updated on 10 September 2025, with 2016-2023 data (submitted by end of 2024)"
     if (AmcFooter) {
         report_text <- HTML(paste(report_text, "<br>ATC/DDD version: 2024"))
     }
