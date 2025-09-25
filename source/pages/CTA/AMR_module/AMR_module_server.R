@@ -83,7 +83,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
 
         frequencyResistantDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen)
-            yearSelected <- input[["freq_bci_demo_year"]]
+            yearSelected <- input[["freq_bci_year"]]
             getFrequencyResistantXMartData(
                 cta_select(),
                 reactiveData$cSpecimen,
@@ -738,7 +738,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                             selectizeInput(
                                 ns("resistance_individual_year"),
                                 label = "Year",
-                                choices = max(g_yearRange):2020
+                                choices = max(g_yearRange):2022
                             ) %>%
                                 tagAppendAttributes(
                                     style = 'padding-right: 40px;'
@@ -812,7 +812,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         selectizeInput(
                             ns("freq_bci_year"),
                             label = "Year",
-                            choices = max(g_yearRange):2020
+                            choices = max(g_yearRange):2022
                         ) %>%
                             tagAppendAttributes(
                                 style = 'padding-right: 40px;'
@@ -871,7 +871,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         selectizeInput(
                             ns("freq_bci_demo_year"),
                             label = "Year",
-                            choices = max(g_yearRange):2020
+                            choices = max(g_yearRange):2022
                         ) %>%
                             tagAppendAttributes(
                                 style = 'padding-right: 40px;'
@@ -961,7 +961,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                             selectizeInput(
                                 ns("resistance_individual_year"),
                                 label = "Year",
-                                choices = max(g_yearRange):2020
+                                choices = max(g_yearRange):2022
                             ) %>%
                                 tagAppendAttributes(
                                     style = 'padding-right: 40px;'
@@ -1034,7 +1034,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         selectizeInput(
                             ns("freq_bci_year"),
                             label = "Year",
-                            choices = max(g_yearRange):2020
+                            choices = max(g_yearRange):2022
                         ) %>%
                             tagAppendAttributes(
                                 style = 'padding-right: 40px;'
@@ -1120,7 +1120,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                             selectizeInput(
                                 ns("resistance_individual_year"),
                                 label = "Year",
-                                choices = max(g_yearRange):2020
+                                choices = max(g_yearRange):2022
                             ) %>%
                                 tagAppendAttributes(
                                     style = 'padding-right: 40px;'
@@ -1189,7 +1189,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         selectizeInput(
                             ns("freq_bci_year"),
                             label = "Year",
-                            choices = max(g_yearRange):2020
+                            choices = max(g_yearRange):2022
                         ) %>%
                             tagAppendAttributes(
                                 style = 'padding-right: 40px;'
@@ -1275,7 +1275,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                             selectizeInput(
                                 ns("resistance_individual_year"),
                                 label = "Year",
-                                choices = max(g_yearRange):2020
+                                choices = max(g_yearRange):2022
                             ) %>%
                                 tagAppendAttributes(
                                     style = 'padding-right: 40px;'
@@ -1349,7 +1349,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         selectizeInput(
                             ns("freq_bci_year"),
                             label = "Year",
-                            choices = max(g_yearRange):2020
+                            choices = max(g_yearRange):2022
                         ) %>%
                             tagAppendAttributes(
                                 style = 'padding-right: 40px;'
@@ -1408,7 +1408,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         selectizeInput(
                             ns("freq_bci_demo_year"),
                             label = "Year",
-                            choices = max(g_yearRange):2020
+                            choices = max(g_yearRange):2022
                         ) %>%
                             tagAppendAttributes(
                                 style = 'padding-right: 40px;'

@@ -163,7 +163,6 @@ ts_resistance_antibiotics_server <- function(id) {
 
             # UI Elements ---------------------------------------------------------------------------------
 
-
             # render left panel, which shows the BCIs and CTAs count
             output[["amr_ts_resistance_antibiotics_info"]] <- renderUI({
                 req(nrow(ts_resistance_antibiotics_data()) > 0)
@@ -174,17 +173,23 @@ ts_resistance_antibiotics_server <- function(id) {
                 CTAVal <- unique(summary_data$NumCTAs)
                 BCIVal <- unique(summary_data$TotalBCIsWithAST)
 
-                BCIVal <- ifelse(nchar(BCIVal) > 4, format(BCIVal, big.mark = " "), BCIVal)
+                BCIVal <- ifelse(
+                    nchar(BCIVal) > 4,
+                    format(BCIVal, big.mark = " "),
+                    BCIVal
+                )
 
                 tagList(
                     div(
                         class = "ts-resistance-antibiotics-info",
                         div(
                             div(
-                                tags$b("CTAs: "), CTAVal
+                                tags$b("CTAs: "),
+                                CTAVal
                             ),
                             div(
-                                tags$b("BCIs: "), BCIVal
+                                tags$b("BCIs: "),
+                                BCIVal
                             )
                         )
                     )
@@ -476,7 +481,9 @@ ts_resistance_antibiotics_server <- function(id) {
                     return(sprintf(
                         "%s_%s-%s.png",
                         download_title,
-                        names(g_glassRegions)[g_glassRegions == input[["region-select"]]],
+                        names(g_glassRegions)[
+                            g_glassRegions == input[["region-select"]]
+                        ],
                         input[["infsys-select"]]
                     ))
                 },
@@ -492,9 +499,14 @@ ts_resistance_antibiotics_server <- function(id) {
 
                     CTAVal <- unique(summary_data$NumCTAs)
                     BCIVal <- unique(summary_data$TotalBCIsWithAST)
-                    BCIVal <- ifelse(nchar(BCIVal) > 4, format(BCIVal, big.mark = " "), BCIVal)
+                    BCIVal <- ifelse(
+                        nchar(BCIVal) > 4,
+                        format(BCIVal, big.mark = " "),
+                        BCIVal
+                    )
 
-                    annotationPlot <- getAnnotationPlot(CTAVal,
+                    annotationPlot <- getAnnotationPlot(
+                        CTAVal,
                         BCIVal,
                         totalPlotCount = 1
                     )
@@ -503,14 +515,25 @@ ts_resistance_antibiotics_server <- function(id) {
                     # -- cta plot --
                     if (nrow(ts_resistance_antibiotics_data()) > 0) {
                         cta_data <- ts_resistance_antibiotics_data() |>
-                            xm_process_ts_resistance_antibiotics_data(type = "CTA")
+                            xm_process_ts_resistance_antibiotics_data(
+                                type = "CTA"
+                            )
 
-                        ctaPlot <- getCTAResistPercentagePlot(cta_data, download = TRUE) |>
+                        ctaPlot <- getCTAResistPercentagePlot(
+                            cta_data,
+                            download = TRUE
+                        ) |>
                             plotly::config(displayModeBar = FALSE) %>%
-                            onRender(jsCode = js_func_cta_resist_percentage_plot)
+                            onRender(
+                                jsCode = js_func_cta_resist_percentage_plot
+                            )
                     } else {
-                        ctaPlot <- createNotAvailablePlot(text = "<b>Not available for<br>selected filters</b>") %>%
-                            addTSResistanceAntiColumnTitle(title = "Countries, territories and areas (CTAs)")
+                        ctaPlot <- createNotAvailablePlot(
+                            text = "<b>Not available for<br>selected filters</b>"
+                        ) %>%
+                            addTSResistanceAntiColumnTitle(
+                                title = "Countries, territories and areas (CTAs)"
+                            )
                     }
                     # --------------
 
@@ -522,14 +545,19 @@ ts_resistance_antibiotics_server <- function(id) {
                         iqrPlot <- getIQRResistPlot(iqr_data) |>
                             plotly::config(displayModeBar = FALSE)
                     } else {
-                        iqrPlot <- createNotAvailablePlot(text = "<b>Not available for<br>selected filters</b>") %>%
-                            addTSResistanceAntiColumnTitle(title = "Median (IQR)")
+                        iqrPlot <- createNotAvailablePlot(
+                            text = "<b>Not available for<br>selected filters</b>"
+                        ) %>%
+                            addTSResistanceAntiColumnTitle(
+                                title = "Median (IQR)"
+                            )
                     }
                     # --------------
 
-
-
-                    panelSubplot <- subplot(annotationPlot, ctaPlot, iqrPlot,
+                    panelSubplot <- subplot(
+                        annotationPlot,
+                        ctaPlot,
+                        iqrPlot,
                         nrows = 1,
                         titleX = TRUE,
                         titleY = TRUE,
@@ -545,12 +573,24 @@ ts_resistance_antibiotics_server <- function(id) {
 
                     filters <- list(
                         "Region" = selectedRegion,
-                        "Infection type" = names(g_specimen_lookup_with_sdg[g_specimen_lookup_with_sdg == selectedSpecimen]),
-                        "Bacterial pathogen" = setPathogenNameItalic(selectedPathogen),
+                        "Infection type" = names(g_specimen_lookup_with_sdg[
+                            g_specimen_lookup_with_sdg == selectedSpecimen
+                        ]),
+                        "Bacterial pathogen" = setPathogenNameItalic(
+                            selectedPathogen
+                        ),
                         "Antibiotic" = selectedAntibiotic
                     )
 
-                    g_getImageDownloader(panelSubplot, con, plotTitle = download_title, height = 400, width = 1200, filters = filters, marginBottom = 30)
+                    g_getImageDownloader(
+                        panelSubplot,
+                        con,
+                        plotTitle = download_title,
+                        height = 400,
+                        width = 1200,
+                        filters = filters,
+                        marginBottom = 30
+                    )
                 }
             )
 

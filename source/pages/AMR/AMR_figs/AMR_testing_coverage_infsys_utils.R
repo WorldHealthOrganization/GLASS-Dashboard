@@ -191,25 +191,44 @@ testing_coverage_infsys_chart <- function(region_data,
     showXTitle <- windowWidth < 992 && showXLabel && !download
     showLegend <- (download && specimenIdx == 1) || (print && specimenIdx == 1)
     # The space here is a hack to create margin between legends, since there aren't properties that could be used to space them around horizontally
-    line2Label <- ifelse(print,
-      sprintf("Reported AST for \n\u226580%% of BCIs %s ", paste(rep(" ", 12), collapse = "")),
-      sprintf("Reported AST for \u226580%% of BCIs %s ", paste(rep(" ", 12), collapse = ""))
+    line2Label <- ifelse(
+      print,
+      sprintf(
+        "Reported AST for \n\u226580%% of BCIs %s ",
+        paste(rep(" ", 12), collapse = "")
+      ),
+      sprintf(
+        "Reported AST for \u226580%% of BCIs %s ",
+        paste(rep(" ", 12), collapse = "")
+      )
     )
 
     plotTitle <- names(involved_specimen[involved_specimen == currentSpecimen])
 
-
     # CountryTerritoriesPlots ---------------------------------------------------
 
-
-    cta_data <- format_testing_coverage_infsys_data(region_data, infsys = currentSpecimen, mapping = "R_CTA")
+    cta_data <- format_testing_coverage_infsys_data(
+      region_data,
+      infsys = currentSpecimen,
+      mapping = "R_CTA"
+    )
 
     cta_data <- cta_data |>
-      dplyr::mutate(yAxis1HoverText = sprintf("Reported BCIs: n=%s<br>(%.1f%% of those enrolled in GLASS-AMR)", Total, Total_Percent)) |>
-      dplyr::mutate(yAxis2HoverText = sprintf(
-        "Reported AST for \u226580%% of BCIs: n=%s<br>(%.1f%% of those reporting BCIs;<br>%.1f%% of those enrolled in GLASS-AMR)",
-        WithAST, WithAST_Report_Percent, WithAST_Percent
-      ))
+      dplyr::mutate(
+        yAxis1HoverText = sprintf(
+          "Reported BCIs: n=%s<br>(%.1f%% of those enrolled in GLASS-AMR)",
+          Total,
+          Total_Percent
+        )
+      ) |>
+      dplyr::mutate(
+        yAxis2HoverText = sprintf(
+          "Reported AST for \u226580%% of BCIs: n=%s<br>(%.1f%% of those reporting BCIs;<br>%.1f%% of those enrolled in GLASS-AMR)",
+          WithAST,
+          WithAST_Report_Percent,
+          WithAST_Percent
+        )
+      )
 
     # Generate plot by passing the value into Function on utils
     CTPfig <- createLinePlot(
@@ -219,7 +238,10 @@ testing_coverage_infsys_chart <- function(region_data,
       yAxis2 = cta_data$WithAST,
       yAxis1HoverText = cta_data$yAxis1HoverText,
       yAxis2HoverText = cta_data$yAxis2HoverText,
-      line1Label = sprintf("Reported BCIs %s ", paste(rep(" ", 12), collapse = "")),
+      line1Label = sprintf(
+        "Reported BCIs %s ",
+        paste(rep(" ", 12), collapse = "")
+      ),
       line1Color = "rgb(0,32,92)",
       line2Label = line2Label,
       line2Color = "rgb(242,104,41)",
@@ -236,15 +258,16 @@ testing_coverage_infsys_chart <- function(region_data,
       isPDF = isPDF
     )
 
-
     # Saving current iteration of the plot into the list
     CountryTerritoriesPlots[[currentSpecimen]] <- CTPfig
 
-
     # BCIs ----------------------------------------------------------------------
 
-
-    bci_data <- format_testing_coverage_infsys_data(region_data, infsys = currentSpecimen, mapping = "R_BCI")
+    bci_data <- format_testing_coverage_infsys_data(
+      region_data,
+      infsys = currentSpecimen,
+      mapping = "R_BCI"
+    )
 
     # Get the UpperBound of Y axis on plotly by calculating the value,
     # by performing this it would make all the graph similar in the Y axis
@@ -266,12 +289,17 @@ testing_coverage_infsys_chart <- function(region_data,
       mutate(
         yAxis1HoverText = sprintf(
           "Total: n=%s<br>(%.1f%% of total %s BCIs in %s)",
-          formatBigNumber_V(Total), Total_Percent,
-          plotTitle, Year
+          formatBigNumber_V(Total),
+          Total_Percent,
+          plotTitle,
+          Year
         ),
         yAxis2HoverText = sprintf(
-          yAxis2HoverTextTemplate, formatBigNumber_V(WithAST),
-          WithAST_Percent, plotTitle, Year
+          yAxis2HoverTextTemplate,
+          formatBigNumber_V(WithAST),
+          WithAST_Percent,
+          plotTitle,
+          Year
         )
       )
 
@@ -303,11 +331,13 @@ testing_coverage_infsys_chart <- function(region_data,
     # Saving current iteration of the plot into the list
     BCIPlots[[currentSpecimen]] <- BCIsfig
 
-
     # IQR with AST per 1M pop------------------------------------------------
 
-
-    iqr_data <- format_testing_coverage_infsys_data(region_data, infsys = currentSpecimen, mapping = "R_IQR")
+    iqr_data <- format_testing_coverage_infsys_data(
+      region_data,
+      infsys = currentSpecimen,
+      mapping = "R_IQR"
+    )
 
     # Get Q3 value and use it as a UpperBounds Limit, to focus the graph on the body of IQRPlots
     maxQ3Row <- iqr_data |> slice(which.max(Q3))
@@ -331,8 +361,11 @@ testing_coverage_infsys_chart <- function(region_data,
 
     # Scatter plots AST per1M pop------------------------------------------------
 
-
-    iso_cta_data <- format_testing_coverage_infsys_data(country_data, infsys = currentSpecimen, mapping = "I_CTA")
+    iso_cta_data <- format_testing_coverage_infsys_data(
+      country_data,
+      infsys = currentSpecimen,
+      mapping = "I_CTA"
+    )
 
     # Get the UpperBound of Y axis on plotly by calculating the value,
     # by performing this it would make all the graph similar in the Y axis
@@ -342,14 +375,24 @@ testing_coverage_infsys_chart <- function(region_data,
     scatterMaxBounds <- getUpperBounds(maxIsoWithAST, ntick)
 
     iso_cta_data <- iso_cta_data %>%
-      mutate(hoverText = sprintf("%s %s BCIs with AST<br>per million population", formatBigNumber_V(round(PerMillion, 1)), plotTitle))
+      mutate(
+        hoverText = sprintf(
+          "%s %s BCIs with AST<br>per million population",
+          formatBigNumber_V(round(PerMillion, 1)),
+          plotTitle
+        )
+      )
 
     # Generate plot by passing the value into Function on utils and saved it into list
     ScatterPlots[[currentSpecimen]] <- createMarkerPlot(
       df = iso_cta_data,
       xAxis = iso_cta_data$Year,
       yAxis = iso_cta_data$PerMillion,
-      hoverTitle = paste(iso_cta_data$CountryName, iso_cta_data$Year, sep = ", "),
+      hoverTitle = paste(
+        iso_cta_data$CountryName,
+        iso_cta_data$Year,
+        sep = ", "
+      ),
       hoverText = iso_cta_data$hoverText,
       minBounds = 0,
       maxBounds = scatterMaxBounds,
