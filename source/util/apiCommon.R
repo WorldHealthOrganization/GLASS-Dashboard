@@ -62,8 +62,8 @@ xm_fetch <- function(
 #' @return The formatted and encoded XMART query URL, to be used in xm_retrieve_data_from_URL function
 
 XMART_REMOTE_URL <- function(
-    ver = "uat",
-    mart_code = "GLASS",
+    ver = "prod",
+    mart_code = "DATA_",
     table = "RELAY_GLASS_AMR",
     filters = NA,
     columns = NA,
