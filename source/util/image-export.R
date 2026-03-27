@@ -316,9 +316,9 @@ getImageHeader <- function(cssPath, bootstrapPath, plotTitle, filters = list(), 
 getImageFooter <- function(cssPath, bootstrapPath, logoPath, host = "", path = "", fn = NULL, fontSizeClass = "", AmcFooter = FALSE, isTimeSeries = FALSE, widthMargin = 15) {
     trimmedPath <- gsub("^/(.*)/(.*)?", "/\\1/", path)
 
-    report_text <- "Global Antimicrobial Resistance and Use Surveillance System (GLASS): data reported by December 2023"
+    report_text <- "Global Antimicrobial Resistance and Use Surveillance System (GLASS): Last updated on 25 September 2025, with 2016-2023 data (submitted by end of 2024)"
     if (AmcFooter) {
-        report_text <- HTML(paste(report_text, "<br>ATC/DDD version: 2023"))
+        report_text <- HTML(paste(report_text, "<br>ATC/DDD version: 2024"))
     }
 
     footerElement <- tagList(
@@ -335,7 +335,8 @@ getImageFooter <- function(cssPath, bootstrapPath, logoPath, host = "", path = "
                         if (isTimeSeries) {
                             getTimeSeriesFootnoteAnnotations(fn)
                         } else {
-                            getFootnoteAnnotations(fn, isTwoCol = AmcFooter)
+                            footnote_display_mode <- ifelse(AmcFooter, "TwoColumns", "OneColumn")
+                            getFootnoteAnnotations(fn, display_mode = footnote_display_mode)
                         }
                     )
                 )

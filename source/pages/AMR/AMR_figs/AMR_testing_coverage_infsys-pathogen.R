@@ -24,13 +24,13 @@ testing_coverage_infsys_pathogen_ui <- function(id) {
 
     div(
         id = "plot-tc-infsys-pathogen", class = "map-container",
-        div(class = "section-head", "Testing coverage by infectious syndrome and bacterial pathogen"),
+        div(class = "section-head", "Testing coverage by infection type and bacterial pathogen"),
         div(
             class = "d-flex flex-md-row flex-column mb-3",
             div(
                 class = "col-md-8", style = "text-align: justify",
                 tags$p(
-                    "Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infectious syndrome and bacterial pathogen combinations under surveillance."
+                    "Progress in reporting of bacteriologically confirmed infections and their antibiotic susceptibility test results to GLASS-AMR, for infection type and bacterial pathogen combinations under surveillance."
                 ),
                 tags$p(
                     "IQR: Interquartile range"
@@ -60,7 +60,7 @@ testing_coverage_infsys_pathogen_ui <- function(id) {
                 div(
                     class = "me-5",
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = g_specimen_lookup,
                         selected = g_specimen_lookup[1]
                     )
@@ -171,7 +171,7 @@ testing_coverage_infsys_pathogen_server <- function(id) {
             # Download handlers ---------------------------------------------------------------------------
 
 
-            download_title <- "Testing coverage by infectious syndrome and bacterial pathogen"
+            download_title <- "Testing coverage by infection type and bacterial pathogen"
 
             output[["dl-data"]] <- downloadHandler(
                 filename = function() {
@@ -238,7 +238,7 @@ testing_coverage_infsys_pathogen_server <- function(id) {
                         arrange(PathogenName)
 
                     filters <- list(
-                        "Infection syndrome" = names(g_specimen_lookup[g_specimen_lookup == specimen]),
+                        "Infection type" = names(g_specimen_lookup[g_specimen_lookup == specimen]),
                         "Region" = selected_region
                     )
 

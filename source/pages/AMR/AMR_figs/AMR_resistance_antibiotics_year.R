@@ -71,7 +71,7 @@ resistance_antibiotics_year_ui <- function(id) {
                 div(
                     class = "me-5",
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = append(g_specimen_lookup, c("SDG Indicator: Bloodstream" = "SDG"), after = 1)
                     )
                 ),
@@ -249,7 +249,7 @@ resistance_antibiotics_year_server <- function(id) {
                         sink(con)
                         cat("Filters\n")
                         cat(paste0("Region filter: ", region_name, "\n"))
-                        cat(paste0("Infection syndrome filter: ", infsys_value, "\n"))
+                        cat(paste0("Infection type filter: ", infsys_value, "\n"))
                         cat(paste0("Bacterial pathogen filter: ", selected_pathogen))
 
                         cat("\n\n")
@@ -303,7 +303,7 @@ resistance_antibiotics_year_server <- function(id) {
                     sink(con)
                     cat("Filters\n")
                     cat(paste0("Region filter: ", region_name, "\n"))
-                    cat(paste0("Infection syndrome filter: ", infsys_value, "\n"))
+                    cat(paste0("Infection type filter: ", infsys_value, "\n"))
                     cat(paste0("Bacterial pathogen filter: ", selected_pathogen))
                     cat("\n\n")
 
@@ -344,7 +344,7 @@ resistance_antibiotics_year_server <- function(id) {
                         nrow(resistance_antibiotics_year_country_data()) == 0) {
                         filters <- list(
                             "Region" = region_name,
-                            "Infection syndrome" = names(g_specimen_lookup_with_sdg)[g_specimen_lookup_with_sdg == selected_specimen],
+                            "Infection type" = names(g_specimen_lookup_with_sdg)[g_specimen_lookup_with_sdg == selected_specimen],
                             "Bacterial pathogen" = input[["pathogen-select"]]
                         )
 

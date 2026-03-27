@@ -111,6 +111,42 @@ xm_process_global_coverage_infsys_table <- function(data, region = g_globalRegio
 }
 
 
+xm_get_global_coverage_infsys_legend <- function() {
+    ind_grp <- "AMR_POPULATION"
+
+    # columns to retrieve from the relay table
+    columns <- c("DIM_GEO_CODE_ISO3", "IND_CODE", "VALUE_NUMERIC", "VALUE_COMMENTS")
+
+    # filter values
+    ind_grp_filter <- sprintf("IND_GRP_CODE in ('%s')", paste(ind_grp, collapse = "','"))
+    ind_code_filter <- "IND_CODE eq 'POP_BINS8Q'"
+    region_filter <- "DIM_GEO_CODE_TYPE ne 'WHOREGION'"
+
+    filter <- paste(ind_grp_filter, ind_code_filter, region_filter, sep = " and ")
+
+    # construct the API query URL
+    url <- XMART_REMOTE_URL(filters = filter, columns = columns, format = "csv")
+
+    # Get the data from the API
+    xm_data <- xm_retrieve_data_from_URL(url)
+
+    legend_data <- xm_data |>
+        as.data.table() |>
+        dplyr::distinct() |>
+        dplyr::select(
+            "iso3" = "DIM_GEO_CODE_ISO3",
+            "Bins8q" = "VALUE_NUMERIC",
+            "legend" = "VALUE_COMMENTS"
+        ) |>
+        dplyr::mutate(var = legend, bin = Bins8q)
+
+    legend <- getWhoLegends(legend_data)
+
+    return(legend)
+}
+
+
+
 # ---------------------------------------------------------------------------------------------
 
 

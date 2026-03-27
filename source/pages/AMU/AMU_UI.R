@@ -26,8 +26,21 @@ AMU_UI <- function(id) {
     ns <- NS(id)
 
     descriptionJS <- readmoreJSGeneration(
-        init_text = "This dashboard shows the national data on antimicrobial use - AMU (previously antimicrobial consumption - AMC) for 2016 - 2022, reported to GLASS by participating Countries, Territories, and Areas (CTAs). Firstly, the dashboard provides an overview of the CTAs enrolled in GLASS-AMU by the end of 2023 and the characteristics of their data reported for each year. Secondly, the dashboard summarizes the national AMU as total use by antimicrobial classes and then focuses on antibiotic use by AWaRe, antibiotic subclass (ATC3 and ATC4 levels) and route of administration. AMU can be shown individually by year and country and as 2016-2022 time series for a maximum of five selected countries. The 2016-2022 national AMU dataset and corresponding country data contextual information can be downloaded by clicking on <strong>'Download GLASS-AMU dataset'</strong> (top right corner of this page). Individual images and underlying data can be downloaded by clicking on <strong>'Download image'</strong> and <strong>'Download data'</strong> in each section.",
-        more_text = "<strong>GLASS AMU methodology</strong> - Antimicrobials are classified according to the Anatomical Therapeutic Chemical (ATC) classification system, and the volume of use is expressed as Defined Daily Doses (DDDs) per 1000 inhabitants per day (DID) and relative use (%). The use is reported for the total care (community and hospital level and public and private sector, aggregated) unless indicated in the footnotes. The data covers one calendar year. The national population is obtained from the <a class = 'page-header-links' href='https://population.un.org/wpp/' target='_blank'>World Population Prospects 2024</a> (Total Population, as of 1 July) and adjusted by the level of coverage of the surveillance system indicated by the CTA (if below 95%). To get the use of antibiotics by AWaRe categories, the <a class = 'page-header-links' href='https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.04' target='_blank'>2023 version of the AWaRe classification</a> is applied. A detailed description of GLASS methods is provided in previous <a class = 'page-header-links' href='https://www.who.int/publications/i/item/9789240062702' target='_blank'>GLASS report</a> editions and in the <a class = 'page-header-links' href = 'https://www.who.int/publications/i/item/9789240012639' target = '_blank'>'GLASS methodology for surveillance of national antimicrobial use'</a>.",
+        init_text = "This dashboard presents national data on antimicrobial use (AMU) - previously referred to as antimicrobial consumption (AMC) - for the years 2016 to 2023, as reported to GLASS by participating Countries, Territories, and Areas (CTAs) by December 2024.<br><br>The dashboard provides, for each year, an overview of CTA participation along with key characteristics of the data. It then offers a summary of national AMU, beginning with total use across antimicrobial classes. The focus then narrows to antibiotic use, broken down by WHO AWaRe classification, by antibiotic subclass at the ATC3 level, and by route of administration. For each antimicrobial class, users can also consult data on use at the ATC4 level. AMU data are presented in several formats: by year as CTA distributions and by CTA, and as time series for up to five selected countries. Filters are available to display the data by WHO region and income level. Users can download individual images and the underlying data by clicking on <strong>\\\"Download image\\\"</strong> and <strong>\\\"Download data\\\"</strong> in each section.<br><br>The full GLASS-AMU dataset can be also downloaded from the <strong>\\\"Download GLASS-AMU dataset\\\"</strong> button in the top right corner of the page. The dataset includes national annual contextual information, annual AMU data reported by each CTA aggregated at the ATC4 level by route of administration for all antimicrobial classes, and antibiotic use aggregated by WHO AWaRe classification.",
+        more_text = paste0(
+            "<p><strong>GLASS-AMU methodology</strong> - Antimicrobials are classified according to the Anatomical Therapeutic Chemical (ATC) classification system. The volume of use is expressed in Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID), as well as in relative terms (%). Unless otherwise noted in the footnotes, the data reflect annual total care - covering both community and hospital levels, and both public and private sectors. National population figures are based on the <a href='https://population.un.org/wpp/' target='_blank' class='page-header-links'>World Population Prospects 2024</a> (Total Population as of 1 July) and are adjusted according to the surveillance coverage level reported by each CTA, if below 95%.</p>",
+            "<p>GLASS collects AMU data for:</p>",
+            "<p><ul><li><strong>Antibiotics:</strong> ATC class J01 <em>Antibacterials for systemic use</em> (excluding methenamine [J01XX05]); ATC class A07AA <em>Intestinal anti-infectives</em> (excluding nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]); and ATC class P01AB <em>Nitroimidazole derivatives</em>.</li></ul></p>",
+            "<p>GLASS also invites CTAs to report AMU data for other antimicrobials, notably:</p>",
+            "<p><ul>",
+            "<li><strong>Antifungals:</strong> ATC class J02 <em>Antimycotics for systemic use</em>, ATC class D01B <em>Antifungals for systemic use</em>, and ATC class A07AA <em>Intestinal anti-infectives</em> (only nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]);</li>",
+            "<li><strong>Antivirals:</strong> ATC class J05 <em>Antivirals for systemic use</em>;</li>",
+            "<li><strong>Antituberculosis medicines:</strong> ATC class J04A <em>Drugs for the treatment of tuberculosis</em>;</li>",
+            "<li><strong>Antimalarials:</strong> ATC class P01B <em>Antimalarials</em>.</li>",
+            "</ul></p>",
+            "<p>For the data currently displayed, antimicrobials are classified and the volume of AMU is calculated in DDDs according to the 2024 version of the <a href='https://atcddd.fhi.no/atc_ddd_index/' target='_blank' class='page-header-links'>ATC/DDD index</a>. The 2025 version of the <a href='https://iris.who.int/bitstream/handle/10665/382244/B09489-eng.xlsx' target='_blank' class='page-header-links'>WHO AWaRe classification</a> is used to categorize antibiotics into the respective AWaRe groups.</p>",
+            "<p>A more detailed description of the GLASS methodology is available in previous <a href='https://www.who.int/initiatives/glass' target='_blank' class='page-header-links'>GLASS report</a> editions and in the <a href='https://iris.who.int/handle/10665/336215' target='_blank' class='page-header-links'>GLASS Methodology for Surveillance of National Antimicrobial Use</a>.</p>"
+        ),
         class_name = "amuDescriptionMore"
     )
 
@@ -50,9 +63,9 @@ AMU_UI <- function(id) {
                 class = "mt-lg-4",
                 a(
                     class = "download-link", style = "width: 240px;",
-                    href = "data/global/GLASS-AMU_2016-2022_dataset.xlsx",
+                    href = "data/global/GLASS-AMU_2016-23_dataset.xlsx",
                     target = "_blank",
-                    download = "GLASS-AMU_2016-22_dataset.xlsx",
+                    download = "GLASS-AMU_2016-23_dataset.xlsx",
                     type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     tags$span(
                         tags$img(src = "img/icons/download.svg"),
@@ -66,8 +79,8 @@ AMU_UI <- function(id) {
             tabPanel("Use by antimicrobial classes", AMU_Antimicrobial_Classes_UI(ns("am-classes"))),
             tabPanel("Antibiotic use by AWaRe", AMU_Use_By_Aware_UI(ns("aware"))),
             tabPanel("Antibiotic use by ATC3", AMU_Use_By_ATC3_UI(ns("atc3"))),
-            tabPanel("Antibiotic use by ATC4", amu_use_by_atc4_ui(ns("atc4"))),
-            tabPanel("Antibiotic use by route of administration", amu_use_roa_ui(ns("roa")))
+            tabPanel("Antibiotic use by route of administration", amu_use_roa_ui(ns("roa"))),
+            tabPanel("Antimicrobial use by ATC4", amu_use_by_atc4_ui(ns("atc4")))
         ))
     )
 }

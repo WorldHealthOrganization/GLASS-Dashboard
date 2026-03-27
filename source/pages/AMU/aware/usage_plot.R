@@ -15,67 +15,51 @@
 #
 #
 
-amc_fig4_data <- function(Countrydta, dat, fn_c, DS) {
-    # Preparing the dataset for ggplot
-    DATA_ROA <- dat %>%
-        # to filter the data for the report
-        inner_join(DS) %>%
-        # for the dashboard you will filter based on the selected year
-        filter(am_groups %like% "Antibacterials") %>%
-        group_by(COUNTRY, YEAR) %>%
-        dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR, ROA, TOTAL_DDD) %>%
-        dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
-        ungroup() %>%
-        mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
-        select(COUNTRY, ROA, DDD, DID, PROP) %>%
-        mutate(ROA_NAME = case_when(
-            ROA == "O" ~ "Oral",
-            ROA == "P" ~ "Parenteral",
-            ROA == "I" ~ "Inhalation",
-            ROA == "R" ~ "Rectal"
-        )) %>%
-        left_join(Countrydta, by = c("COUNTRY" = "Iso3")) %>%
-        select(COUNTRY, CountryTerritoryArea, ROA_NAME, WHORegionName, PROP, DID)
 
-    # create row for Region to be included on plotly
-    tmpDF <- DATA_ROA[FALSE, ]
-    regions <- unique(DATA_ROA$WHORegionName)
-    for (RegionName in regions[!is.na(regions)]) {
-        cRegionGroupDF <- DATA_ROA %>% filter(WHORegionName == RegionName)
-        tmpDF <- rbind(tmpDF, cRegionGroupDF)
+aware_usage_plot_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALSE) {
+    filtered_data <- filtered_data %>%
+        append_hover_text_to_data("AWR_NAME")
+
+    all_ctas <- filtered_data %>%
+        select(CountryTerritoryArea) %>%
+        distinct()
+    frameToSort <- filtered_data %>%
+        select(AWR, DID, PROP, CountryTerritoryArea) %>%
+        {
+            if (sort != "Alphabetical") filter(., AWR == sort) else .
+        } %>%
+        right_join(all_ctas) %>%
+        mutate(cta_formatted = gsub("^o", "O", CountryTerritoryArea)) %>%
+        replace_na(list(DID = 0, PROP = 0))
+
+    sortColumn <- {
+        if (sort == "Alphabetical") {
+            "cta_formatted"
+        } else if (sortByDID) {
+            "DID"
+        } else {
+            "PROP"
+        }
     }
 
-    # adding horizontal space inbetween legend, by adding spaces to data directly
-    tmpDF <- tmpDF %>% mutate(ROA_NAME = ifelse(ROA_NAME == "Rectal", ROA_NAME, addHorizontalSpacing(ROA_NAME)))
-    # set order of stacked bar chart
-    tmpDF$ROA_NAME <- factor(tmpDF$ROA_NAME, levels = c(addHorizontalSpacing(c("Oral", "Parenteral", "Inhalation")), "Rectal"))
-
-    # attach footnote letter to the country
-    tmpDF <- tmpDF %>%
-        left_join(fn_c, by = c("COUNTRY")) %>%
-        mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
+    reverseOrder <- sort != "Alphabetical"
 
     # set order of Y axis country
-    cta_order <- unique(tmpDF$CountryTerritoryAreaLabel)
-    names(cta_order) <- gsub("^o", "O", cta_order) # Handle 'occupied Palestinian territory...' case
-    cta_order <- cta_order[sort(names(cta_order), decreasing = TRUE)]
+    cta_order <-
+        frameToSort$CountryTerritoryArea[order(frameToSort[[sortColumn]])] %>%
+        unique() %>%
+        {
+            if (reverseOrder) rev(.) else .
+        }
 
-    tmpDF$CountryTerritoryAreaLabel <- factor(tmpDF$CountryTerritoryAreaLabel, levels = cta_order)
+    filtered_data$CountryTerritoryArea <- factor(filtered_data$CountryTerritoryArea, levels = cta_order)
+    filtered_data <- filtered_data %>% arrange(CountryTerritoryArea)
 
-    tmpDF <- tmpDF %>%
-        mutate(hovertext = getHoverTemplate(
-            CountryTerritoryArea,
-            paste0(
-                trimws(ROA_NAME), ": ", format(round(PROP, 2), nsmall = 2), "% of antibiotics use<br>",
-                "(", format(round(DID, 2), nsmall = 2), " DDD/1000 inh./day)"
-            )
-        ))
-    return(tmpDF)
+    return(filtered_data)
 }
 
-amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+aware_usage_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+
     TICK_FONTSIZE <- case_when(
         isDownload ~ P_DL_TICK_FONTSIZE,
         isPDF ~ P_PDF_TICK_FONTSIZE,
@@ -87,7 +71,7 @@ amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
         TRUE ~ P_AXES_TITLE_FONTSIZE
     )
 
-    legendPadding <- ifelse(hasLegend, 120, 0)
+    legendPadding <- ifelse(hasLegend, 120, 16)
     fn_loc <- -2.2 / length(unique(tmpDF$CountryTerritoryArea))
 
     graph_height <- 30 * (length(unique(tmpDF$CountryTerritoryArea)) + nrow(fn) + 2) + legendPadding
@@ -128,12 +112,14 @@ amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
         x_axis_gridcolor <- ifelse(x_axis_tickvals %% 20 == 0, "grey", "transparent")
     }
 
+    # Reverse order, as bars are plotted bottom-up
+    tmpDF <- tmpDF %>% arrange(desc(CountryTerritoryArea))
 
     fig <- plot_ly(tmpDF,
         x = if (showDIDPlot) ~DID else ~PROP,
         y = ~CountryTerritoryAreaLabel,
-        color = ~ROA_NAME,
-        colors = c("#89B9E1", "#869876", "#D37F58", "#DFDD79"),
+        color = ~AWR_NAME,
+        colors = c("#53AF32", "#FFCC00", "#E30614", "#9A9A9A"),
         type = "bar",
         orientation = "h",
         height = graph_height,
@@ -148,9 +134,11 @@ amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
             )
         )
     ) %>%
+        add_trace( # empty trace to force second xaxis to render
+            xaxis = "x2"
+        ) %>%
         layout(
             barmode = "stack",
-            # border around plot
             shapes = list(
                 list(
                     type = rect,
@@ -160,15 +148,32 @@ amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
                     y0 = 0,
                     y1 = 1,
                     line = list(
-                        color = "#818383",
+                        color = "#313333",
                         width = 1
                     ),
                     layer = "below"
-                )
+                ),
+                if (!showDIDPlot) {
+                    list(
+                        type = "line",
+                        y0 = 0,
+                        y1 = 1,
+                        yref = "paper",
+                        x0 = 70,
+                        x1 = 70,
+                        line = list(
+                            color = "black",
+                            width = 2
+                        ),
+                        layer = "below"
+                    )
+                }
             ),
             yaxis = list(
                 title = "",
                 fixedrange = TRUE,
+                categoryorder = "array",
+                categoryarray = ~CountryTerritoryArea,
                 tickfont = list(
                     size = TICK_FONTSIZE,
                     family = P_FONT_FAMILY
@@ -189,8 +194,20 @@ amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
                     size = TICK_FONTSIZE,
                     family = P_FONT_FAMILY
                 ),
+                fixedrange = TRUE,
+                showgrid = FALSE
+            ),
+            # Seperate xaxis for gridlines to prevent 70% line from being obscured
+            xaxis2 = list(
+                overlaying = "x",
+                zeroline = FALSE,
+                showticklabels = FALSE,
+                fixedrange = TRUE,
+                tickvals = if (showDIDPlot) x_axis_tickvals else x_axis_tickvals[-8], # Remove 70% line
+                tickmode = "array",
+                showgrid = TRUE,
                 gridcolor = x_axis_gridcolor,
-                fixedrange = TRUE
+                gridwidth = 1
             ),
             margin = list(
                 pad = 10,
@@ -206,14 +223,13 @@ amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
                 y = 1.02,
                 traceorder = "normal",
                 title = list(
-                    text = "    <b>Route of administration</b>",
+                    text = "    <b>AWaRe categories</b>",
                     font = list(
                         family = P_FONT_FAMILY
                     ),
                     side = "top"
                 )
             ),
-            # create footnote
             annotations = list(
                 text = getFootnoteAnnotations(fn),
                 yref = "paper",
@@ -224,8 +240,8 @@ amc_fig4_plot <- function(tmpDF, fn, showDIDPlot = FALSE, hasLegend = FALSE, isD
                 yanchor = "top",
                 align = "left",
                 font = list(
-                    size = TICK_FONTSIZE,
-                    family = P_FONT_FAMILY
+                    family = P_FONT_FAMILY,
+                    size = TICK_FONTSIZE
                 )
             ),
             bargap = 0.35

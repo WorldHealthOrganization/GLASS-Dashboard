@@ -1247,7 +1247,7 @@ resistance_antibiotics_box_plots <- function(region_data, country_data, sdg_path
 
     filters <- list(
         "Region" = selectedRegion,
-        "Infection syndrome" = names(g_specimen_lookup_with_sdg)[g_specimen_lookup_with_sdg == selectedSpecimen],
+        "Infection type" = names(g_specimen_lookup_with_sdg)[g_specimen_lookup_with_sdg == selectedSpecimen],
         "Bacterial pathogen" = setPathogenNameItalic(selectedPathogen)
     )
 

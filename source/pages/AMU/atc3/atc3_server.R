@@ -17,7 +17,7 @@
 
 amu_use_by_atc3_server <- function(id) {
     source("source/util/amu_utils.R")
-    source("source/pages/AMU/AMU_figs/AMU_fig3.R")
+    source("source/pages/AMU/atc3/usage_plot.R")
 
     moduleServer(id, function(input, output, session) {
         ns <- session$ns
@@ -37,10 +37,18 @@ amu_use_by_atc3_server <- function(id) {
 
         sort_options <- c("Alphabetical", atc_codes)
 
-        output$filters_bar <- renderUI({
-            generateFilterBar(ns, sort_options = sort_options)
+        observe({
+            updateSelectInput(
+                session,
+                "usage_plot-sort_select",
+                choices = sort_options,
+            )
         })
-        reactive_vals <- amu_filter_reactive_values(input, c(input$display_switch, input$sort_select))
+
+        output$filters_bar <- renderUI({
+            generateFilterBar(ns)
+        })
+        reactive_vals <- amu_filter_reactive_values(input)
 
         legendCategory <- c(
             "#EE30A7" = "Intestinal antiinfectives (A07AA)",
@@ -57,42 +65,57 @@ amu_use_by_atc3_server <- function(id) {
             "#650D0E" = "Agents against amoebiasis and other protozoal diseases (P01A)"
         )
 
-        fig3_data <- reactive({
-            fig_data <- amc_fig3_data(reactive_vals$country_filtered(), reactive_vals$data_filtered(), sort = input$sort_select, sortByDID = input$display_switch, reactive_vals$fn_titles(), reactive_vals$DS())
-            list("data" = fig_data, colors = names(legendCategory))
+        base_data <- reactive({
+            DATA_ATC3 <- reactive_vals$data_filtered() %>%
+                inner_join(reactive_vals$DS()) %>%
+                ungroup() %>%
+                filter(am_groups %like% "Antibacterials") %>%
+                mutate(ATC3 = substr(ATC5, 1, 4)) %>%
+                group_by(COUNTRY, YEAR) %>%
+                dplyr::mutate(TOTAL_DID = sum(DID)) %>%
+                ungroup() %>%
+                group_by(COUNTRY, YEAR, ATC3, TOTAL_DID) %>%
+                dplyr::summarise(DID = sum(DID)) %>%
+                ungroup() %>%
+                mutate(PROP = (100 * DID) / TOTAL_DID) %>%
+                left_join(atc_classification, by = c("ATC3" = "CODE")) %>%
+                select(-c(NAME, LEVEL)) %>%
+                inner_join(reactive_vals$country_filtered(), by = c("COUNTRY" = "Iso3")) %>%
+                left_join(atc_colors, by = c("ATC3" = "ATC")) %>%
+                select(COUNTRY, ATC3, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP) %>%
+                left_join(reactive_vals$fn_titles(), by = c("COUNTRY")) %>%
+                mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
+
+            DATA_ATC3
         })
 
-        output$amc_fig3 <- renderUI({
+
+        distribution_plot_server("distribution_plot", reactive_vals, base_data, "ATC_NAME", sort_col = "ATC3", is_compact = TRUE)
+        output[["distribution_plot-title"]] <- renderUI({
             req(reactive_vals$inputsReady())
-            validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
+            figure_title <- get_amu_plot_title(
+                base_data(),
+                "Fig. 1. Distribution of antibiotic use by subgroup (ATC3)",
+                input$year_select
+            )
 
-            legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
-            showDIDPlot <- input$display_switch
+            tags$span(figure_title)
+        })
 
+        output[["distribution_plot-footnotes"]] <- renderUI({
             div(
-                style = "display: flex; flex-wrap: wrap;",
-                div(
-                    class = "col-md-9",
-                    amc_fig3_plot(fig3_data(), blankFN, showDIDPlot)
-                ),
-                div(
-                    class = "col-md-3",
-                    legendElements
-                ),
-                div(
-                    class = "amc-plot-footer",
-                    fn_plot_html(reactive_vals$fn_text())
-                )
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
             )
         })
 
         # Download data
-        output$plot_amu_dl_data <- downloadHandler(
+        output[["distribution_plot-dl_data"]] <- downloadHandler(
             filename = function() {
-                return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".csv"))
+                return(paste0("data-amu_atc3", as.numeric(Sys.time()), ".csv"))
             },
             content = function(con) {
-                fig_dat <- fig3_data()$data
+                fig_dat <- base_data()
                 dat <- fig_dat %>%
                     select(
                         WHORegionName, COUNTRY, CountryTerritoryArea,
@@ -107,12 +130,106 @@ amu_use_by_atc3_server <- function(id) {
         )
 
         # Download image
-        output$plot_amu_dl_img <- downloadHandler(
+        output[["distribution_plot-dl_img"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_atc3-distribution_", as.numeric(Sys.time()), ".png"))
+            },
+            content = function(con) {
+                value_col <- ifelse(input[["distribution_plot-use_did"]], "DID", "PROP")
+                sort_col <- if (input[["distribution_plot-sort_select"]] == "Median") "Median" else "ATC3"
+
+                fig <- create_distribution_plot(
+                    base_data(),
+                    "ATC_NAME",
+                    value_col = value_col,
+                    sort_col = sort_col
+                )
+
+                filters <- list(
+                    "Region" = input$region_select,
+                    "Year" = input$year_select,
+                    "Income" = input$income_select
+                )
+
+                graph_height <- max(160, (80 * length(unique(base_data()$ATC3)))) + 30
+
+                g_getImageDownloader(fig, con,
+                    plotTitle = "Distribution of use of antibiotics by pharmacological subgroups (ATC3)",
+                    filters = filters, width = 1500, height = graph_height, fn = NULL, legend = c(), isBiggerText = TRUE, AmcFooter = TRUE, widthPadding = 30
+                )
+            }
+        )
+
+
+        usage_plot_data <- reactive({
+            sort <- input[["usage_plot-sort_select"]]
+            showDIDPlot <- input[["usage_plot-use_did"]]
+            fig_data <- atc3_usage_plot_data(base_data, sort = sort, sortByDID = showDIDPlot)
+            list("data" = fig_data, colors = names(legendCategory))
+        })
+
+        output[["usage_plot-title"]] <- renderUI({
+            req(reactive_vals$inputsReady())
+
+            figure_title <- get_amu_plot_title(
+                base_data(),
+                "Fig. 2. Antibiotic use by subgroup (ATC3)",
+                input$year_select
+            )
+
+            tags$span(figure_title)
+        })
+
+        output[["usage_plot-plot"]] <- renderPlotly({
+            req(reactive_vals$inputsReady())
+            validate(errorClass = "no-data-plot", need(reactive_vals$isData(), "No data for selected filters"))
+            showDIDPlot <- input[["usage_plot-use_did"]]
+
+            atc3_usage_plot(usage_plot_data(), blankFN, showDIDPlot)
+        })
+
+
+        output[["usage_plot-legend"]] <- renderUI({
+            tagList(
+                hr(),
+                generateHorizontalLegends(legendCategory, "Pharmacological subgroups", additionalTextStyle = "white-space: normal;", extraClass = "legend-full-width")
+            )
+        })
+
+        output[["usage_plot-footnotes"]] <- renderUI({
+            div(
+                class = "amc-plot-footer",
+                fn_plot_html(reactive_vals$fn_text(), display_mode = "OneLine")
+            )
+        })
+
+        # Download data
+        output[["usage_plot-dl_data"]] <- downloadHandler(
+            filename = function() {
+                return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".csv"))
+            },
+            content = function(con) {
+                fig_dat <- usage_plot_data()$data
+                dat <- fig_dat %>%
+                    select(
+                        WHORegionName, COUNTRY, CountryTerritoryArea,
+                        "footnotes" = fn_l, ATC3, ATC_NAME, DID, "Percentage (%)" = PROP
+                    ) %>%
+                    filter(!is.na(COUNTRY)) %>%
+                    mutate(footnotes = ifelse(is.na(footnotes), "", footnotes))
+
+                # Generate fn, filters and csv export
+                amc_data_dl_helper(con, dat, input, reactive_vals$fn_text())
+            }
+        )
+
+        # Download image
+        output[["usage_plot-dl_img"]] <- downloadHandler(
             filename = function() {
                 return(paste0("plot-amu_pharmacological-subgroup_", as.numeric(Sys.time()), ".png"))
             },
             content = function(con) {
-                fig <- amc_fig3_plot(fig3_data(), blankFN, input$display_switch, hasLegend = FALSE, isDownload = TRUE)
+                fig <- atc3_usage_plot(usage_plot_data(), blankFN, input[["usage_plot-use_did"]], hasLegend = FALSE, isDownload = TRUE)
 
                 filters <- list(
                     "Region" = input$region_select,
@@ -121,9 +238,9 @@ amu_use_by_atc3_server <- function(id) {
 
                 legendElements <- generateHorizontalLegends(legendCategory, "Pharmacological subgroups", legendWrap = TRUE)
 
-                graph_height <- 30 * length(unique((fig3_data()$data)$CountryTerritoryArea)) + 160
+                graph_height <- 30 * length(unique((usage_plot_data()$data)$CountryTerritoryArea)) + 200
 
-                includes_uk <- "GBR" %in% fig3_data()$data$COUNTRY
+                includes_uk <- "GBR" %in% usage_plot_data()$data$COUNTRY
                 footnote <- reactive_vals$fn_text() %>%
                     handle_img_uk_footnote_adjust(includes_uk)
 

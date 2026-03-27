@@ -681,6 +681,7 @@ header {
     color: var(--dark-blue);
 }
 
+.plot-controls .selectize-input.items.full.has-options.has-items,
 .filters-bar-inverted .selectize-input.items.full.has-options.has-items {
     color: var(--dark-blue);
     background-color: white;
@@ -690,10 +691,12 @@ header {
     padding-left: 0;
 }
 
+.plot-controls .selectize-control.single .selectize-input:after,
 .filters-bar-inverted .selectize-control.single .selectize-input:after {
     border-color: var(--dark-blue) transparent transparent transparent;
 }
 
+.plot-controls .selectize-control.single .selectize-input.dropdown-active:after,
 .filters-bar-inverted .selectize-control.single .selectize-input.dropdown-active:after {
     border-color: transparent transparent var(--dark-blue) transparent;
 }
@@ -1557,6 +1560,10 @@ fieldset:disabled .btn {
     padding: 10px 15px;
 }
 
+.cta-tabs.amc-nav-tabs .tabbable .nav-tabs li a {
+    max-width: unset;
+}
+
 .amc-nav-tabs .tabbable .nav-tabs li.active a {
     border-bottom: var(--border-large) solid var(--dark-blue);
     color: var(--dark-blue);
@@ -1871,6 +1878,7 @@ footer {
 .footer-container .footer-bottom .footer-legal {
     display: flex;
     align-self: end;
+    justify-content: flex-end;
 }
 
 .footer-legal>div {
@@ -1925,4 +1933,25 @@ footer {
 
 .pathogen-input .selectize-dropdown-content>div {
     padding: 3px 10px;
+}
+
+/* Tooltip ----------------------------------------------------*/
+
+.tooltip svg {
+  margin-right: 5px;
+}
+
+.custom-tooltip {
+  width: 300px;
+  background: transparent !important;
+}
+
+.custom-tooltip .tooltip-inner {
+  max-width: 300px;
+  background: #333333;
+  padding: 0.5em;
+}
+
+.custom-tooltip .tooltip-arrow {
+  display: none;
 }

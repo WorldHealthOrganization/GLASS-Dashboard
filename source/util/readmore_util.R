@@ -20,7 +20,7 @@ readmoreJSGeneration <- function(init_text, more_text, class_name) {
 
     link_class <- paste0(class_name, "showlink")
 
-    discriptionJS <- paste0('
+    descriptionJS <- paste0('
         $(document).ready(function() {
             // Configure/customize these variables.
             var descriptionMoretext = "Show more >";
@@ -50,5 +50,5 @@ readmoreJSGeneration <- function(init_text, more_text, class_name) {
         });
         ')
 
-    return(discriptionJS)
+    return(descriptionJS)
 }

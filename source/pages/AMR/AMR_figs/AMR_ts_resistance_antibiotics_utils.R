@@ -1,6 +1,5 @@
 # Code developed by Epi-interactive -----------------------------------------------------------
 
-
 # Code developed by Epi-interactive (www.epi-interactive.com)
 # CLIENT: WHO
 # PROJECT: GLASS Dashboard
@@ -15,35 +14,60 @@
 #  - any distribution of the software that is not conducted with approval from Epi-interactive.
 #  - disclosure of any source codes pertaining to the software to third parties not included in this agreement.
 
-
 # ---------------------------------------------------------------------------------------------
 
-
-
-ts_resistance_year_range <- 2018:2022
+ts_resistance_year_range <- 2018:2023
 
 
 # XMART data retrieval / processing ---------------------------------------
 
-
-xm_get_ts_resistance_antibiotics_data <- function(region, infsys, pathogen, antibiotic) {
+xm_get_ts_resistance_antibiotics_data <- function(
+    region,
+    infsys,
+    pathogen,
+    antibiotic
+) {
     ind_grp <- "AMR_RESISTANCE_ANTIBIOTIC_TIME"
 
     # columns to retrieve from the relay table
     columns <- c(
-        "IND_CODE", "DIM_TIME",
+        "IND_CODE",
+        "DIM_TIME",
         "DIM_GEO_CODE_ISO3",
-        "DIM_GEO_CODE_M49", "VALUE_NUMERIC"
+        "DIM_GEO_CODE_M49",
+        "VALUE_NUMERIC"
     )
 
     # filter values
-    ind_grp_filter <- sprintf("IND_GRP_CODE in ('%s')", paste(ind_grp, collapse = "','"))
-    infsys_filter <- sprintf("DIM_MEMBER_1_CODE in ('%s')", paste(infsys, collapse = "','"))
-    pathogen_filter <- sprintf("DIM_MEMBER_2_CODE in ('%s')", paste(pathogen, collapse = "','"))
-    antibiotic_filter <- sprintf("DIM_MEMBER_3_CODE in ('%s')", paste(antibiotic, collapse = "','"))
-    years_filter <- sprintf("DIM_TIME in ('%s')", paste(ts_resistance_year_range, collapse = "','"))
+    ind_grp_filter <- sprintf(
+        "IND_GRP_CODE in ('%s')",
+        paste(ind_grp, collapse = "','")
+    )
+    infsys_filter <- sprintf(
+        "DIM_MEMBER_1_CODE in ('%s')",
+        paste(infsys, collapse = "','")
+    )
+    pathogen_filter <- sprintf(
+        "DIM_MEMBER_2_CODE in ('%s')",
+        paste(pathogen, collapse = "','")
+    )
+    antibiotic_filter <- sprintf(
+        "DIM_MEMBER_3_CODE in ('%s')",
+        paste(antibiotic, collapse = "','")
+    )
+    years_filter <- sprintf(
+        "DIM_TIME in ('%s')",
+        paste(ts_resistance_year_range, collapse = "','")
+    )
 
-    filter <- paste(ind_grp_filter, infsys_filter, pathogen_filter, antibiotic_filter, years_filter, sep = " and ")
+    filter <- paste(
+        ind_grp_filter,
+        infsys_filter,
+        pathogen_filter,
+        antibiotic_filter,
+        years_filter,
+        sep = " and "
+    )
 
     # if the region is not '001' (global region) then get the country M49 codes and join them to the region level data
     # otherwise we will just not filter by M49 whatsoever
@@ -54,23 +78,26 @@ xm_get_ts_resistance_antibiotics_data <- function(region, infsys, pathogen, anti
 
         regions <- c(region, countries)
 
-        region_filter <- sprintf("and DIM_GEO_CODE_M49 in ('%s')", paste(regions, sep = "','", collapse = "','"))
+        region_filter <- sprintf(
+            "and DIM_GEO_CODE_M49 in ('%s')",
+            paste(regions, sep = "','", collapse = "','")
+        )
         filter <- paste(filter, region_filter, sep = " ")
     } else {
-        region_excl_filter <- sprintf("and DIM_GEO_CODE_M49 in ('%s') eq false", paste(g_glassRegions[g_glassRegions != region], collapse = "','"))
+        region_excl_filter <- sprintf(
+            "and DIM_GEO_CODE_M49 in ('%s') eq false",
+            paste(g_glassRegions[g_glassRegions != region], collapse = "','")
+        )
         filter <- paste(filter, region_excl_filter, sep = " ")
     }
 
     # construct the API query URL
     url <- XMART_REMOTE_URL(filters = filter, columns = columns, format = "csv")
-
     # Get the data from the API
     xm_data <- xm_retrieve_data_from_URL(url)
 
     return(xm_data)
 }
-
-
 
 xm_process_ts_resistance_antibiotics_data <- function(xm_data, type = "CTA", year_range = ts_resistance_year_range) {
     xm_processed_data <- xm_data

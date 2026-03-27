@@ -80,7 +80,7 @@ amu_country_data_server <- function(id) {
                 "reported AMU data for ",
                 tags$strong(input$year_select),
                 tags$br(), tags$br(),
-                "Comprehensive CTA profiles for AMU are accessible in the ", tags$a(href = "#!/cta-profiles", "CTA profiles section."),
+                "Comprehensive CTA profiles for AMU are accessible in the ", tags$a(href = "#!/cta-profiles", class='page-header-links', "CTA profiles section."),
             )
         })
 
@@ -93,7 +93,7 @@ amu_country_data_server <- function(id) {
             },
             content = function(con) {
                 fig <- amu_map(max(filter_years), input$region_select, isDtDl = FALSE)
-                g_whomapImageDownloader(fig, whoLegends = NULL, plotTitle = "Global AMU Map", filters = NULL, con, width = 1000, height = 600, isAMC = TRUE, AmcFooter = TRUE)
+                g_whomapImageDownloader(fig, whoLegends = NULL, plotTitle = "Global AMU Map", filters = NULL, con, width = 1000, height = 600, isAMC = TRUE)
             }
         )
 

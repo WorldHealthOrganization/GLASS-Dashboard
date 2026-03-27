@@ -52,7 +52,8 @@ xm_get_cta_reported_data <- function(region) {
     url <- XMART_REMOTE_URL(filters = filter, columns = columns, format = "csv")
 
     # Get the data from the API
-    xm_data <- xm_retrieve_data_from_URL(url)
+    xm_data <- xm_retrieve_data_from_URL(url) %>%
+        dplyr::filter(!is.na(VALUE_NUMERIC))
 
     return(xm_data)
 }
@@ -115,7 +116,6 @@ xm_process_cta_reported_data <- function(xm_data, mapping = "BCI") {
 
 # Chart creation functions ------------------------------------------------
 
-
 #' @title amr_cta_reported_chart
 #'
 #' @description Orchestration function for creating amr cta reported charts
@@ -132,8 +132,17 @@ xm_process_cta_reported_data <- function(xm_data, mapping = "BCI") {
 #'
 #' @return A plotly object containing the cta reported chart(s)
 
-amr_cta_reported_chart <- function(base_data, regionSelected, windowWidth = NULL, download = FALSE, con = NULL,
-                                   legendCategory = NULL, dlTitle = "", print = FALSE, isPDF = FALSE) {
+amr_cta_reported_chart <- function(
+    base_data,
+    regionSelected,
+    windowWidth = NULL,
+    download = FALSE,
+    con = NULL,
+    legendCategory = NULL,
+    dlTitle = "",
+    print = FALSE,
+    isPDF = FALSE
+) {
     req(windowWidth)
 
     # set window size specific values for plot features
@@ -176,9 +185,11 @@ amr_cta_reported_chart <- function(base_data, regionSelected, windowWidth = NULL
         )
     )
 
-
     # set the number of countries as the max of the "Total" columns in the two dataframes
-    number_of_countries <- max(c(max(reportedBCI_graph_data$Total), max(bciFor80_graph_data$Total)))
+    number_of_countries <- max(c(
+        max(reportedBCI_graph_data$Total),
+        max(bciFor80_graph_data$Total)
+    ))
 
     # Create charts for BCI and AST data
     graph_reportedBCI <- get_cta_reported_chart(
@@ -190,7 +201,8 @@ amr_cta_reported_chart <- function(base_data, regionSelected, windowWidth = NULL
         isPDF = isPDF
     )
 
-    graph_reportedBCI <- attachCTAReportedAnnotations(graph_reportedBCI,
+    graph_reportedBCI <- attachCTAReportedAnnotations(
+        graph_reportedBCI,
         number_of_countries,
         graphTitle = "Reported bacteriologically confirmed infections (BCIs)",
         titleOffset,
@@ -208,7 +220,8 @@ amr_cta_reported_chart <- function(base_data, regionSelected, windowWidth = NULL
         isPDF = isPDF
     )
 
-    graph_astForBci80 <- attachCTAReportedAnnotations(graph_astForBci80,
+    graph_astForBci80 <- attachCTAReportedAnnotations(
+        graph_astForBci80,
         number_of_countries,
         graphTitle = "Reported AST for \u226580% of bacteriologically confirmed infections (BCIs)",
         titleOffset,
@@ -218,15 +231,16 @@ amr_cta_reported_chart <- function(base_data, regionSelected, windowWidth = NULL
         isPDF = isPDF
     )
 
-
     if (download) {
         legendElements <- generateHorizontalLegends(legendCategory)
-        graph_reportedBCI <- graph_reportedBCI %>% layout(
-            margin = list(t = 45)
-        )
-        graph_astForBci80 <- graph_astForBci80 %>% layout(
-            margin = list(t = 45)
-        )
+        graph_reportedBCI <- graph_reportedBCI %>%
+            layout(
+                margin = list(t = 45)
+            )
+        graph_astForBci80 <- graph_astForBci80 %>%
+            layout(
+                margin = list(t = 45)
+            )
 
         plotList <- list(
             "Reported bacteriologically confirmed infection (BCIs)" = graph_reportedBCI,
@@ -240,7 +254,6 @@ amr_cta_reported_chart <- function(base_data, regionSelected, windowWidth = NULL
         )
         filtersList <- rep(filters, length(plotList))
 
-
         res <- g_getMultiImageZipDownloader(
             plotList = plotList,
             file = con,
@@ -252,8 +265,11 @@ amr_cta_reported_chart <- function(base_data, regionSelected, windowWidth = NULL
             marginBottom = 30
         )
     } else {
-        res <- subplot(graph_reportedBCI, graph_astForBci80,
-            nrows = 2, margin = c(0, 0, subplotMargin, subplotMargin),
+        res <- subplot(
+            graph_reportedBCI,
+            graph_astForBci80,
+            nrows = 2,
+            margin = c(0, 0, subplotMargin, subplotMargin),
             titleY = TRUE
         ) %>%
             plotly::layout(

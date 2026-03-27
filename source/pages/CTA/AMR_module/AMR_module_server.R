@@ -62,22 +62,43 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         resistanceDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen, input[["resistance-individual-macrobial-pathogen-select"]])
             cPathogen <- input[["resistance-individual-macrobial-pathogen-select"]]
-            getResistanceXMartData(cta_select(), reactiveData$cSpecimen, cPathogen)
+            yearSelected <- input[["resistance_individual_year"]]
+            getResistanceXMartData(
+                cta_select(),
+                reactiveData$cSpecimen,
+                cPathogen,
+                year = yearSelected
+            )
         })
 
         frequencyPathogenDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen)
-            getFrequencyPathogenXMartData(cta_select(), reactiveData$cSpecimen)
+            yearSelected <- input[["freq_bci_year"]]
+            getFrequencyPathogenXMartData(
+                cta_select(),
+                reactiveData$cSpecimen,
+                year = yearSelected
+            )
         })
 
         frequencyResistantDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen)
-            getFrequencyResistantXMartData(cta_select(), reactiveData$cSpecimen)
+            yearSelected <- input[["freq_bci_year"]]
+            getFrequencyResistantXMartData(
+                cta_select(),
+                reactiveData$cSpecimen,
+                year = yearSelected
+            )
         })
 
         frequencyDemographicsDF <- reactive({
             req(is_active_tab(), cta_select(), reactiveData$cSpecimen)
-            getFrequencyDemographicsXMartData(cta_select(), reactiveData$cSpecimen)
+            yearSelected <- input[["freq_bci_demo_year"]]
+            getFrequencyDemographicsXMartData(
+                cta_select(),
+                reactiveData$cSpecimen,
+                year = yearSelected
+            )
         })
 
         # UI Component ------------------------------------------------------------
@@ -130,7 +151,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             )
         }
 
-        getResistanceAntimicrobialSection <- function(specimen, pathogenName, isPDF = FALSE, year = 2022) {
+        getResistanceAntimicrobialSection <- function(
+            specimen,
+            pathogenName,
+            isPDF = FALSE,
+            year = 2022
+        ) {
             xm_data <- resistanceDF()
 
             fn_pathogen_name <- case_when(
@@ -148,15 +174,19 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             )
 
             tableFootnote_style <- sprintf(
-                "margin-top: %spx; margin-right: 30px; text-align: justify; %s", ifelse(isPDF, 5, 15),
+                "margin-top: %spx; margin-right: 30px; text-align: justify; %s",
+                ifelse(isPDF, 5, 15),
                 ifelse(isPDF, "margin-bottom: 5px;", "")
             )
 
             # Prevent double '..' from pathogen name abbreviations
             if (str_ends(tableFootnote, fixed(".."))) {
-                tableFootnote <- substr(tableFootnote, 1, nchar(tableFootnote) - 1)
+                tableFootnote <- substr(
+                    tableFootnote,
+                    1,
+                    nchar(tableFootnote) - 1
+                )
             }
-
 
             plotTitle <- sprintf(
                 "Percentage resistance to antibiotics under surveillance in %s %s BCIs",
@@ -164,7 +194,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 tolower(names(g_specimen_lookup[g_specimen_lookup == specimen]))
             )
 
-            if (is.null(xm_data) || nrow(xm_data) == 0 || all(is.na(xm_data$InterpretableAST))) {
+            if (
+                is.null(xm_data) ||
+                    nrow(xm_data) == 0 ||
+                    all(is.na(xm_data$InterpretableAST))
+            ) {
                 if (isPDF) {
                     return(NULL)
                 }
@@ -182,14 +216,26 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         class = "d-flex flex-wrap",
                         div(
                             class = "col-6 ",
-                            getDemographicsAgegroupTable(xm_data, specimen, pathogenName, isPDF = isPDF),
+                            getDemographicsAgegroupTable(
+                                xm_data,
+                                specimen,
+                                pathogenName,
+                                isPDF = isPDF
+                            ),
                             if (!is.null(tableFootnote)) {
-                                div(style = tableFootnote_style, HTML(tableFootnote))
+                                div(
+                                    style = tableFootnote_style,
+                                    HTML(tableFootnote)
+                                )
                             }
                         ),
                         div(
                             class = "col-6 page-break",
-                            getDemographicsAgegroupPlotSection(xm_data, plotTitle = plotTitle, isPDF = isPDF)
+                            getDemographicsAgegroupPlotSection(
+                                xm_data,
+                                plotTitle = plotTitle,
+                                isPDF = isPDF
+                            )
                         )
                     )
                 )
@@ -204,15 +250,21 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             )
         }
 
-        getFrequencySection <- function(specimen, isPDF = FALSE) {
+        getFrequencySection <- function(
+            specimen,
+            isPDF = FALSE,
+            year = max(g_yearRange)
+        ) {
             pathogen_data <- frequencyPathogenDF()
             resistant_data <- frequencyResistantDF()
 
             if (!is.null(pathogen_data)) {
-                pathogen_data <- pathogen_data %>% filter(InterpretableAST >= 10)
+                pathogen_data <- pathogen_data %>%
+                    filter(InterpretableAST >= 10)
             }
             if (!is.null(resistant_data)) {
-                resistant_data <- resistant_data %>% filter(InterpretableAST >= 10)
+                resistant_data <- resistant_data %>%
+                    filter(InterpretableAST >= 10)
             }
 
             if (
@@ -228,17 +280,34 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 )
             }
 
-            specimenName <- tolower(names(g_specimen_lookup[g_specimen_lookup == specimen]))
+            specimenName <- tolower(names(g_specimen_lookup[
+                g_specimen_lookup == specimen
+            ]))
 
-            unique_pathogens <- unique(c(pathogen_data$PathogenName, resistant_data$PathogenName))
+            unique_pathogens <- unique(c(
+                pathogen_data$PathogenName,
+                resistant_data$PathogenName
+            ))
             if (length(unique_pathogens) == 1) {
                 specimenName <- setPathogenNameItalic_V(unique_pathogens)
-                frequencyPathogenPlotTitle <- sprintf("Frequency of %s BCIs per 100 000 tested patients", specimenName)
-                frequencyResistantPlotTitle <- sprintf("Frequency of drug-resistant %s BCIs per 100 000 tested patients", specimenName)
+                frequencyPathogenPlotTitle <- sprintf(
+                    "Frequency of %s BCIs per 100 000 tested patients",
+                    specimenName
+                )
+                frequencyResistantPlotTitle <- sprintf(
+                    "Frequency of drug-resistant %s BCIs per 100 000 tested patients",
+                    specimenName
+                )
                 showPathogenFootnote <- FALSE
             } else {
-                frequencyPathogenPlotTitle <- sprintf("Frequency of %s BCIs due to bacterial pathogens under surveillance per 100 000 tested patients", specimenName)
-                frequencyResistantPlotTitle <- sprintf("Frequency of drug-resistant %s BCIs due to bacterial pathogens under surveillance per 100 000 tested patients", specimenName)
+                frequencyPathogenPlotTitle <- sprintf(
+                    "Frequency of %s BCIs due to bacterial pathogens under surveillance per 100 000 tested patients",
+                    specimenName
+                )
+                frequencyResistantPlotTitle <- sprintf(
+                    "Frequency of drug-resistant %s BCIs due to bacterial pathogens under surveillance per 100 000 tested patients",
+                    specimenName
+                )
                 showPathogenFootnote <- TRUE
             }
 
@@ -256,7 +325,13 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                                 class = "subsection-header",
                                 HTML(frequencyPathogenPlotTitle)
                             ),
-                            getFrequencyPathogenPlotSection(pathogen_data, specimenName, reactiveData, showPathogenFootnote, isPDF = isPDF)
+                            getFrequencyPathogenPlotSection(
+                                pathogen_data,
+                                specimenName,
+                                reactiveData,
+                                showPathogenFootnote,
+                                isPDF = isPDF
+                            )
                         ),
                     ),
                     div(
@@ -267,7 +342,13 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                                 class = "subsection-header",
                                 HTML(frequencyResistantPlotTitle)
                             ),
-                            getFrequencyResistantPlotSection(resistant_data, specimenName, reactiveData, showPathogenFootnote, isPDF = isPDF)
+                            getFrequencyResistantPlotSection(
+                                resistant_data,
+                                specimenName,
+                                reactiveData,
+                                showPathogenFootnote,
+                                isPDF = isPDF
+                            )
                         )
                     )
                 )
@@ -331,17 +412,30 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             )
         }
 
-        getFrequencyDemographicOriginSection <- function(specimen, isSDG = FALSE, isPDF = FALSE, year = 2021) {
+        getFrequencyDemographicOriginSection <- function(
+            specimen,
+            isSDG = FALSE,
+            isPDF = FALSE,
+            year = NULL
+        ) {
             if (is.null(year)) {
                 year <- max(g_yearRange)
             }
 
-            specimenName <- names(g_specimen_lookup[g_specimen_lookup == specimen])
+            specimenName <- names(g_specimen_lookup[
+                g_specimen_lookup == specimen
+            ])
 
             if (isSDG) {
-                plotTitle <- sprintf("Frequency of %s BCIs due to Sustainable Development Goals (SDG) AMR Indicators per 100 000 tested patients, disaggregated by age, sex and infection origin", tolower(specimenName))
+                plotTitle <- sprintf(
+                    "Frequency of %s BCIs due to Sustainable Development Goals (SDG) AMR Indicators per 100 000 tested patients, disaggregated by age, sex and infection origin",
+                    tolower(specimenName)
+                )
             } else {
-                plotTitle <- sprintf("Frequency of selected drug resistant %s BCIs per 100 000 tested patients, disaggregated by age, sex and infection origin", tolower(specimenName))
+                plotTitle <- sprintf(
+                    "Frequency of selected drug resistant %s BCIs per 100 000 tested patients, disaggregated by age, sex and infection origin",
+                    tolower(specimenName)
+                )
             }
 
             df <- frequencyDemographicsDF() %>%
@@ -351,7 +445,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 df <- df %>% filter(origin %in% c("CO", "HO"))
             }
 
-            if (is.null(df) || nrow(df) == 0 || all(is.na(df$NumSampledPatients))) {
+            if (
+                is.null(df) ||
+                    nrow(df) == 0 ||
+                    all(is.na(df$NumSampledPatients))
+            ) {
                 if (isPDF) {
                     return(NULL)
                 }
@@ -374,53 +472,96 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 # Tracking for pagebreaks
                 if (isPDF) {
                     pgBreakGroup <- df %>%
-                        filter(Specimen == specimen, PathogenName %in% availablePathogen) %>%
+                        filter(
+                            Specimen == specimen,
+                            PathogenName %in% availablePathogen
+                        ) %>%
                         select(PathogenName, AntibioticGroup) %>%
                         distinct() %>%
                         arrange(PathogenName, AntibioticGroup) %>%
                         mutate(isPageBreak = (row_number()) %% 3 == 2) # Breaks into groups of 3 (first group of size 2)
                 }
 
-                demographicPlots <- lapply(availablePathogen, function(cPathogen) {
-                    availableAntibiotic <- df %>%
-                        filter(Specimen == specimen, PathogenName == cPathogen) %>%
-                        select(AntibioticGroup) %>%
-                        distinct() %>%
-                        unlist() %>%
-                        sort()
+                demographicPlots <- lapply(
+                    availablePathogen,
+                    function(cPathogen) {
+                        availableAntibiotic <- df %>%
+                            filter(
+                                Specimen == specimen,
+                                PathogenName == cPathogen
+                            ) %>%
+                            select(AntibioticGroup) %>%
+                            distinct() %>%
+                            unlist() %>%
+                            sort()
 
-                    if (length(availableAntibiotic) > 0) {
-                        demographicPlot <- lapply(seq_along(availableAntibiotic), function(antibioticIdx) {
-                            # Tracking for pagebreaks
-                            isPageBreak <- ifelse(isPDF, no = FALSE,
-                                yes = filter(pgBreakGroup, PathogenName == cPathogen, AntibioticGroup == availableAntibiotic[antibioticIdx])$isPageBreak
+                        if (length(availableAntibiotic) > 0) {
+                            demographicPlot <- lapply(
+                                seq_along(availableAntibiotic),
+                                function(antibioticIdx) {
+                                    # Tracking for pagebreaks
+                                    isPageBreak <- ifelse(
+                                        isPDF,
+                                        no = FALSE,
+                                        yes = filter(
+                                            pgBreakGroup,
+                                            PathogenName == cPathogen,
+                                            AntibioticGroup ==
+                                                availableAntibiotic[
+                                                    antibioticIdx
+                                                ]
+                                        )$isPageBreak
+                                    )
+
+                                    div_style <- sprintf(
+                                        "margin-bottom: %spx;",
+                                        ifelse(isPDF, 15, 45)
+                                    )
+                                    if (isPageBreak) {
+                                        div_style <- paste0(
+                                            div_style,
+                                            "page-break-after: always;"
+                                        )
+                                    }
+
+                                    div_class <- sprintf(
+                                        "col-6 d-flex flex-column justify-content-between %s",
+                                        ""
+                                    )
+
+                                    cAntibiotic <- availableAntibiotic[
+                                        antibioticIdx
+                                    ]
+                                    div(
+                                        class = div_class,
+                                        style = div_style,
+                                        getFrequencyDemographicsPlotSection(
+                                            df,
+                                            specimen,
+                                            cPathogen,
+                                            cAntibiotic,
+                                            isSDG,
+                                            isPDF = isPDF
+                                        ),
+                                        div(
+                                            class = "demographics-footnote report-footnote small-fn",
+                                            style = "margin-top: 5px; text-align: justify;",
+                                            "Frequency observations per 100,000 tested patients based on < 10 BCIs with AST, are excluded from the plots."
+                                        )
+                                    )
+                                }
                             )
-
-                            div_style <- sprintf("margin-bottom: %spx;", ifelse(isPDF, 15, 45))
-                            if (isPageBreak) {
-                                div_style <- paste0(div_style, "page-break-after: always;")
-                            }
-
-                            div_class <- sprintf("col-6 d-flex flex-column justify-content-between %s", "")
-
-
-                            cAntibiotic <- availableAntibiotic[antibioticIdx]
-                            div(
-                                class = div_class, style = div_style,
-                                getFrequencyDemographicsPlotSection(df, specimen, cPathogen, cAntibiotic, isSDG, isPDF = isPDF),
-                                div(
-                                    class = "demographics-footnote report-footnote small-fn", style = "margin-top: 5px; text-align: justify;",
-                                    "Frequency observations per 100,000 tested patients based on < 10 BCIs with AST, are excluded from the plots."
-                                )
-                            )
-                        })
+                        }
                     }
-                })
+                )
 
                 if (any(demographicsHasData)) {
                     plotContent <- tagList(
                         div(
-                            style = sprintf("margin-bottom: %spx", ifelse(isPDF, 5, 15)),
+                            style = sprintf(
+                                "margin-bottom: %spx",
+                                ifelse(isPDF, 5, 15)
+                            ),
                             genderLegend
                         ),
                         div(
@@ -439,14 +580,14 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 }
             }
 
-
             padding_height <- ifelse(isPDF, "", "height: 60px")
 
             tagList(
                 div(
                     class = "d-flex flex-column ", # page-break
                     div(
-                        class = "subsection-header d-flex align-items-end", style = padding_height,
+                        class = "subsection-header d-flex align-items-end",
+                        style = padding_height,
                         plotTitle
                     ),
                     plotContent
@@ -458,7 +599,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRBloodUI <- function() {
             reactiveData$cSpecimen <- "BLOOD"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
+
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -467,11 +613,14 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 )
             }
 
-
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",
@@ -482,23 +631,34 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
-                            HTML("Time series showing percentage resistance to third-generation cephalosporins in <i>Escherichia coli</i> and methicillin resistance in <i>Staphylococcus aureus</i> bloodstream BCIs.")
+                            class = "col-md-8",
+                            style = "text-align: justify",
+                            HTML(
+                                "Time series showing percentage resistance to third-generation cephalosporins in <i>Escherichia coli</i> and methicillin resistance in <i>Staphylococcus aureus</i> bloodstream BCIs."
+                            )
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-sdg-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-sdg-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-sdg-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-sdg-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
@@ -506,16 +666,30 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 ),
                 div(
                     class = "section",
-                    getSDGIndicatorSection(reactiveData$cSpecimen, "Escherichia coli", "Third-generation cephalosporins",
-                        tableFootnote = HTML("<p>The table shows AST coverage for third-generation cephalosporins in <i>E. coli</i> overall, and the distribution of BCIs with AST by patient age group. Testing coverage is calculated by taking the maximum number of BCIs with AST results for any of the third-generation cephalosporins under surveillance. Percentages displayed in the \"total\" column, are calculated as the number of BCIs with AST results each year out of the total BCIs due to <i>E. coli</i> in the same year. Total BCIs with AST include observations where the age of the patient is unknown.</p>"),
-                        chartFootnote = HTML("<p>Resistance to third-generation cephalosporins is calculated by taking the maximum resistance value identified from individual antibiotics, where more than one antibiotic was tested. The denominator of the resistance percentage calculation may thus differ from the number displayed in the testing coverage table.</p><p>Percentages are calculated considering total BCIs with AST for the relevant antibiotic/s. Observations based on < 10 BCIs with AST, are excluded from the plot (not shown).</p>")
+                    getSDGIndicatorSection(
+                        reactiveData$cSpecimen,
+                        "Escherichia coli",
+                        "Third-generation cephalosporins",
+                        tableFootnote = HTML(
+                            "<p>The table shows AST coverage for third-generation cephalosporins in <i>E. coli</i> overall, and the distribution of BCIs with AST by patient age group. Testing coverage is calculated by taking the maximum number of BCIs with AST results for any of the third-generation cephalosporins under surveillance. Percentages displayed in the \"total\" column, are calculated as the number of BCIs with AST results each year out of the total BCIs due to <i>E. coli</i> in the same year. Total BCIs with AST include observations where the age of the patient is unknown.</p>"
+                        ),
+                        chartFootnote = HTML(
+                            "<p>Resistance to third-generation cephalosporins is calculated by taking the maximum resistance value identified from individual antibiotics, where more than one antibiotic was tested. The denominator of the resistance percentage calculation may thus differ from the number displayed in the testing coverage table.</p><p>Percentages are calculated considering total BCIs with AST for the relevant antibiotic/s. Observations based on < 10 BCIs with AST, are excluded from the plot (not shown).</p>"
+                        )
                     )
                 ),
                 div(
                     class = "section",
-                    getSDGIndicatorSection(reactiveData$cSpecimen, "Staphylococcus aureus", "Methicillin",
-                        tableFootnote = HTML("<p>The table shows AST coverage for methicillin-resistance in <i>S. aureus</i> overall, and the distribution of BCIs with AST by patient age group. Testing coverage is calculated by taking the maximum number of BCIs with AST results for oxacillin and/or second-generation cephalosporins (that is, cefoxitin). Percentages displayed in the \"total\" column, are calculated as the number of BCIs with AST results each year out of the total BCIs due to <i>S. aureus</i> in the same year. Total BCIs with AST include observations where the age of the patient is unknown.</p>"),
-                        chartFootnote = HTML("<p>Methicillin-resistance in <i>S. aureus</i> has been calculated by considering AST results for both oxacillin and/or cefoxitin and by taking the maximum resistance value where both antibiotics were tested. The denominator of the resistance percentage calculation may thus differ from the number displayed in the testing coverage table.</p><p>Percentages are calculated considering total BCIs with AST for the relevant antibiotic/s. Observations based on < 10 BCIs with AST, are excluded from the plot (not shown).</p>")
+                    getSDGIndicatorSection(
+                        reactiveData$cSpecimen,
+                        "Staphylococcus aureus",
+                        "Methicillin",
+                        tableFootnote = HTML(
+                            "<p>The table shows AST coverage for methicillin-resistance in <i>S. aureus</i> overall, and the distribution of BCIs with AST by patient age group. Testing coverage is calculated by taking the maximum number of BCIs with AST results for oxacillin and/or second-generation cephalosporins (that is, cefoxitin). Percentages displayed in the \"total\" column, are calculated as the number of BCIs with AST results each year out of the total BCIs due to <i>S. aureus</i> in the same year. Total BCIs with AST include observations where the age of the patient is unknown.</p>"
+                        ),
+                        chartFootnote = HTML(
+                            "<p>Methicillin-resistance in <i>S. aureus</i> has been calculated by considering AST results for both oxacillin and/or cefoxitin and by taking the maximum resistance value where both antibiotics were tested. The denominator of the resistance percentage calculation may thus differ from the number displayed in the testing coverage table.</p><p>Percentages are calculated considering total BCIs with AST for the relevant antibiotic/s. Observations based on < 10 BCIs with AST, are excluded from the plot (not shown).</p>"
+                        )
                     )
                 ),
                 div(
@@ -527,23 +701,32 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
+                            class = "col-md-8",
+                            style = "text-align: justify",
                             "Percentage resistance to individual antibiotics in bacteriologically confirmed bloodstream infections due to bacterial pathogens under surveillance in selected year."
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-resistance-individual-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-resistance-individual-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
@@ -552,7 +735,18 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         class = "amr-filter d-flex flex-wrap",
                         div(
                             class = "me-5 d-flex",
-                            selectizeInput(ns("resistance-individual-macrobial-pathogen-select"),
+                            selectizeInput(
+                                ns("resistance_individual_year"),
+                                label = "Year",
+                                choices = max(g_yearRange):2022
+                            ) %>%
+                                tagAppendAttributes(
+                                    style = 'padding-right: 40px;'
+                                ),
+                            selectizeInput(
+                                ns(
+                                    "resistance-individual-macrobial-pathogen-select"
+                                ),
                                 label = "Pathogen",
                                 choices = c(
                                     "Acinetobacter spp.",
@@ -569,7 +763,10 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 ),
                 div(
                     class = "section-container",
-                    uiOutput(ns("resistance-individual-macrobial-group-section")) |> g_Spinner()
+                    uiOutput(ns(
+                        "resistance-individual-macrobial-group-section"
+                    )) |>
+                        g_Spinner()
                 ),
                 div(
                     class = "section",
@@ -580,26 +777,46 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
+                            class = "col-md-8",
+                            style = "text-align: justify",
                             "Frequency of drug-resistant bacteriologically confirmed bloodstream infections per 100 000 tested patients, for bacterial pathogens under surveillance."
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
+                    ),
+                    div(
+                        class = "amr-filter d-flex flex-wrap",
+                        selectizeInput(
+                            ns("freq_bci_year"),
+                            label = "Year",
+                            choices = max(g_yearRange):2022
+                        ) %>%
+                            tagAppendAttributes(
+                                style = 'padding-right: 40px;'
+                            )
                     )
                 ),
                 div(
@@ -615,7 +832,8 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
+                            class = "col-md-8",
+                            style = "text-align: justify",
                             HTML(paste0(
                                 "Frequency of selected drug-resistant bacteriologically confirmed bloodstream infections per 100,000 tested patients, disaggregated by patients' age, sex, and reported infection origin.<br>
                              Frequency plots are only shown for drug-resistant pathogen combinations where \u2265 10 BCIs with AST are available for >40% of 22 age-gender groups.  Plots are only shown if this standard is met for either BCIs of community or hospital origin.
@@ -624,21 +842,40 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-freq-demographic-origin-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-freq-demographic-origin-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-freq-demographic-origin-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-freq-demographic-origin-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
+                    ),
+                    div(
+                        class = "amr-filter d-flex flex-wrap",
+                        selectizeInput(
+                            ns("freq_bci_demo_year"),
+                            label = "Year",
+                            choices = max(g_yearRange):2022
+                        ) %>%
+                            tagAppendAttributes(
+                                style = 'padding-right: 40px;'
+                            )
                     )
                 ),
                 div(
@@ -655,7 +892,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRStoolUI <- function() {
             reactiveData$cSpecimen <- "STOOL"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
+
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -667,7 +909,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",
@@ -678,23 +924,32 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
+                            class = "col-md-8",
+                            style = "text-align: justify",
                             "Percentage resistance to individual antibiotics in bacteriologically confirmed gastrointestinal infections due to bacterial pathogens under surveillance in selected year."
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-resistance-individual-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download Image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download Image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-resistance-individual-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
@@ -703,7 +958,18 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         class = "amr-filter d-flex flex-wrap",
                         div(
                             class = "me-5 d-flex",
-                            selectizeInput(ns("resistance-individual-macrobial-pathogen-select"),
+                            selectizeInput(
+                                ns("resistance_individual_year"),
+                                label = "Year",
+                                choices = max(g_yearRange):2022
+                            ) %>%
+                                tagAppendAttributes(
+                                    style = 'padding-right: 40px;'
+                                ),
+                            selectizeInput(
+                                ns(
+                                    "resistance-individual-macrobial-pathogen-select"
+                                ),
                                 label = "Pathogen",
                                 choices = c(
                                     "Salmonella spp.",
@@ -717,7 +983,10 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 ),
                 div(
                     class = "section-container",
-                    uiOutput(ns("resistance-individual-macrobial-group-section")) |> g_Spinner()
+                    uiOutput(ns(
+                        "resistance-individual-macrobial-group-section"
+                    )) |>
+                        g_Spinner()
                 ),
                 div(
                     class = "section",
@@ -728,26 +997,48 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
-                            paste0("Frequency of drug-resistant bacteriologically confirmed gastrointestinal infections per 100 000 tested patients, for bacterial pathogens under surveillance.")
+                            class = "col-md-8",
+                            style = "text-align: justify",
+                            paste0(
+                                "Frequency of drug-resistant bacteriologically confirmed gastrointestinal infections per 100 000 tested patients, for bacterial pathogens under surveillance."
+                            )
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download Image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download Image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
+                    ),
+                    div(
+                        class = "amr-filter d-flex flex-wrap",
+                        selectizeInput(
+                            ns("freq_bci_year"),
+                            label = "Year",
+                            choices = max(g_yearRange):2022
+                        ) %>%
+                            tagAppendAttributes(
+                                style = 'padding-right: 40px;'
+                            )
                     )
                 ),
                 div(
@@ -760,8 +1051,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRGenitalUI <- function() {
             reactiveData$cSpecimen <- "UROGENITAL"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
 
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -773,7 +1068,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",
@@ -784,32 +1083,52 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
+                            class = "col-md-8",
+                            style = "text-align: justify",
                             "Percentage resistance to individual antibiotics in bacteriologically confirmed gonorrhea infections due to bacterial pathogens under surveillance in selected year."
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-resistance-individual-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download Image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download Image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-resistance-individual-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
                     ),
                     div(
-                        class = "amr-filter d-flex flex-wrap d-none",
+                        class = "amr-filter d-flex flex-wrap",
                         div(
                             class = "me-5 d-flex",
-                            selectizeInput(ns("resistance-individual-macrobial-pathogen-select"),
+                            selectizeInput(
+                                ns("resistance_individual_year"),
+                                label = "Year",
+                                choices = max(g_yearRange):2022
+                            ) %>%
+                                tagAppendAttributes(
+                                    style = 'padding-right: 40px;'
+                                ),
+                            selectizeInput(
+                                ns(
+                                    "resistance-individual-macrobial-pathogen-select"
+                                ),
                                 label = "Pathogen",
                                 choices = c("Neisseria gonorrhoeae"),
                                 selected = "Neisseria gonorrhoeae",
@@ -820,7 +1139,10 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 ),
                 div(
                     class = "section-container",
-                    uiOutput(ns("resistance-individual-macrobial-group-section")) |> g_Spinner()
+                    uiOutput(ns(
+                        "resistance-individual-macrobial-group-section"
+                    )) |>
+                        g_Spinner()
                 ),
                 div(
                     class = "section",
@@ -832,25 +1154,46 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
                             class = "col-md-8",
-                            paste0("Frequency of drug-resistant bacteriologically confirmed gonorrhoea infections per 100 000 tested patients.")
+                            paste0(
+                                "Frequency of drug-resistant bacteriologically confirmed gonorrhoea infections per 100 000 tested patients."
+                            )
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download Image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download Image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
+                    ),
+                    div(
+                        class = "amr-filter d-flex flex-wrap",
+                        selectizeInput(
+                            ns("freq_bci_year"),
+                            label = "Year",
+                            choices = max(g_yearRange):2022
+                        ) %>%
+                            tagAppendAttributes(
+                                style = 'padding-right: 40px;'
+                            )
                     )
                 ),
                 div(
@@ -863,7 +1206,12 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         getAMRUrineUI <- function() {
             reactiveData$cSpecimen <- "URINE"
 
-            df <- specimenInfoDF() %>% filter(Specimen == reactiveData$cSpecimen)
+            df <- specimenInfoDF() %>%
+                filter(Specimen == reactiveData$cSpecimen)
+
+            # keep the row with the latest update year
+            df <- df %>%
+                filter(Year == max(Year, na.rm = TRUE))
 
             # Return no data box if the country does not have the current specimen
             if (nrow(df) == 0 || !dataAvailability()) {
@@ -875,7 +1223,11 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "section",
-                    getSpecimenInfobox(df, reactiveData$cSpecimen),
+                    getSpecimenInfobox(
+                        df,
+                        reactiveData$cSpecimen,
+                        unique(df$Year)
+                    ),
                 ),
                 div(
                     class = "section",
@@ -886,23 +1238,32 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
+                            class = "col-md-8",
+                            style = "text-align: justify",
                             "Percentage resistance to individual antibiotics in bacteriologically confirmed urinary tract infections due to bacterial pathogens under surveillance in selected year."
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-resistance-individual-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download Image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download Image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-resistance-individual-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-resistance-individual-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
@@ -911,7 +1272,19 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         class = "amr-filter d-flex flex-wrap",
                         div(
                             class = "me-5 d-flex",
-                            selectizeInput(ns("resistance-individual-macrobial-pathogen-select"),
+                            selectizeInput(
+                                ns("resistance_individual_year"),
+                                label = "Year",
+                                choices = max(g_yearRange):2022
+                            ) %>%
+                                tagAppendAttributes(
+                                    style = 'padding-right: 40px;'
+                                ),
+
+                            selectizeInput(
+                                ns(
+                                    "resistance-individual-macrobial-pathogen-select"
+                                ),
                                 label = "Pathogen",
                                 choices = c(
                                     "Escherichia coli",
@@ -925,7 +1298,10 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 ),
                 div(
                     class = "section-container",
-                    uiOutput(ns("resistance-individual-macrobial-group-section")) |> g_Spinner()
+                    uiOutput(ns(
+                        "resistance-individual-macrobial-group-section"
+                    )) |>
+                        g_Spinner()
                 ),
                 div(
                     class = "section",
@@ -936,26 +1312,48 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
-                            paste0("Frequency of drug-resistant bacteriologically confirmed urinary tract infections per 100 000 tested patients, for bacterial pathogens under surveillance.")
+                            class = "col-md-8",
+                            style = "text-align: justify",
+                            paste0(
+                                "Frequency of drug-resistant bacteriologically confirmed urinary tract infections per 100 000 tested patients, for bacterial pathogens under surveillance."
+                            )
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download Image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download Image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-frequency-allCase-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-frequency-allCase-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
+                    ),
+                    div(
+                        class = "amr-filter d-flex flex-wrap",
+                        selectizeInput(
+                            ns("freq_bci_year"),
+                            label = "Year",
+                            choices = max(g_yearRange):2022
+                        ) %>%
+                            tagAppendAttributes(
+                                style = 'padding-right: 40px;'
+                            )
                     )
                 ),
                 div(
@@ -971,7 +1369,8 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     div(
                         class = "d-flex flex-md-row flex-column mb-3 mt-4",
                         div(
-                            class = "col-md-8", style = "text-align: justify",
+                            class = "col-md-8",
+                            style = "text-align: justify",
                             HTML(paste0(
                                 "Frequency of selected drug-resistant bacteriologically confirmed urinary tract infections per 100 000 tested patients, disaggregated by patients' age, sex, and reported infection origin, in.<br>
                                  Frequency plots are only shown for drug-resistant pathogen combinations where \u2265 10 BCIs with AST are available for >40% of 22 age-gender groups.  Plots are only shown if this standard is met for either BCIs of community or hospital origin.
@@ -980,21 +1379,40 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                         ),
                         div(
                             class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
-                            downloadLink(ns("plot-cta-freq-demographic-origin-dl-img"),
+                            downloadLink(
+                                ns("plot-cta-freq-demographic-origin-dl-img"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download Image")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download Image"
+                                    )
                                 )
                             ),
-                            downloadLink(ns("plot-cta-freq-demographic-origin-dl-data"),
+                            downloadLink(
+                                ns("plot-cta-freq-demographic-origin-dl-data"),
                                 class = "download-link",
                                 label = tags$span(
                                     tags$img(src = "img/icons/download.svg"),
-                                    tags$span(class = "download-text", "Download data")
+                                    tags$span(
+                                        class = "download-text",
+                                        "Download data"
+                                    )
                                 )
                             )
                         )
+                    ),
+                    div(
+                        class = "amr-filter d-flex flex-wrap",
+                        selectizeInput(
+                            ns("freq_bci_demo_year"),
+                            label = "Year",
+                            choices = max(g_yearRange):2022
+                        ) %>%
+                            tagAppendAttributes(
+                                style = 'padding-right: 40px;'
+                            )
                     )
                 ),
                 div(
@@ -1005,28 +1423,47 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
         }
 
         output[["freq_bci_section"]] <- renderUI({
+
+            yearSelected <- input[["freq_bci_year"]]
+
             tagList(
-                getFrequencySection(reactiveData$cSpecimen)
+                getFrequencySection(reactiveData$cSpecimen, year = yearSelected)
             )
         })
 
         output[["freq_bci_origin_section"]] <- renderUI({
+            yearSelected <- input[["freq_bci_origin_year"]]
+
             tagList(
-                getFrequencyDemographicOriginSection(reactiveData$cSpecimen)
+                getFrequencyDemographicOriginSection(
+                    reactiveData$cSpecimen,
+                    year = yearSelected
+                )
             )
         })
 
         output[["freq_bci_origin_section_SDG"]] <- renderUI({
+            yearSelected <- input[["freq_bci_origin_year"]]
+
             tagList(
-                getFrequencyDemographicOriginSection(reactiveData$cSpecimen, isSDG = TRUE)
+                getFrequencyDemographicOriginSection(
+                    reactiveData$cSpecimen,
+                    isSDG = TRUE,
+                    year = yearSelected
+                )
             )
         })
 
         output[["resistance-individual-macrobial-group-section"]] <- renderUI({
             cPathogenSelected <- input[["resistance-individual-macrobial-pathogen-select"]]
+            yearSelected <- input[["resistance_individual_year"]]
 
             tagList(
-                getResistanceAntimicrobialSection(reactiveData$cSpecimen, cPathogenSelected)
+                getResistanceAntimicrobialSection(
+                    reactiveData$cSpecimen,
+                    cPathogenSelected,
+                    year = yearSelected
+                )
             )
         })
 
@@ -1199,7 +1636,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
             tagList(
                 div(
                     class = "detailed-panel-subtext",
-                    "GLASS-AMR summary data by infectious syndrome: Bacteriologically confirmed infections (BCIs)
+                    "GLASS-AMR summary data by infection type: Bacteriologically confirmed infections (BCIs)
                         and antibiotic susceptibility test (AST) results"
                 ),
                 div(
@@ -1233,14 +1670,14 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 tags$p(
                     style = "text-align: justify",
                     paste0(
-                        "The GLASS-AMR profile begins by describing the status of the national AMR surveillance system in 2022. Summary ",
+                        "The GLASS-AMR profile begins by describing the status of the national AMR surveillance system in 2023. Summary ",
                         max(g_yearRange),
-                        " AMR data for bacteriologically confirmed infections (BCIs) due to bacterial pathogens under surveillance, are then shown by infectious syndrome in separate data tabs. Under the bloodstream tab, ",
+                        " AMR data for bacteriologically confirmed infections (BCIs) due to bacterial pathogens under surveillance, are then shown by infection type in separate data tabs. Under the bloodstream tab, ",
                         min(g_yearRange), "-", max(g_yearRange),
                         " AMR time series are also presented, where available, for Sustainable Development Goal (SDG) AMR indicators."
                     )
                 ),
-                tags$p(style = "text-align: justify", "Several summary statistics are presented. First, percentage resistance to individual antibiotics is calculated for each infectious syndrome and bacterial pathogen combination as the number of BCIs with resistant or non-susceptible antibiotic susceptibility test (AST) results, out of the total BCIs with interpretable AST. Second, bacterial pathogen frequencies per 100 000 tested patients are calculated for each combination as (number of BCIs / number of sampled patients) *100 000. Third, the frequency of drug-resistant bacterial pathogens is calculated as (number of resistant BCIs / number of sampled patients) *100 000."),
+                tags$p(style = "text-align: justify", "Several summary statistics are presented. First, percentage resistance to individual antibiotics is calculated for each infection type and bacterial pathogen combination as the number of BCIs with resistant or non-susceptible antibiotic susceptibility test (AST) results, out of the total BCIs with interpretable AST. Second, bacterial pathogen frequencies per 100 000 tested patients are calculated for each combination as (number of BCIs / number of sampled patients) *100 000. Third, the frequency of drug-resistant bacterial pathogens is calculated as (number of resistant BCIs / number of sampled patients) *100 000."),
                 tags$p(
                     style = "text-align: justify",
                     paste0(
@@ -1338,7 +1775,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     sink(fileName)
                     cat("Filters\n")
                     cat(paste0("CTAs filter: ", CTAsName(), "\n"))
-                    cat(paste0("Infection Syndrome filter: ", specimenName(), "\n"))
+                    cat(paste0("Infection Type filter: ", specimenName(), "\n"))
                     cat(paste0("Pathogen: ", pathogenName, "\n"))
                     cat(paste0("Resistance:", antibioticGroup, "\n"))
                     cat("\n\n")
@@ -1423,7 +1860,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 sink(con)
                 cat("Filters\n")
                 cat(paste0("CTAs filter: ", CTAsName(), "\n"))
-                cat(paste0("Infection Syndrome filter: ", specimenName(), "\n"))
+                cat(paste0("Infection Type filter: ", specimenName(), "\n"))
                 cat(paste0("Pathogen: ", cPathogen, "\n"))
                 cat(paste0("Year: ", max(g_yearRange), "\n"))
                 cat("\n\n")
@@ -1470,7 +1907,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 sink(con)
                 cat("Filters\n")
                 cat(paste0("CTAs filter: ", CTAsName(), "\n"))
-                cat(paste0("Infection Syndrome filter: ", specimenName(), "\n"))
+                cat(paste0("Infection Type filter: ", specimenName(), "\n"))
                 cat(paste0("Year filter: ", max(g_yearRange), "\n"))
                 cat("\n\n")
 
@@ -1543,7 +1980,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                             }
                             filters <- list(
                                 "CTAs" = CTAsName(),
-                                "Infection Syndrome" = specimenName(),
+                                "Infection Type" = specimenName(),
                                 "Pathogen" = pathogenName,
                                 "Resistance" = antibioticGroup,
                                 "Year" = max(g_yearRange)
@@ -1602,7 +2039,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                     filters <- list(
                         list(
                             "CTAs" = CTAsName(),
-                            "Infection Syndrome" = specimenName(),
+                            "Infection Type" = specimenName(),
                             "Pathogen" = setPathogenNameItalic(names(cPathogenPair)),
                             "Resistance" = cPathogenPair
                         )
@@ -1646,7 +2083,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
 
                 filters <- list(
                     "CTAs" = CTAsName(),
-                    "Infection Syndrome" = specimenName(),
+                    "Infection Type" = specimenName(),
                     "Pathogen" = setPathogenNameItalic(cPathogen)
                 )
 
@@ -1750,7 +2187,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 filters <- list(
                     list(
                         "CTAs" = CTAsName(),
-                        "Infection Syndrome" = specimenName()
+                        "Infection Type" = specimenName()
                     )
                 )
                 filtersList <- rep(filters, length(plotList))
@@ -1891,7 +2328,7 @@ AMR_module_server <- function(id, cta_select, is_active_tab, dataAvailability) {
                 filters <- list(
                     list(
                         "CTAs" = CTAsName(),
-                        "Infection Syndrome" = specimenName()
+                        "Infection Type" = specimenName()
                     )
                 )
                 filtersList <- rep(filters, length(completeDemographicPlots))

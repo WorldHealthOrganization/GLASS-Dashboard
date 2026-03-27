@@ -18,19 +18,26 @@
 amu_use_roa_ui <- function(id) {
     ns <- NS(id)
 
-    discriptionJS_roa <- readmoreJSGeneration(
-        init_text = "This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by route of administration for one year or as a time series over the 2016-2022 period. The use is expressed as relative use (percentage) of each subgroup as a proportion of the total antibiotic use or as Defined Daily Doses (DDDs) per 1000 inhabitants per day (DID). The footnotes describe any known incompleteness of data or deviation from monitoring total use.",
-        more_text = "Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Use of oral formulations is a surrogate for consumption in the community (i.e., outside hospitals). Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages, for example avoidance of risks associated with vascular access lines (infections, thrombosis) and avoidance of hospitalization. Countries with a high relative use of parenteral antibiotics (e.g., >15-20%) should investigate the underlying reasons since it may reflect inappropriate use of parenteral antibiotics which could be a target for antibiotic stewardship interventions.",
-        class_name = "amuRoaMore"
-    )
-
-
     tagList(
-        tags$script(HTML(discriptionJS_roa)),
-        generate_amu_section_layout(
-            id, "Use of antibiotics by route of administration",
-            tags$span(class = "amuRoaMore"),
-            uiOutput(ns("amc_fig4"), height = "100%")
+        NEW_generate_amu_section_layout(
+            id,
+            "Use of antibiotics by route of administration",
+            summary = tagList(
+              p("Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Use of oral formulations is a surrogate for consumption in the community (i.e., outside hospitals). Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages, for example avoidance of risks associated with vascular access lines (infections, thrombosis) and avoidance of hospitalization. Countries with a high relative use of parenteral antibiotics (e.g., >15-20%) should investigate the underlying reasons since it may reflect inappropriate use of parenteral antibiotics which could be a target for antibiotic stewardship interventions."),
+              p("This section shows the use of antibiotics by route of administration. Use is presented by CTA, either as a proportion of total antibiotic use (%) or as Defined Daily Doses (DDDs) per 1,000 inhabitants per day (DID), and displayed as CTA distribution (Figure 1) and by CTA (Figure 2). A time series covering the 2016-2023 period is provided at the bottom of the page. Any known data incompleteness or deviations from monitoring total use are described in the footnotes.")
+            ),
+            plot_section_ui = tagList(
+                amu_plot_layout(
+                    ns("distribution_plot"),
+                    with_footnotes = TRUE
+                ),
+                amu_plot_layout(
+                    ns("usage_plot"),
+                    with_legend = TRUE,
+                    with_footnotes = TRUE,
+                    sort_options = c("Alphabetical", "Oral", "Parenteral", "Inhalation", "Rectal"),
+                )
+            )
         )
     )
 }

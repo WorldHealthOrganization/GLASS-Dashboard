@@ -33,15 +33,15 @@ AMR_UI <- function(id) {
     source("source/pages/AMR/AMR_figs/AMR_cta_reported.R")
     source("source/pages/AMR/AMR_figs/AMR_cta_reported_utils.R")
 
-    # Testing coverage by infectious syndrome
+    # Testing coverage by infection type
     source("source/pages/AMR/AMR_figs/AMR_testing_coverage_infsys.R")
     source("source/pages/AMR/AMR_figs/AMR_testing_coverage_infsys_utils.R")
 
-    # Global maps of testing coverage by infectious syndrome
+    # Global maps of testing coverage by infection type
     source("source/pages/AMR/AMR_figs/AMR_global_coverage_infsys.R")
     source("source/pages/AMR/AMR_figs/AMR_global_coverage_infsys_utils.R")
 
-    # Testing coverage by infectious syndrome and bacterial pathogen
+    # Testing coverage by infection type and bacterial pathogen
     source("source/pages/AMR/AMR_figs/AMR_testing_coverage_infsys-pathogen.R")
     source("source/pages/AMR/AMR_figs/AMR_testing_coverage_infsys-pathogen_utils.R")
 
@@ -64,69 +64,92 @@ AMR_UI <- function(id) {
 
 # Main UI start -------------------------------------------------------------------------------
 
-
     tagList(
-        div(class = "amr-page",
-
+        div(
+            class = "amr-page",
 
             # Context and navigation ----------------------------------------------------------------------
 
-
-            div(class="d-flex page-container flex-lg-row flex-column",
-                div(class="col-lg-6 col-md-9 col-12 mb-5 mb-lg-0",
-                    div(class = "page-header-title",
-                        "Global AMR data"
-                    ),
-                    div(class = "page-header-description",
-                        HTML("The global AMR data dashboard describes the implementation status, quality assurance, and standards of national AMR surveillance systems in 2022. It also describes the progress in global coverage of GLASS-AMR since its initiation (2016), and presents global antibiotic resistance estimates for the latest available calendar year (2022). Filters allow users to also access the estimates from the previous years (2020-2021). The main unit of observation for AMR data are bacteriologically confirmed infections (BCIs) with interpretable antibiotic susceptibility test (AST) results. The latter are presented for infectious syndromes, bacterial pathogens and antibiotics under surveillance. The reader is referred to previous
-                             <a class='page-header-links' href='https://www.who.int/publications/i/item/9789240062702' target='_blank'>report editions</a>
-                             and the
-                             <a class='page-header-links' href='https://apps.who.int/iris/handle/10665/188783' target='_blank'>manual for early implementation</a>
-                             for a detailed description of GLASS methods. The 2024 GLASS report uses mid-year population estimates of the United Nations World Population Prospects 2024, to calculate testing coverage per million population each year.
-                             <br><br>The new
-                             <a class='page-header-links'; href='https://apps.who.int/iris/handle/10665/372741' target='_blank'><i>GLASS manual for antimicrobial resistance surveillance in common bacteria causing human infection</i></a>
-                             considers a broader list of pathogens under surveillance. The 2024 dashboard update does not yet consider the extended methods of the new manual edition.")
+            div(
+                class = "d-flex page-container flex-lg-row flex-column",
+                div(
+                    class = "col-lg-6 col-md-9 col-12 mb-5 mb-lg-0",
+                    div(class = "page-header-title", "Global AMR data"),
+                    div(
+                        class = "page-header-description",
+                        HTML(
+                            "<p>The global AMR data dashboard describes the implementation status, quality assurance, and standards of national AMR surveillance systems in 2023. It also outlines the progress in global coverage of GLASS-AMR since its initiation in 2016 and presents <strong>unadjusted (actual)</strong> global antibiotic resistance estimates for the latest available calendar year (2023). Filters allow users to access resistance estimates from previous years as well.</p>
+                            <p>The main unit of observation for AMR data is bacteriologically confirmed infections (BCIs) with interpretable antibiotic susceptibility test (AST) results. These are presented for infection types, bacterial pathogens, and antibiotics under surveillance.
+                                Readers are referred to the <a href='https://www.who.int/publications/i/item/9789240062702' target='_blank' class='page-header-links'>2022 GLASS report</a> and the <a href='https://apps.who.int/iris/handle/10665/188783' target='_blank' class='page-header-links'>manual for early implementation</a> for a detailed description of GLASS methods, which focus on presenting unadjusted (actual) AMR data. The GLASS dashboard uses mid-year population estimates from the United Nations World Population Prospects 2024 to calculate testing coverage per million population each year.</p>
+                            <p>The new <a href='https://apps.who.int/iris/handle/10665/372741' target='_blank' class='page-header-links'>GLASS manual for antimicrobial resistance surveillance in common bacteria causing human infection</a> includes a broader list of pathogens under surveillance.
+                                The 2025 dashboard update does not yet incorporate the extended methods of the new manual edition.</p>"
+                        )
                     )
                 ),
-                div(class="offset-xxl-2 offset-xl-1 col-xxl-4 col-lg-5 col-12 page-navigation-container",
-                    div(class="page-navigation-header",
-                        "Go to chart:"
-                    ),
-                    div(class="page-navigation-links",
+                div(
+                    class = "offset-xxl-2 offset-xl-1 col-xxl-4 col-lg-5 col-12 page-navigation-container",
+                    div(class = "page-navigation-header", "Go to chart:"),
+                    div(
+                        class = "page-navigation-links",
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-implementation-ind')", "GLASS-AMR implementation indicators"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-implementation-ind')",
+                                "GLASS-AMR implementation indicators"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-cta-reported')", "Numbers of CTAs reporting data to GLASS-AMR"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-cta-reported')",
+                                "Numbers of CTAs reporting data to GLASS-AMR"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-tc-infsys')", "Testing coverage by infectious syndrome"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-tc-infsys')",
+                                "Testing coverage by infection type"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-gc-infsys')", "Global maps of testing coverage by infectious syndrome"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-gc-infsys')",
+                                "Global maps of testing coverage by infection type"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-tc-infsys-pathogen')", "Testing coverage by infectious syndrome and bacterial pathogen"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-tc-infsys-pathogen')",
+                                "Testing coverage by infection type and bacterial pathogen"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-tc-infsys-pathogen-anti')", "Testing coverage by bacterial pathogen and antibiotic group"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-tc-infsys-pathogen-anti')",
+                                "Testing coverage by bacterial pathogen and antibiotic group"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-gc-pathogen-anti')", "Global maps of testing coverage by bacterial pathogen and antibiotic group"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-gc-pathogen-anti')",
+                                "Global maps of testing coverage by bacterial pathogen and antibiotic group"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-resistance-antibiotics-year')", "Resistance to antibiotics in selected calendar year"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-resistance-antibiotics-year')",
+                                "Resistance to antibiotics in selected calendar year"
+                            ),
                         ),
                         tags$div(
-                            tags$button(onclick="scrollToElement('plot-ts-resistance-antibiotics')", "Time series of resistance to antibiotics"),
+                            tags$button(
+                                onclick = "scrollToElement('plot-ts-resistance-antibiotics')",
+                                "Time series of resistance to antibiotics"
+                            ),
                         )
                     )
                 )
             ),
 
-
             # UNCOMMENT THIS TO RE-ENABLE REPORT DOWNLOAD FUNCTIONALITY -----------------------------------
-
 
             # div(class = "filters-bar",
             #     div(
@@ -137,37 +160,39 @@ AMR_UI <- function(id) {
             #     )
             # ),
 
-
             # All AMR section UIs -------------------------------------------------------------------------
 
-
             tagList(
-              # GLASS-AMR Implementation Indicators
-              implementation_ind_ui(ns("implementation_ind")),
+                # GLASS-AMR Implementation Indicators
+                implementation_ind_ui(ns("implementation_ind")),
 
-              # Numbers of CTAs reporting data to GLASS-AMR
-              cta_reported_ui(ns("cta_reported")),
+                # Numbers of CTAs reporting data to GLASS-AMR
+                cta_reported_ui(ns("cta_reported")),
 
-              # Testing coverage by infectious syndrome
-              testing_coverage_infsys_ui(ns("tc_infsys")),
+                # Testing coverage by infection type
+                testing_coverage_infsys_ui(ns("tc_infsys")),
 
-              # Global maps of testing coverage by infectious syndrome
-              global_coverage_infsys_ui(ns("gc_infsys")),
+                # Global maps of testing coverage by infection type
+                global_coverage_infsys_ui(ns("gc_infsys")),
 
-              # Testing coverage by infectious syndrome and bacterial pathogen
-              testing_coverage_infsys_pathogen_ui(ns("tc_infsys_pathogen")),
+                # Testing coverage by infection type and bacterial pathogen
+                testing_coverage_infsys_pathogen_ui(ns("tc_infsys_pathogen")),
 
-              # Testing coverage by bacterial pathogen and antibiotic group
-              testing_coverage_infsys_pathogen_anti_ui(ns("tc_infsys_pathogen_anti")),
+                # Testing coverage by bacterial pathogen and antibiotic group
+                testing_coverage_infsys_pathogen_anti_ui(ns(
+                    "tc_infsys_pathogen_anti"
+                )),
 
-              # Global maps of testing coverage by bacterial pathogen and antibiotic group
-              global_coverage_pathogen_antibiotic_ui(ns("gc_pathogen_anti")),
+                # Global maps of testing coverage by bacterial pathogen and antibiotic group
+                global_coverage_pathogen_antibiotic_ui(ns("gc_pathogen_anti")),
 
-              # Resistance to antibiotics in the selected calendar year
-              resistance_antibiotics_year_ui(ns("resistance_antibiotics_year")),
+                # Resistance to antibiotics in the selected calendar year
+                resistance_antibiotics_year_ui(ns(
+                    "resistance_antibiotics_year"
+                )),
 
-              # Time series of resistance to antibiotics
-              ts_resistance_antibiotics_ui(ns("ts_resistance_antibiotics"))
+                # Time series of resistance to antibiotics
+                ts_resistance_antibiotics_ui(ns("ts_resistance_antibiotics"))
             )
         ),
 
@@ -185,8 +210,8 @@ AMR_UI <- function(id) {
         #       )
         #   ),
         #   div(
-        #     p("Infectious syndromes",class="modalTitle"),
-        #     p("Generation of the PDF report is limited to one infectious syndrome to help control file size. Please generate separate reports to see multiple infectious syndromes."),
+        #     p("Infection types",class="modalTitle"),
+        #     p("Generation of the PDF report is limited to one infection type to help control file size. Please generate separate reports to see multiple infection types."),
         #     awesomeRadio(
         #       inputId = ns("modal_infsys_select"),
         #       label = NULL,

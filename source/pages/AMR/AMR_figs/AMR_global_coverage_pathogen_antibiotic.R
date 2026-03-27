@@ -30,7 +30,7 @@ global_coverage_pathogen_antibiotic_ui <- function(id) {
             class = "d-flex flex-md-row flex-column mb-3",
             div(
                 class = "col-md-8", style = "text-align: justify",
-                "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for selected infectious syndrome, bacterial pathogen, and antibiotic group combinations under surveillance."
+                "Bacteriologically confirmed infections with antibiotic susceptibility test results reported to GLASS-AMR per one million population, for selected infection type, bacterial pathogen, and antibiotic group combinations under surveillance."
             ),
             div(
                 class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0",
@@ -58,13 +58,13 @@ global_coverage_pathogen_antibiotic_ui <- function(id) {
                     selectizeInput(ns("year-select"),
                         label = "Year",
                         choices = rev(g_yearRange),
-                        selected = max(g_yearRange)
+                        selected = max(g_yearRange) - 1
                     )
                 ),
                 div(
                     class = "me-5",
                     selectizeInput(ns("infsys-select"),
-                        label = "Infectious syndrome",
+                        label = "Infection type",
                         choices = g_specimen_lookup,
                         selected = g_specimen_lookup[1]
                     )
@@ -85,7 +85,7 @@ global_coverage_pathogen_antibiotic_ui <- function(id) {
                 ),
                 tags$script("Shiny.setInputValue('filtersChanged', Math.random());")
             ),
-            uiOutput(ns("amr_global_coverage_pathogen_antibiotic_map")) |> g_Spinner(),
+            uiOutput(ns("amr_global_coverage_pathogen_antibiotic_map")) |> g_Spinner()
         ),
         # UI elements related to map data table
         tagList(
@@ -196,7 +196,17 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                         class = "d-flex",
                         legend
                     )
-                )
+                ),
+                tags$script(sprintf(
+                    '
+                    var id = "%s";
+                    setTimeout(function () {
+                        Shiny.setInputValue(id, %d)
+                    }, 5000)
+                    ',
+                    ns("reset_input"),
+                    max(g_yearRange)
+                ))
             )
         })
 
@@ -341,7 +351,7 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                 filters <- list(
                     "Year" = input[["year-select"]],
                     "Region" = names(g_glassRegions)[g_glassRegions == input[["region-select"]]],
-                    "Infection syndrome" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
+                    "Infection type" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
                     "Bacterial pathogen" = input[["pathogen-select"]],
                     "Antibiotic group" = selected_antibiotic
                 )
@@ -365,7 +375,7 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                 filters <- list(
                     "Year" = input[["year-select"]],
                     "Region" = names(g_glassRegions)[g_glassRegions == input[["region-select"]]],
-                    "Infection syndrome" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
+                    "Infection type" = names(g_specimen_lookup)[g_specimen_lookup == input[["infsys-select"]]],
                     "Bacterial pathogen" = input[["pathogen-select"]],
                     "Antibiotic group" = selected_antibiotic
                 )
@@ -373,6 +383,15 @@ global_coverage_pathogen_antibiotic_server <- function(id) {
                 g_whomapImageDownloader(fig, legend, con, plotTitle = download_title, filters = filters, width = 1000, height = 600)
             }
         )
+
+        first_setup <- TRUE
+        observe({
+            if (!first_setup) {
+                return()
+            }
+            updateSelectizeInput(session, "year-select", selected = input$reset_input)
+            first_setup <- FALSE
+        }) %>% bindEvent(input$reset_input)
 
         return(reactive({
             list("legend" = global_coverage_pathogen_antibiotic_legend())

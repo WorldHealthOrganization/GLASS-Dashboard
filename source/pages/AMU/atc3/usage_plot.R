@@ -15,51 +15,21 @@
 #
 #
 
-get_base_data <- function() {
-    DATA_AWR <- data_AMU %>%
-        filter(am_groups %like% "Antibacterials") %>%
-        mutate(ATC5 = case_when(
-            ATC5 == "J01AA08" & ROA == "O" ~ "J01AA08_O",
-            ATC5 == "J01AA08" & ROA == "P" ~ "J01AA08_P",
-            ATC5 == "J01XX01" & ROA == "O" ~ "J01XX01_O",
-            ATC5 == "J01XX01" & ROA == "P" ~ "J01XX01_P",
-            TRUE ~ ATC5
-        )) %>%
-        mutate(ATC5 = as.character(ATC5)) %>%
-        left_join(atc_aware, by = c("ATC5")) %>%
-        group_by(COUNTRY, AWR, YEAR) %>%
-        dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR) %>%
-        dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
-        mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
-        ungroup() %>%
-        select(COUNTRY, AWR, DID, DDD, PROP, YEAR) %>%
-        mutate(AWR_NAME = case_when(
-            AWR == "A" ~ "Access",
-            AWR == "W" ~ "Watch",
-            AWR == "R" ~ "Reserve",
-            TRUE ~ "Not classified/Not recommended"
-        )) %>%
-        replace_na(list(AWR = "N", AWR_NAME = "Not classified/Not recommended"))
+atc3_usage_plot_data <- function(base_data, sort, sortByDID = FALSE) {
+    baseDF <- base_data()
+    tmpDF <- baseDF
 
-    # set order of stacked bar chart
-    DATA_AWR$AWR_NAME <- factor(DATA_AWR$AWR_NAME, levels = c("Access", "Watch", "Reserve", "Not classified/Not recommended"))
 
-    return(DATA_AWR)
-}
-
-amc_fig5_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALSE) {
-    all_ctas <- filtered_data %>%
-        select(CountryTerritoryArea) %>%
+    all_ctas <- tmpDF %>%
+        select(CountryTerritoryAreaLabel) %>%
         distinct()
-    frameToSort <- filtered_data %>%
-        select(AWR, DID, PROP, CountryTerritoryArea) %>%
+    frameToSort <- tmpDF %>%
+        select(ATC3, DID, PROP, CountryTerritoryAreaLabel) %>%
         {
-            if (sort != "Alphabetical") filter(., AWR == sort) else .
+            if (sort != "Alphabetical") filter(., ATC3 == sort) else .
         } %>%
         right_join(all_ctas) %>%
-        mutate(cta_formatted = gsub("^o", "O", CountryTerritoryArea)) %>%
+        mutate(cta_formatted = gsub("^o", "O", CountryTerritoryAreaLabel)) %>%
         replace_na(list(DID = 0, PROP = 0))
 
     sortColumn <- {
@@ -72,26 +42,34 @@ amc_fig5_data <- function(filtered_data, sort = "Alphabetical", sortByDID = FALS
         }
     }
 
-    reverseOrder <- sort != "Alphabetical"
-
-    # set order of Y axis country
+    reverseOrder <- sort == "Alphabetical"
     cta_order <-
-        frameToSort$CountryTerritoryArea[order(frameToSort[[sortColumn]])] %>%
+        frameToSort$CountryTerritoryAreaLabel[order(frameToSort[[sortColumn]])] %>%
         unique() %>%
         {
             if (reverseOrder) rev(.) else .
         }
 
-    filtered_data$CountryTerritoryArea <- factor(filtered_data$CountryTerritoryArea, levels = cta_order)
-    filtered_data <- filtered_data %>% arrange(CountryTerritoryArea)
+    tmpDF$CountryTerritoryAreaLabel <- factor(tmpDF$CountryTerritoryAreaLabel, levels = cta_order)
 
-    return(filtered_data)
+    # create order for label
+    labelOrder <- baseDF[!duplicated(baseDF$ATC3), ] %>%
+        arrange(ATC3) %>%
+        select(ATC_NAME) %>%
+        unlist()
+
+    # set stacked barplot order
+    tmpDF$ATC_NAME <- factor(tmpDF$ATC_NAME, levels = labelOrder)
+
+    # create grouping for legend so it appears as 2 column
+    tmpDF <- tmpDF %>% mutate(ATC_Legend_Group = ifelse(match(ATC_NAME, labelOrder) <= (length(labelOrder) / 2), "group1", "group2"))
+
+    return(tmpDF)
 }
 
-amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
-    tmpDF <- tmpDF %>%
-        left_join(fn_info$footnote_titles, by = c("COUNTRY", "YEAR")) %>%
-        mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
+atc3_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+    tmpDF <- dat$data
+    colorOrder <- dat$colors
 
     TICK_FONTSIZE <- case_when(
         isDownload ~ P_DL_TICK_FONTSIZE,
@@ -104,10 +82,19 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
         TRUE ~ P_AXES_TITLE_FONTSIZE
     )
 
-    legendPadding <- ifelse(hasLegend, 120, 0)
+    legendPadding <- ifelse(hasLegend, 120, 16)
     fn_loc <- -2.2 / length(unique(tmpDF$CountryTerritoryArea))
 
-    graph_height <- 30 * (length(unique(tmpDF$CountryTerritoryArea)) + nrow(fn) + 2) + legendPadding
+    graph_height <- 30 * (length(unique(tmpDF$CountryTerritoryArea)) + nrow(fn)) + 10 * length(unique(tmpDF$COLOR)) + legendPadding
+
+    tmpDF <- tmpDF %>%
+        mutate(hovertext = getHoverTemplate(
+            CountryTerritoryArea,
+            paste0(
+                ATC_NAME, ": ", format(round(DID, 2), nsmall = 2), " DDD/1000 inh./day<br>",
+                "(", format(round(PROP, 2), nsmall = 2), "% of antibiotics use)"
+            )
+        ))
 
     if (isPDF | isDownload) {
         # Preserve CTA Ordering
@@ -145,17 +132,16 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
         x_axis_gridcolor <- ifelse(x_axis_tickvals %% 20 == 0, "grey", "transparent")
     }
 
-    # Reverse order, as bars are plotted bottom-up
-    tmpDF <- tmpDF %>% arrange(desc(CountryTerritoryArea))
-
     fig <- plot_ly(tmpDF,
         x = if (showDIDPlot) ~DID else ~PROP,
         y = ~CountryTerritoryAreaLabel,
-        color = ~AWR_NAME,
-        colors = c("#53AF32", "#FFCC00", "#E30614", "#9A9A9A"),
+        color = ~ATC_NAME,
+        colors = colorOrder,
         type = "bar",
         orientation = "h",
         height = graph_height,
+        legendgroup = ~ATC_Legend_Group, # set grouped legend
+        name = ~ATC_NAME,
         hoverinfo = ~hovertext,
         hovertemplate = ~hovertext,
         hoverlabel = list(
@@ -167,11 +153,9 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
             )
         )
     ) %>%
-        add_trace( # empty trace to force second xaxis to render
-            xaxis = "x2"
-        ) %>%
         layout(
             barmode = "stack",
+            # set border around plots
             shapes = list(
                 list(
                     type = rect,
@@ -181,32 +165,15 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
                     y0 = 0,
                     y1 = 1,
                     line = list(
-                        color = "#313333",
+                        color = "#818383",
                         width = 1
                     ),
                     layer = "below"
-                ),
-                if (!showDIDPlot) {
-                    list(
-                        type = "line",
-                        y0 = 0,
-                        y1 = 1,
-                        yref = "paper",
-                        x0 = 60,
-                        x1 = 60,
-                        line = list(
-                            color = "black",
-                            width = 2
-                        ),
-                        layer = "below"
-                    )
-                }
+                )
             ),
             yaxis = list(
                 title = "",
                 fixedrange = TRUE,
-                categoryorder = "array",
-                categoryarray = ~CountryTerritoryArea,
                 tickfont = list(
                     size = TICK_FONTSIZE,
                     family = P_FONT_FAMILY
@@ -221,48 +188,41 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
                     ),
                     standoff = 15
                 ),
+                range = c(0, upperBounds),
                 tickmode = "array",
                 tickvals = x_axis_tickvals,
                 tickfont = list(
                     size = TICK_FONTSIZE,
                     family = P_FONT_FAMILY
                 ),
-                fixedrange = TRUE,
-                showgrid = FALSE
-            ),
-            # Seperate xaxis for gridlines to prevent 60% line from being obscured
-            xaxis2 = list(
-                overlaying = "x",
-                zeroline = FALSE,
-                showticklabels = FALSE,
-                fixedrange = TRUE,
-                tickvals = if (showDIDPlot) x_axis_tickvals else x_axis_tickvals[-7], # Remove 60% line
-                tickmode = "array",
-                showgrid = TRUE,
                 gridcolor = x_axis_gridcolor,
-                gridwidth = 1
+                fixedrange = TRUE
             ),
             margin = list(
                 pad = 10,
                 t = legendPadding,
-                b = nrow(fn) * 40
+                b = nrow(fn) * 40,
+                r = ifelse((isPDF | isDownload), 0, 60)
             ),
             showlegend = hasLegend,
             legend = list(
                 orientation = "h",
-                xanchor = "left",
+                xanchor = "center",
                 yanchor = "bottom",
-                x = 0,
+                x = 0.38,
                 y = 1.02,
                 traceorder = "normal",
+                tracegroupgap = 40,
                 title = list(
-                    text = "    <b>AWaRe categories</b>",
+                    text = "    <b>Pharmacological subgroups</b>",
                     font = list(
                         family = P_FONT_FAMILY
                     ),
                     side = "top"
-                )
+                ),
+                itemclick = FALSE
             ),
+            # create footnote
             annotations = list(
                 text = getFootnoteAnnotations(fn),
                 yref = "paper",
@@ -282,6 +242,7 @@ amc_fig5_plot <- function(tmpDF, fn_info, fn, showDIDPlot = FALSE, hasLegend = F
         config(
             displayModeBar = FALSE
         )
+
 
     return(fig)
 }

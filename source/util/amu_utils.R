@@ -28,11 +28,30 @@ handle_img_uk_footnote_adjust_ts <- function(footnote, input_cta_select) {
     return(footnote)
 }
 
-fn_plot_html <- function(fn) {
+#' Formats footnotes for below AMU plots.
+#'
+#' @param fn Footnote dataframe
+#' @param display_mode One of "OneColumn", "TwoColumns", or "OneLine"
+#'
+fn_plot_html <- function(fn, display_mode = "OneColumn") {
     HTML(paste0(
         "<hr>",
-        getFootnoteAnnotations(fn)
+        getFootnoteAnnotations(fn, display_mode = display_mode)
     ))
+}
+
+get_amu_plot_title <- function(filtered_data, plot_specific_part, year) {
+    num_CTAs <- filtered_data$COUNTRY %>%
+        unique() %>%
+        length()
+
+    sprintf(
+        "%s in %s %s in %s",
+        plot_specific_part,
+        num_CTAs,
+        ifelse(num_CTAs == 1, "CTA", "CTAs"),
+        year
+    ) %>% gsub("\\s{2,}", " ", .) # Replace 2 or more whitespace with 1 space.
 }
 
 amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, extraFN = FALSE, filters_override = NULL, isTimeSeries = FALSE) {
@@ -43,8 +62,14 @@ amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, ext
         dat_fn <- footnote_text %>%
             select(YEAR, "footnote" = fn_l, "note" = text_fn)
     } else {
-        dat_fn <- footnote_text %>%
-            select("footnote" = fn_l, "note" = text_fn)
+        if ("text_fn" %in% colnames(footnote_text)) {
+            dat_fn <- footnote_text %>%
+                select("footnote" = fn_l, "note" = text_fn)
+        } else {
+            dat_fn <- footnote_text %>%
+                select("footnote" = fn_l, "note" = fnText)
+        }
+
 
         if (extraFN) {
             dat_fn <- dat_fn %>%
@@ -64,16 +89,20 @@ amc_data_dl_helper <- function(con, dat, input = NULL, footnote_text = NULL, ext
             "ATC4 Class" = input$atc4_select
         ))
     }
-    filters[["ATC/DDD index version"]] <- 2023
+    filters[["ATC/DDD index version"]] <- 2024
 
     # Use general dl helper
     data_dl_helper(con, dat, filters = filters, fn_df = dat_fn, isTimeSeries = isTimeSeries)
 }
 
-generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"), has_switch = TRUE, sort_options = NULL, additional_filter = NULL) {
+generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"),
+                              has_switch = FALSE, sort_options = NULL, additional_filter = NULL, additional_filter_first = FALSE) {
     return(
         tagList(div(
             class = "filters-bar-inverted",
+            if (additional_filter_first && !is.null(additional_filter)) {
+                tagList(additional_filter)
+            },
             if ("year" %in% primary_filters) {
                 selectInput(
                     ns("year_select"), "Year",
@@ -100,30 +129,33 @@ generateFilterBar <- function(ns, primary_filters = c("year", "region", "income"
                     span(class = "switch-text off-label", "DID")
                 )
             },
+            if (!additional_filter_first && !is.null(additional_filter)) {
+                tagList(additional_filter)
+            },
             if (!is.null(sort_options)) {
                 selectInput(
                     ns("sort_select"), "Sort",
                     sort_options
                 )
-            },
-            if (!is.null(additional_filter)) {
-                additional_filter
             }
         ))
     )
 }
 
-generateTimeSeriesFilterBar <- function(ns, filterSelect) {
+
+generateTimeSeriesFilterBar <- function(ns, filterSelect, with_switch = TRUE) {
     return(
         tagList(div(
             class = "filters-bar-inverted", style = "margin-bottom: 40px;",
             filterSelect,
-            div(
-                class = "amu-relative-did-switch",
-                span(class = "switch-text on-label", "Relative use (%)"),
-                materialSwitch(ns("ts_display_switch")),
-                span(class = "switch-text off-label", "DID")
-            )
+            if (with_switch) {
+                div(
+                    class = "amu-relative-did-switch",
+                    span(class = "switch-text on-label", "Relative use (%)"),
+                    materialSwitch(ns("ts_display_switch")),
+                    span(class = "switch-text off-label", "DID")
+                )
+            }
         ))
     )
 }

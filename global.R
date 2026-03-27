@@ -22,6 +22,7 @@ library(shinyjs) # used for custom JS functions
 library(shiny.router) # used for routing
 library(shinyWidgets) # used for custom widgets
 library(htmlwidgets) # used for custom widgets
+library(bslib)
 
 library(shinycssloaders) # used for loading spinner
 
@@ -89,23 +90,6 @@ library(grDevices) # Required for Cairo to work correctly
 # Required to ensure that we can use future/promise for image downloads
 plan(multisession, workers = length(future::availableWorkers()))
 
-
-source("source/util/utils.R")
-source("source/util/lightbox.R")
-source("source/util/readmore_util.R")
-source("source/util/image-export.R")
-
-source("source/pages/homepage.R")
-
-source("source/pages/AMR/AMR_UI.R")
-source("source/pages/AMR/AMR_Server.R")
-source("source/pages/AMU/AMU_UI.R")
-source("source/pages/AMU/AMU_Server.R")
-source("source/pages/CTA/CTAProfiles_UI.R")
-source("source/pages/CTA/CTAProfiles_Server.R")
-
-source("source/pages/CTA/AMR_module/AMR_module_server.R")
-source("source/pages/CTA/AMR_module/AMR_module_ui.R")
 
 # Set locale to C to avoid issues with decimal points on Ubuntu
 Sys.setlocale("LC_ALL", "C")
@@ -180,13 +164,13 @@ g_region_mapping <- readRDS("data/XMART/XMART_region_mapping.RDS")
 # AMU data loading --------------------------------------------------------
 
 
-data_AMU <- read.csv("data/AMU/data_AMC_20250512.csv")
+data_AMU <- read.csv("data/AMU/data_AMC_20250626.csv")
 data_Implementation <- read.csv("data/AMU/data_implementation_final_pdf.csv")
 atc_classification <- read.csv("data/AMU/atc_classification.csv") %>%
     mutate(ATC_NAME = str_replace_all(ATC_NAME, "\\?", "\u3b2"))
 atc_colors <- read.csv("data/AMU/atc_colors.csv")
-atc_aware <- read.csv("data/AMU/atc_aware.csv")
-amu_summary <- read.csv("data/AMU/data_summary_20240912.csv")
+atc_aware <- read.csv("data/AMU/atc_aware_20250627.csv")
+amu_summary <- read.csv("data/AMU/data_summary_20250826.csv")
 amu_footnotes <- read.csv("data/AMU/footnotes_20240908.csv")
 data_income <- read.csv("data/AMU/data_income_20250511.csv")
 
@@ -198,9 +182,9 @@ data_income <- read.csv("data/AMU/data_income_20250511.csv")
 g_amr_subsection <- c(
     "GLASS-AMR implementation indicators",
     "Numbers of CTAs reporting data to GLASS-AMR",
-    "Testing coverage by infectious syndrome",
-    "Global maps of testing coverage by infectious syndrome",
-    "Testing coverage by infectious syndrome and bacterial pathogen",
+    "Testing coverage by infection type",
+    "Global maps of testing coverage by infection type",
+    "Testing coverage by infection type and bacterial pathogen",
     "Testing coverage by bacterial pathogen and antibiotic group",
     "Global maps of testing coverage by bacterial pathogen and antibiotic group",
     "Resistance to antibiotics",
@@ -218,7 +202,7 @@ EI_Countrydta <- readRDS("data/EI_Countrydta.RDS")
 filter_years <- data_AMU$YEAR %>%
     unique() %>%
     sort(decreasing = TRUE)
-filter_income <- c("High income", "Upper middle income", "Lower middle income", "Low income")
+filter_income <- c("High income" = "HighIncome", "Upper middle income" = "UpperMiddleIncome", "Lower middle income" = "LowerMiddleIncome", "Low income" = "LowIncome")
 filter_ctas_raw <- EI_Countrydta %>%
     select(Iso3, CountryTerritoryArea) %>%
     distinct() %>%
@@ -232,6 +216,17 @@ filter_ctas_raw <- EI_Countrydta %>%
     arrange(ctasPlain)
 filter_ctas <- as.character(filter_ctas_raw$Iso3)
 names(filter_ctas) <- filter_ctas_raw$CountryTerritoryArea
+
+# move Kosovo to the bottom of the list
+filter_ctas <- c(filter_ctas[filter_ctas != "XKX"], filter_ctas[filter_ctas == "XKX"])
+
+amGroupsAvailable <- c(
+    "Antibiotics" = "Antibacterials (ATC J01, A07AA, P01AB)",
+    "Antifungals" = "Antimycotics and antifungals for systemic use (J02, D01B)",
+    "Antivirals" = "Antivirals for systemic use (ATC J05)",
+    "Antituberculosis medicines" = "Drugs for the treatment of tuberculosis (ATC J04A)",
+    "Antimalarials" = "Antimalarials (ATC P01B)"
+)
 
 # filter_regions is used for the AMU data only, as global AMR now uses XMART source
 amu_filter_regions <- EI_Countrydta$WHORegionName %>%
@@ -271,9 +266,9 @@ PDF_coverage_plot_split <- 6
 
 
 g_min_year <- 2016
-g_max_year <- 2022
+g_max_year <- 2023
 g_yearRange <- g_min_year:g_max_year
-g_amr_year_range <- 2022:2020
+g_amr_year_range <- 2023:2020
 g_specimen_lookup <- c(
     "Bloodstream" = "BLOOD", "Gastrointestinal" = "STOOL",
     "Gonorrhoea" = "UROGENITAL", "Urinary tract" = "URINE"
@@ -292,6 +287,27 @@ g_enrolledColours <- c(
     "#9900CC" = "Enrolled in GLASS-AMR",
     "#FF9900" = "Enrolled in GLASS-AMU"
 )
+
+# source files
+
+source("source/util/utils.R")
+source("source/util/lightbox.R")
+source("source/util/readmore_util.R")
+source("source/util/image-export.R")
+
+source("source/pages/homepage.R")
+
+source("source/pages/AMR/AMR_UI.R")
+source("source/pages/AMR/AMR_Server.R")
+source("source/pages/AMU/AMU_UI.R")
+source("source/pages/AMU/AMU_Server.R")
+source("source/pages/CTA/CTAProfiles_UI.R")
+source("source/pages/CTA/CTAProfiles_Server.R")
+
+source("source/pages/CTA/AMR_module/AMR_module_server.R")
+source("source/pages/CTA/AMR_module/AMR_module_ui.R")
+
+
 
 
 # Set up navigation -------------------------------------------------------

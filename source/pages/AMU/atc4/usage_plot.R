@@ -15,26 +15,8 @@
 #
 #
 
-amu_atc4_data <- function(Countrydta, dat, colors, fn_c, DS) {
-    # Preparing the dataset for ggplot
-    DATA_ATC4 <- dat %>%
-        inner_join(DS) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR) %>%
-        dplyr::mutate(TOTAL_DID = sum(DID)) %>%
-        ungroup() %>%
-        group_by(COUNTRY, YEAR, ATC4, TOTAL_DID, OVERALL_TOTAL_DID) %>%
-        dplyr::summarise(DID = sum(DID)) %>%
-        ungroup() %>%
-        mutate(OVERALL_PROP = (100 * DID) / OVERALL_TOTAL_DID) %>%
-        mutate(PROP = (100 * DID) / TOTAL_DID) %>%
-        left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
-        select(-c(NAME, LEVEL)) %>%
-        left_join(Countrydta, by = c("COUNTRY" = "Iso3"))
-
-    baseDF <- DATA_ATC4 %>%
-        left_join(colors, by = "ATC4") %>%
-        select(COUNTRY, ATC4, DID, ATC_NAME, CountryTerritoryArea, WHORegionName, COLOR, PROP, OVERALL_PROP)
+atc4_usage_plot_data <- function(base_data, sort = "Alphabetical", did = FALSE) {
+    baseDF <- base_data()
 
     # create order for color and label
     colorOrder <- unique(baseDF$COLOR)
@@ -43,23 +25,24 @@ amu_atc4_data <- function(Countrydta, dat, colors, fn_c, DS) {
         select(ATC_NAME) %>%
         unlist()
 
-    # add region row to be plotted in plotly as well
-    tmpDF <- baseDF[FALSE, ]
-    regions <- unique(baseDF$WHORegionName)
-    for (RegionName in regions[!is.na(regions)]) {
-        cRegionGroupDF <- baseDF %>% filter(WHORegionName == RegionName)
-        tmpDF <- rbind(tmpDF, cRegionGroupDF)
+    tmpDF <- baseDF
+
+    if (sort == "Alphabetical") {
+      # set plotly to order the y axis by country
+        cta_order <- unique(tmpDF$CountryTerritoryAreaLabel)
+        names(cta_order) <- gsub("^o", "O", cta_order) # Handle 'occupied Palestinian territory...' case
+        cta_order <- cta_order[sort(names(cta_order), decreasing = TRUE)]
+    } else {
+        sort_col <- ifelse(did, "DID", "OVERALL_PROP")
+
+        cta_order <- tmpDF %>%
+            select(CountryTerritoryAreaLabel, {{ sort_col }}) %>%
+            group_by(CountryTerritoryAreaLabel) %>%
+            summarise(total = sum(!!sym(sort_col), na.rm = TRUE)) %>%
+            arrange(total) %>%
+            select(CountryTerritoryAreaLabel) %>%
+            unlist()
     }
-
-    # attach footnote letter to the country
-    tmpDF <- tmpDF %>%
-        left_join(fn_c, by = c("COUNTRY")) %>%
-        mutate(CountryTerritoryAreaLabel = sprintf("%s<sup>%s</sup>", CountryTerritoryArea, ifelse(!is.na(fn_l), fn_l, "")))
-
-    # set plotly to order the y axis by country
-    cta_order <- unique(tmpDF$CountryTerritoryAreaLabel)
-    names(cta_order) <- gsub("^o", "O", cta_order) # Handle 'occupied Palestinian territory...' case
-    cta_order <- cta_order[sort(names(cta_order), decreasing = TRUE)]
 
     tmpDF$CountryTerritoryAreaLabel <- factor(tmpDF$CountryTerritoryAreaLabel, levels = cta_order)
 
@@ -73,7 +56,7 @@ amu_atc4_data <- function(Countrydta, dat, colors, fn_c, DS) {
     return(dat)
 }
 
-amu_atc4_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
+atc4_usage_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDownload = FALSE, isPDF = FALSE) {
     tmpDF <- dat$data
     colorOrder <- dat$colors
 
@@ -88,7 +71,7 @@ amu_atc4_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDow
         TRUE ~ P_AXES_TITLE_FONTSIZE
     )
 
-    legendPadding <- ifelse(hasLegend, 120, 0)
+    legendPadding <- ifelse(hasLegend, 120, 16)
     fn_loc <- -2.2 / length(unique(tmpDF$CountryTerritoryArea))
 
     graph_height <- 30 * (length(unique(tmpDF$CountryTerritoryArea)) + nrow(fn)) + 10 * length(unique(tmpDF$COLOR)) + legendPadding
@@ -98,7 +81,7 @@ amu_atc4_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDow
             CountryTerritoryArea,
             paste0(
                 ATC_NAME, ": ", format(round(DID, 2), nsmall = 2), " DDD/1000 inh./day<br>",
-                "(", format(round(OVERALL_PROP, 2), nsmall = 2), "% of antibiotics use)"
+                "(", format(round(OVERALL_PROP, 2), nsmall = 2), "% of ", tolower(am_group_name), " use)"
             )
         ))
 
@@ -127,7 +110,10 @@ amu_atc4_plot <- function(dat, fn, showDIDPlot = FALSE, hasLegend = FALSE, isDow
         select(totalX) %>%
         max()
 
-    xAxisAdjusted <- (xAxisMax * 1.1)
+    xAxisAdjusted <- xAxisMax
+    if (showDIDPlot) {
+        xAxisAdjusted <- (xAxisMax * 1.1)
+    }
 
     # Done this way to make nice divisions when values are very small
     x_axis_tick_details <- case_when(

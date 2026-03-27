@@ -129,10 +129,6 @@ h4 {
     font-weight: bold;
 }
 
-.subsection.subsection-CTA.AMU .contentTitle {
-    margin-top: 30px;
-}
-
 .contentTitle.contentTitleNoBold {
     font-weight: normal;
 }
@@ -611,8 +607,8 @@ table.amc-cta-du75-table tbody tr td {
     margin-bottom: 5px;
 }
 
-div.subsection-CTA.AMU div div div.section-head-sub {
-    padding-top: 25px;
+.contentDesc {
+  padding-bottom: 10px;
 }
 
 h1.report-title.country-title {

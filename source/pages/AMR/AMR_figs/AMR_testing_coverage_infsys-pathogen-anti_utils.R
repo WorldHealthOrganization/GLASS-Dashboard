@@ -70,13 +70,22 @@ xm_get_testing_coverage_infsys_pathogen_anti_data <- function(infsys, region) {
 
 
 
-xm_process_testing_coverage_infsys_pathogen_anti_data <- function(xm_data, grouping = "region") {
+xm_process_testing_coverage_infsys_pathogen_anti_data <- function(
+    xm_data,
+    grouping = "region"
+) {
     xm_processed_data <- xm_data |>
         # Temporary patch to filter out broken data
         dplyr::filter(DIM_MEMBER_3_CODE != "0") |>
         as.data.table() |>
         data.table::dcast(
-            DIM_TIME + DIM_GEO_CODE_ISO3 + DIM_GEO_CODE_M49 + DIM_MEMBER_1_CODE + DIM_MEMBER_2_CODE + DIM_MEMBER_3_CODE ~ IND_CODE,
+            DIM_TIME +
+                DIM_GEO_CODE_ISO3 +
+                DIM_GEO_CODE_M49 +
+                DIM_MEMBER_1_CODE +
+                DIM_MEMBER_2_CODE +
+                DIM_MEMBER_3_CODE ~
+                IND_CODE,
             value.var = "VALUE_NUMERIC"
         ) |>
         as.data.frame()
@@ -90,7 +99,11 @@ xm_process_testing_coverage_infsys_pathogen_anti_data <- function(xm_data, group
     }
 
     xm_processed_data <- xm_processed_data |>
-        dplyr::rename("Year" = "DIM_TIME", "PathogenName" = "DIM_MEMBER_2_CODE", "AntibioticName" = "DIM_MEMBER_3_CODE")
+        dplyr::rename(
+            "Year" = "DIM_TIME",
+            "PathogenName" = "DIM_MEMBER_2_CODE",
+            "AntibioticName" = "DIM_MEMBER_3_CODE"
+        )
 
     return(xm_processed_data)
 }
@@ -469,7 +482,7 @@ testing_coverage_infsys_pathogen_anti_chart <- function(region_data, country_dat
             offset <- ifelse(plotCount == 1, 30, 0)
 
             filters <- list(
-                "Infection syndrome" = names(g_specimen_lookup[g_specimen_lookup == selectedSyndrome]),
+                "Infection type" = names(g_specimen_lookup[g_specimen_lookup == selectedSyndrome]),
                 "Region" = selectedRegion
             )
 

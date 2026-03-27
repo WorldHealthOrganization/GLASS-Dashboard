@@ -180,6 +180,7 @@ Restrictions may include:
     margin-left: 8px;
     font-size: 16px;
     vertical-align: 0.15em;
+    white-space: normal;
 }
 
 .legend-container.large-text .simple-legend-text {

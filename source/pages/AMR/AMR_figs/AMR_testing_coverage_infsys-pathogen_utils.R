@@ -405,7 +405,7 @@ testing_coverage_infsys_pathogen_chart <- function(region_data,
             offset <- ifelse(plotCount == 1, 30, 0)
 
             filters <- list(
-                "Infection syndrome" = names(g_specimen_lookup[g_specimen_lookup == selected_syndrome]),
+                "Infection type" = names(g_specimen_lookup[g_specimen_lookup == selected_syndrome]),
                 "Region" = selected_region
             )
 

@@ -18,23 +18,48 @@
 AMU_Use_By_Aware_UI <- function(id) {
     ns <- NS(id)
 
-    discriptionJS_aware <- readmoreJSGeneration(
-        init_text = "This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by AWaRe categories for one year or as a time series over the 2016-2022 period. The use is expressed as relative use (percentage) of each category as a proportion of the total antibiotic use or as Defined Daily Doses (DDDs) per 1000 inhabitants per day (DID). Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes.",
+    descriptionJS_aware <- readmoreJSGeneration(
+        init_text = paste0(
+          "The WHO AWaRe classification and the <a href='https://iris.who.int/handle/10665/365237' target='_blank' class='page-header-links'>AWaRe antibiotic book</a> are tools associated with the <a href = 'https://www.who.int/groups/expert-committee-on-selection-and-use-of-essential-medicines/essential-medicines-lists' target = '_blank' class='page-header-links'>WHO Model List of Essential Medicines (WHO EML)</a>. They guide the selection and prescription of antibiotics for common infections based on their spectrum of activity and potential to contribute to antimicrobial resistance. These form the basis for the only globally endorsed target for antibiotic use: that at least 70% of antibiotics used globally should belong to the WHO AWaRe Access group (the \\\"70% Access target\\\").",
+          "<br><br>",
+          "This section of the dashboard presents antibiotic use according to the 2025 version of the WHO AWaRe (Access, Watch, Reserve) classification in DID and as relative use (%) of each category over the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'.<br><br>"),
         more_text = paste0(
-            "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use.  Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 60% of total national antibiotic use being Access group antibiotics (GPW13 Target 4 b).",
-            "<br><br><b style='color:#53AF32;'>Access</b> antibiotics such as amoxicillin and amoxicillin/clavulanate have a narrow spectrum of activity, usually a low price, a good safety profile and low resistance potential. They are often recommended as empiric first- or second-choice treatment options for common infections in the WHO AWaRe antibiotic book.",
-            "<br><b style='color:#FFCC00;'>Watch</b> antibiotics such as ciprofloxacin and ceftriaxone are broader spectrum antibiotics, generally with higher price and are recommended in the WHO AWaRe antibiotic book only as first-choice options for patients with more severe clinical presentations or for infections where the causative pathogens are more likely to be resistant to Access antibiotics, such as upper urinary tract infections (UTIs). Watch antibiotics are key targets for antibiotic stewardship interventions.",
-            "<br><b style='color:#E30614;'>Reserve</b> antibiotics such as colistin and cefiderocol are last-choice antibiotics used to treat multidrug-resistant infections. Avoiding unnecessary and inappropriate use of Reserve antibiotics is a key antibiotic stewardship priority."
+            "Since its initial launch alongside the WHO EML update in 2017, the classification has been updated every two years, most recently in 2025. Antibiotics are grouped into three main categories based on their impact on antimicrobial resistance and their activity against multidrug-resistant organisms. All substances not classified in these three categories are grouped under \\\"<b style='color:#9A9A9A;'>Not Recommended or Not Classified</b>.\\\"",
+            "<ul>",
+            "<li><b style='color:#53AF32;'>Access antibiotics</b>, such as amoxicillin and amoxicillin/clavulanate, typically have a narrow spectrum of activity, are generally low-cost, have a good safety profile, and carry a low resistance potential. They are often recommended as first- or second-choice empiric treatments for common infections in the WHO AWaRe antibiotic book. At the 2024 UN General Assembly High-Level Meeting on AMR, countries committed to ensuring that Access antibiotics account for at least 70% of global antibiotic use by 2030.</li>",
+            "<li><b style='color:#FFCC00;'>Watch antibiotics</b>, such as ciprofloxacin and ceftriaxone, have a broader spectrum of activity and are generally more expensive. In the WHO AWaRe antibiotic book, they are recommended only as first-choice options for patients with more severe clinical presentations or for infections where pathogens are more likely to be resistant to Access antibiotics-such as upper urinary tract infections (UTIs). Limiting the use of Watch antibiotics to when they are truly necessary is a key target of antibiotic stewardship interventions.</li>",
+            "<li><b style='color:#E30614;'>Reserve antibiotics</b>, such as colistin and cefiderocol, are last-resort options used to treat multidrug-resistant infections. While essential Reserve antibiotics should be available in countries where multidrug-resistant organisms are prevalent, avoiding unnecessary or inappropriate use is a critical stewardship priority.</li>",
+            "</ul>"
         ),
         class_name = "amuAwareMore"
     )
 
+    awareClasses <- c("Access" = "A", "Watch" = "W", "Reserve" = "R", "Not classified/Not recommended" = "N")
+    sort_options <- c("Alphabetical", awareClasses)
+
     tagList(
-        tags$script(HTML(discriptionJS_aware)),
-        generate_amu_section_layout(
-            id, "Use of antibiotics by AWaRe classification",
-            tags$span(class = "amuAwareMore"),
-            uiOutput(ns("amc_fig5"), height = "100%")
+        tags$script(HTML(descriptionJS_aware)),
+        NEW_generate_amu_section_layout(
+            id,
+            "Use of antibiotics by AWaRe classification",
+            summary = tags$span(class = "amuAwareMore"),
+            plot_section_ui = tagList(
+                amu_plot_layout(
+                    ns("proportion_volume"),
+                    with_switch = FALSE
+                ),
+                amu_plot_layout(
+                    ns("distribution_plot"),
+                    sort_options = c("Default", "Median"),
+                    with_footnotes = TRUE
+                ),
+                amu_plot_layout(
+                    ns("usage_plot"),
+                    sort_options = sort_options,
+                    with_legend = TRUE,
+                    with_footnotes = TRUE
+                )
+            )
         ),
         generate_amu_section_layout(
             ns("time_series"), "Time series of antibiotic use by AWaRe",

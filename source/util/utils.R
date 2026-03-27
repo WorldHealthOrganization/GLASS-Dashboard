@@ -55,6 +55,8 @@ formatBigNumber <- function(num, treatZeroAsNA = FALSE) {
         return("-")
     }
 
+    num <- as.numeric(num)
+
     if (is.na(num) || (treatZeroAsNA && num == 0)) {
         return("-")
     }
@@ -70,6 +72,19 @@ formatBigNumber_V <- Vectorize(formatBigNumber)
 
 formatDecimalAsText <- function(num, dp = 2) {
     format(round(num, dp), nsmall = dp)
+}
+
+formatDecimalAsTextLessThan <- function(num, dp = 2) {
+  lapply(num, function(x) {
+    if (x <= 0) {
+      return("0")
+    } else if (dp == 2 && x < 0.005) {
+      return("<0.00")
+    } else if (dp == 1 && x < 0.05) {
+      return("<0.0")
+    }
+    return(format(round(x, dp), nsmall = dp))
+  })
 }
 
 showXAxisTitle <- function(fig, download = FALSE, print = FALSE) {
@@ -140,10 +155,10 @@ hoverDIDformat <- function(country, year, groupname, did) {
     )
 }
 
-hoverDIDPropformat <- function(country, year, groupname, did, prop) {
+hoverDIDPropformat <- function(country, year, groupname, did, prop, consumptiontype = "antibiotics") {
     getHoverTemplate(
         paste0(country, ", ", year),
-        paste0(groupname, ": ", formatDecimalAsText(did), " DDD/1000 inh./day (", formatDecimalAsText(prop), "% of antibiotics use)")
+        paste0(groupname, ": ", formatDecimalAsText(did), " DDD/1000 inh./day (", formatDecimalAsText(prop), "% of ", consumptiontype, " use)")
     )
 }
 
@@ -1162,23 +1177,25 @@ getTimeSeriesFootnoteAnnotations <- function(footnoteDF) {
     return(footnoteText)
 }
 
-getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = FALSE) {
-    if (isTwoCol & nrow(footnoteDF) > 1) {
+
+#' Formats footnotes into HTML
+#'
+#' @param footnoteDF Footnote dataframe
+#' @param display_mode One of "OneColumn", "TwoColumns", or "OneLine".
+#'
+getFootnoteAnnotations <- function(footnoteDF, display_mode = "OneColumn") {
+    if (display_mode == "OneLine") {
+        footnoteText <- gsub(" ", "&nbsp;", footnoteDF$fnText) %>%
+            paste0(collapse = "; ")
+    } else if (display_mode == "TwoColumn" & nrow(footnoteDF) > 1) {
         text_list <- footnoteDF$fnText
 
         mid <- round(length(text_list) / 2)
 
-        # tt2 <- tt[1:ceiling(length(text_list)/2)]
-        # tt3 <- tt[!(tt %in% tt2)]
-
-
         text_list_left <- text_list[1:ceiling(length(text_list) / 2)]
         text_list_right <- text_list[!(text_list %in% text_list_left)]
 
-        pg_break_class <- ifelse(hasPageBreak, "class = 'page-break'", "")
-
         footnoteText <- paste0(
-            ifelse(hasPageBreak, "<div class = 'page-break'>", ""),
             "<div style='display: flex; justify-content: space-between;'>",
             "<div style='width: 48%;'>",
             paste(text_list_left, collapse = "<br>"),
@@ -1187,24 +1204,137 @@ getFootnoteAnnotations <- function(footnoteDF, isTwoCol = FALSE, hasPageBreak = 
             paste(text_list_right, collapse = "<br>"),
             "</div>",
             "</div>",
-            ifelse(hasPageBreak, "</div>", "")
         )
     } else {
         footnoteText <- paste(footnoteDF$fnText, collapse = "<br>")
-
-        if (hasPageBreak) {
-            footnoteText <- paste0("<div class = 'page-break'>", footnoteText, "</div>")
-        }
     }
 
     return(footnoteText)
 }
 
-addHorizontalSpacing <- function(text) {
-    return(paste0(text, "     "))
+amu_plot_layout <- function(
+    id,
+    title = NULL,
+    subtitle = NULL,
+    with_legend = FALSE,
+    with_footnotes = FALSE,
+    with_download_controls = TRUE,
+    with_switch = TRUE,
+    sort_options = NULL,
+    padding_bottom = 40,
+    info_button = NULL
+) {
+    ns <- NS(id)
+
+    div(
+        id = ns("wrapper"), style = sprintf("padding-bottom: %spx;", padding_bottom),
+        div(class = "section-head-sub",
+            if (is.null(title)) {
+                uiOutput(ns("title"))
+            } else {
+                tags$span(title)
+            }
+        ),
+        if (is.null(subtitle)) {
+            uiOutput(ns("subtitle"))
+        } else {
+            tags$p(subtitle)
+        },
+        div(
+            class = "plot-controls d-flex flex-md-row gap-2 flex-column", style = "padding-bottom: 10px;",
+            div(
+                class = "col-10",
+                plotlyOutput(ns("plot"), height = "100%")
+            ),
+            div(
+                class = "col-md-2 d-flex flex-column gap-5 pt-3",
+                if (with_download_controls) {
+                    div(
+                        class = "d-flex flex-column gap-2",
+                        downloadLink(
+                            ns("dl_img"),
+                            class = "download-link",
+                            label = tags$span(
+                                tags$img(src = "img/icons/download.svg"),
+                                tags$span(class = "download-text", "Download image")
+                            )
+                        ),
+                        downloadLink(
+                            ns("dl_data"),
+                            class = "download-link",
+                            label = tags$span(
+                                tags$img(src = "img/icons/download.svg"),
+                                tags$span(class = "download-text", "Download data")
+                            )
+                        )
+                    )
+                },
+                if (with_switch) {
+                    div(
+                        class = "amu-relative-did-switch",
+                        span(class = "switch-text on-label", "Relative use (%)"),
+                        materialSwitch(ns("use_did")),
+                        span(class = "switch-text off-label", "DID")
+                    )
+                },
+                if (!is.null(sort_options)) {
+                    selectInput(
+                        ns("sort_select"), "Sort",
+                        sort_options
+                    )
+                },
+                if (!is.null(info_button)) {
+                    info_button
+                },
+                if (with_legend) {
+                    tagList(
+                        uiOutput(ns("legend"))
+                    )
+                }
+            )
+        ),
+        if (with_footnotes) {
+            uiOutput(ns("footnotes"))
+        }
+    )
 }
 
-generate_amu_section_layout <- function(id, title, summary, plot_ui,
+#' This will eventually replace generate_amu_section_layout
+#' Once the ui has been fully switched over to this function,
+#' The previous function will be deleted, and this will be
+#' renamed to generate_amu_section_layout.
+NEW_generate_amu_section_layout <- function(
+    id,
+    title,
+    summary = "",
+    plot_section_ui = NULL,
+    padding_bottom = 60,
+    summary_padding_bottom = 0
+) {
+    ns <- NS(id)
+
+    summary_style <- sprintf(
+        "text-align: justify; padding-bottom: %spx;", summary_padding_bottom
+    )
+
+    div(
+        id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+        div(class = "section-head", title),
+        div(
+            class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+            div(
+                class = "col-md-8", style = summary_style,
+                summary
+            )
+        ),
+        uiOutput(ns("filters_bar")),
+        if (!is.null(plot_section_ui)) {
+            plot_section_ui
+        }
+    )
+}
+
+generate_amu_section_layout <- function(id, title, summary = "", plot_ui = NULL, legend = NULL, footnotes = NULL,
                                         padding_bottom = 100, has_img_dl = TRUE, has_dat_dl = TRUE,
                                         summary_padding_bottom = 0, layout_type = 1, select_ns = "") {
     ns <- NS(id)
@@ -1213,7 +1343,7 @@ generate_amu_section_layout <- function(id, title, summary, plot_ui,
     if (has_img_dl) {
         dl_img <- ns("plot_amu_dl_img")
         img_dl <- downloadLink(dl_img,
-            class = "download-link",
+            class = "download-link h-auto",
             label = tags$span(
                 tags$img(src = "img/icons/download.svg"),
                 tags$span(class = "download-text", "Download image")
@@ -1226,7 +1356,7 @@ generate_amu_section_layout <- function(id, title, summary, plot_ui,
     if (has_dat_dl) {
         dl_data <- ns("plot_amu_dl_data")
         dat_dl <- downloadLink(dl_data,
-            class = "download-link",
+            class = "download-link h-auto",
             label = tags$span(
                 tags$img(src = "img/icons/download.svg"),
                 tags$span(class = "download-text", "Download data")
@@ -1237,35 +1367,75 @@ generate_amu_section_layout <- function(id, title, summary, plot_ui,
     }
 
     summary_style <- sprintf(
-        "text-align: justify; padding-bottom: %spx; %s", summary_padding_bottom,
-        ifelse((has_img_dl | has_dat_dl), "", "width: 100%;")
+        "text-align: justify; padding-bottom: %spx;", summary_padding_bottom
     )
 
-    download_style <- ifelse((has_img_dl | has_dat_dl), "", "width: 0%;")
+    has_downloads <- has_img_dl | has_dat_dl
 
-    div(
-        id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
-        div(class = "section-head", title),
+    if (layout_type == 1) {
+        download_style <- ifelse(has_downloads, "col-md-8", "col-md-12")
+
         div(
-            class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+            id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+            div(class = "section-head", title),
             div(
-                class = "col-md-8", style = summary_style,
-                summary
+                class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+                div(
+                    class = download_style, style = summary_style,
+                    summary
+                ),
+                if (has_downloads) {
+                    div(
+                        class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
+                        img_dl,
+                        dat_dl
+                    )
+                }
             ),
+            uiOutput(ns("filters_bar")),
+            if (!is.null(plot_ui)) {
+                plot_ui
+            }
+        )
+    } else {
+        download_style <- ifelse(has_downloads, "", "width: 0%;")
+        plot_class <- ifelse(layout_type == 2, "offset-lg-2 col-lg-8 col-md-10", "col-md-10")
+
+        div(
+            id = ns("wrapper"), class = "map-container", style = sprintf("padding-bottom: %spx;", padding_bottom),
+            div(class = "section-head-sub", title),
             div(
-                class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
-                img_dl,
-                dat_dl
-            )
-        ),
-        uiOutput(ns("filters_bar")),
-        plot_ui
-    )
+                class = "d-flex flex-md-row flex-column", style = "padding-bottom: 60px;",
+                div(
+                    class = plot_class,
+                    plot_ui
+                ),
+                div(
+                    class = "col-md-2 d-flex flex-column gap-5 pt-3",
+                    div(
+                        class = "d-flex flex-column gap-2", style = download_style,
+                        img_dl,
+                        dat_dl,
+                    ),
+                    uiOutput(ns("filters_bar")),
+                    if (!is.null(legend)) {
+                        tagList(
+                            hr(),
+                            legend
+                        )
+                    }
+                )
+            ),
+            if (!is.null(footnotes)) {
+                footnotes
+            }
+        )
+    }
 }
 
 generateAMCSectionLayout <- function(section_id, title, summary, dl_ns, plot_ui,
                                      padding_bottom = 100, has_img_dl = TRUE, has_dat_dl = TRUE,
-                                     summary_padding_bottom = 0, layout_type = 1, select_ns = "") {
+                                     summary_padding_bottom = 0, select_ns = "") {
     # Generate ids for download buttons
     dl_img <- paste0(dl_ns, "_img")
     dl_data <- paste0(dl_ns, "_data")
@@ -1303,52 +1473,24 @@ generateAMCSectionLayout <- function(section_id, title, summary, dl_ns, plot_ui,
     download_style <- ifelse((has_img_dl | has_dat_dl), "", "width: 0%;")
 
     # Generate layout for section (handles different layout with side section)
-    if (layout_type == 1) {
+    div(
+        id = section_id, class = "map-container", style = sprintf("padding-bottom: %spx", padding_bottom),
+        div(class = "section-head", title),
         div(
-            id = section_id, class = "map-container", style = sprintf("padding-bottom: %spx", padding_bottom),
-            div(class = "section-head", title),
+            class = "d-flex flex-md-row flex-column", style = "padding-bottom: 20px;",
             div(
-                class = "d-flex flex-md-row flex-column", style = "padding-bottom: 20px;",
-                div(
-                    class = "col-md-8", style = summary_style,
-                    summary
-                ),
-                div(
-                    class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
-                    img_dl,
-                    dat_dl
-                )
+                class = "col-md-8", style = summary_style,
+                summary
             ),
-            plot_ui
-        )
-    } else {
-        div(
-            id = section_id, class = "map-container", style = sprintf("padding-bottom: %spx", padding_bottom),
-            div(class = "section-head", title),
             div(
-                class = "d-flex justify-content-between map-table map-table-font",
-                div(
-                    style = "width: 30.33333333%; text-align: justify;",
-                    summary
-                ),
-                div(
-                    style = "width: 63.66666667%;",
-                    div(
-                        class = "d-flex flex-md-row flex-column",
-                        div(
-                            style = "width: 60.66666667%",
-                            uiOutput(select_ns)
-                        ),
-                        div(
-                            class = "d-flex flex-column gap-2 mt-3 mt-md-0",
-                            dat_dl
-                        )
-                    ),
-                    plot_ui
-                )
+                class = "offset-md-1 col-md-3 d-flex flex-column gap-2 mt-3 mt-md-0", style = download_style,
+                img_dl,
+                dat_dl
             )
-        )
-    }
+        ),
+        plot_ui
+    )
+
 }
 
 getWhoLegends <- function(dataDF) {
@@ -1482,7 +1624,7 @@ getBCIsPanelPlot <- function(ns, id) {
 }
 
 generateHorizontalLegends <- function(legendsCategory, title = "", legendWrap = FALSE, legendSplit = FALSE, extraClass = "", additionalTextStyle = "", icons = NULL, hasOutline = NULL, wrapperStyle = "", additionalElements = NULL) {
-    legendsElement <- lapply(1:length(legendsCategory), function(legendIdx) {
+    legendsElement <- lapply(seq_along(legendsCategory), function(legendIdx) {
         legendText <- as.character(legendsCategory[legendIdx])
         legendColor <- names(legendsCategory[legendIdx])
 

@@ -23,7 +23,7 @@ AMU_module_server <- function(id, cta_select) {
         function(input, output, session) {
             ns <- session$ns
 
-            fn_index_version <- paste0("ATC/DDD index version: 2023", "<br>")
+            fn_index_version <- paste0("ATC/DDD index version: 2024", "<br>")
             fn_add_index_version <- function() {
                 data.frame("fn" = "", "fn_l" = "", "fnText" = fn_index_version)
             }
@@ -133,6 +133,36 @@ AMU_module_server <- function(id, cta_select) {
                     select(-c(NAME, LEVEL))
             })
 
+            get_atc4_section_data <- function(data) {
+                data %>%
+                    mutate(ATC4 = substr(ATC5, 1, 5)) %>%
+                    group_by(COUNTRY, YEAR) %>%
+                    dplyr::mutate(TOTAL_DID = sum(DID)) %>%
+                    ungroup() %>%
+                    group_by(COUNTRY, YEAR, ATC4, TOTAL_DID) %>%
+                    dplyr::summarise(DID = sum(DID)) %>%
+                    ungroup() %>%
+                    mutate(PROP = 100 * DID / TOTAL_DID) %>%
+                    left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
+                    select(-c(NAME, LEVEL))
+            }
+
+            antibioticATC4Data <- reactive({
+                data <- amcFiltered() %>%
+                    filter(am_groups == "Antibacterials (ATC J01, A07AA, P01AB)") %>%
+                    get_atc4_section_data()
+
+                data
+            })
+
+            otherATC4Data <- reactive({
+                data <- amcFiltered() %>%
+                    filter(am_groups == other_atc4_groups[input$antimicrobial_select]) %>%
+                    get_atc4_section_data()
+
+                data
+            })
+
             amcConsuptionAdministration <- reactive({
                 amcFiltered() %>%
                     filter(am_groups %like% "Antibacterials") %>%
@@ -180,36 +210,6 @@ AMU_module_server <- function(id, cta_select) {
                         AWR == "R" ~ "Reserve",
                         TRUE ~ "Not classified/Not recommended"
                     ))
-            })
-
-            amcConsuptionPenicillins <- reactive({
-                amcFiltered() %>%
-                    mutate(ATC4 = substr(ATC5, 1, 5)) %>%
-                    filter(ATC4 == "J01CE" | ATC4 == "J01CF" | ATC4 == "J01CA" | ATC4 == "J01CR") %>%
-                    group_by(COUNTRY, ATC4, YEAR) %>%
-                    dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
-                    ungroup() %>%
-                    group_by(COUNTRY, YEAR) %>%
-                    dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
-                    ungroup() %>%
-                    dplyr::mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
-                    left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
-                    select(COUNTRY, ATC4, ATC_NAME, DID, DDD, PROP, YEAR)
-            })
-
-            amcConsuptionCephalosporins <- reactive({
-                amcFiltered() %>%
-                    mutate(ATC4 = substr(ATC5, 1, 5)) %>%
-                    filter(ATC4 %in% c("J01DB", "J01DC", "J01DD", "J01DE", "J01DF", "J01DH", "J01DI")) %>%
-                    group_by(COUNTRY, ATC4, YEAR) %>%
-                    dplyr::summarise(DDD = sum(DDD), DID = sum(DID)) %>%
-                    ungroup() %>%
-                    group_by(COUNTRY, YEAR) %>%
-                    dplyr::mutate(TOTAL_DDD = sum(DDD)) %>%
-                    ungroup() %>%
-                    dplyr::mutate(PROP = 100 * DDD / TOTAL_DDD) %>%
-                    left_join(atc_classification, by = c("ATC4" = "CODE")) %>%
-                    select(COUNTRY, ATC4, ATC_NAME, DID, DDD, PROP, YEAR)
             })
 
             amcConsuptionDU75 <- reactive({
@@ -597,8 +597,195 @@ AMU_module_server <- function(id, cta_select) {
                 fig
             }
 
+            atc4Plot <- function(atc_data, color_data, am_group = "antibiotics", download = FALSE, isPDF = FALSE) {
+                # generate hover template
+                data <- atc_data() %>%
+                    mutate(
+                        hovertext = hoverDIDPropformat(YEAR, ATC_NAME, DID, PROP, am_group, groupLineBreak = TRUE),
+                        assure_names = 0
+                    )
+
+                colorOrder <- color_data() %>%
+                    select(COLOR) %>%
+                    unlist() %>%
+                    as.vector()
+
+                # graph ranges
+                yearMin <- min(g_yearRange) - 0.5
+                yearMax <- max(g_yearRange) + 0.5
+
+                TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
+                AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
+
+                plot_height <- NULL
+                plot_width <- NULL
+                if (isPDF) {
+                    plot_height <- P_PDF_PLOT_H
+                    plot_width <- P_PDF_PLOT_W
+                    TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
+                    AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
+                }
+
+                # generate graph
+                fig <- plot_ly(data,
+                    x = ~YEAR,
+                    y = ~DID,
+                    color = ~ATC4,
+                    colors = colorOrder,
+                    type = "bar",
+                    height = plot_height, width = plot_width,
+                    hoverinfo = ~hovertext,
+                    hovertemplate = ~hovertext,
+                    hoverlabel = list(
+                        bgcolor = "white",
+                        color = "black",
+                        font = list(
+                            family = P_FONT_FAMILY,
+                            size = TICK_FONTSIZE - 2
+                        )
+                    )
+                ) %>%
+                    add_trace(x = ~YEAR, y = ~assure_names) %>%
+                    layout(
+                        barmode = "stack", showlegend = FALSE,
+                        bargap = 0.6,
+                        xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
+                        yaxis = list(
+                            showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black",
+                            title = list(text = "DDD/1000 inh./day", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)),
+                            tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY)
+                        ),
+                        hoverlabel = list(align = "left")
+                    ) %>%
+                    config(displayModeBar = FALSE)
+                fig
+            }
+
+            atc4PercentagePlot <- function(atc4_data, color_data, am_group = "antibiotics", download = FALSE, isPDF = FALSE) {
+                # generate hover template
+                data <- atc4_data() %>%
+                    mutate(
+                        hovertext = hoverPropDIDformat(YEAR, ATC_NAME, PROP, am_group, DID)
+                    )
+
+                colorOrder <- color_data() %>%
+                    select(COLOR) %>%
+                    unlist() %>%
+                    as.vector()
+
+                # graph ranges
+                yearMin <- min(g_yearRange) - 0.5
+                yearMax <- max(g_yearRange) + 0.5
+
+                TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
+                AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
+
+                plot_height <- NULL
+                plot_width <- NULL
+                if (isPDF) {
+                    plot_height <- P_PDF_PLOT_H
+                    plot_width <- P_PDF_PLOT_W
+                    TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
+                    AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
+                }
+
+                # generate graph
+                fig <- plot_ly(data,
+                    x = ~YEAR,
+                    y = ~PROP,
+                    color = ~ATC4,
+                    colors = colorOrder,
+                    type = "bar",
+                    height = plot_height, width = plot_width,
+                    hoverinfo = ~hovertext,
+                    hovertemplate = ~hovertext,
+                    hoverlabel = list(
+                        bgcolor = "white",
+                        color = "black",
+                        font = list(
+                            family = P_FONT_FAMILY,
+                            size = TICK_FONTSIZE - 2
+                        )
+                    )
+                ) %>%
+                    layout(
+                        barmode = "stack", showlegend = FALSE,
+                        bargap = 0.6,
+                        xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
+                        yaxis = list(
+                            showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black",
+                            title = list(text = "Percentage (%)", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)),
+                            tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY),
+                            dtick = 20, tick0 = 0,
+                            tickmode = "linear",
+                            range = c(0, 100)
+                        ),
+                        hoverlabel = list(align = "left")
+                    ) %>%
+                    config(displayModeBar = FALSE)
+
+                fig
+            }
+
             # Use by route of administration
-            routeOfAdminPlot <- function(download = FALSE, isPDF = FALSE) {
+            routeofAdminPlot <- function(download = FALSE, isPDF = FALSE) {
+                data <- amcConsuptionAdministration()
+
+                # mutate data into cols based on groups, generate hover template
+                plotdat <- data.frame(YEAR = unique(data$YEAR)) %>%
+                    left_join(select(filter(data, ROA_NAME == "Oral"), YEAR, "prop_oral" = PROP, "did_oral" = DID), by = "YEAR") %>%
+                    left_join(select(filter(data, ROA_NAME == "Parenteral"), YEAR, "prop_parenteral" = PROP, "did_parenteral" = DID), by = "YEAR") %>%
+                    left_join(select(filter(data, ROA_NAME == "Inhalation"), YEAR, "prop_inhalation" = PROP, "did_inhalation" = DID), by = "YEAR") %>%
+                    left_join(select(filter(data, ROA_NAME == "Rectal"), YEAR, "prop_rectal" = PROP, "did_rectal" = DID), by = "YEAR") %>%
+                    mutate(
+                        oral_hover = hoverDIDPropformat(YEAR, "Oral", did_oral, prop_oral, "antibiotics"),
+                        parenteral_hover = hoverDIDPropformat(YEAR, "Parenteral", did_parenteral, prop_parenteral, "antibiotics"),
+                        inhalation_hover = hoverDIDPropformat(YEAR, "Inhalation", did_inhalation, prop_inhalation, "antibiotics"),
+                        rectal_hover = hoverDIDPropformat(YEAR, "Rectal", did_rectal, prop_rectal, "antibiotics")
+                    )
+
+                # graph ranges
+                yearMin <- min(g_yearRange) - 0.5
+                yearMax <- max(g_yearRange) + 0.5
+
+                TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
+                AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
+
+                plot_height <- NULL
+                plot_width <- NULL
+                if (isPDF) {
+                    plot_height <- P_PDF_PLOT_H
+                    plot_width <- P_PDF_PLOT_W
+                    TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
+                    AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
+                }
+
+                # generate graph
+                fig <- plot_ly(plotdat,
+                    x = ~YEAR, y = ~did_oral, color = I("#89B9E1"), name = "Oral", type = "bar", height = plot_height, width = plot_width,
+                    hoverinfo = ~oral_hover, hovertemplate = ~oral_hover, hoverlabel = list(bgcolor = "white", color = "black", font = list(family = P_FONT_FAMILY, size = TICK_FONTSIZE - 2))
+                ) %>%
+                    add_trace(x = ~YEAR, y = ~did_parenteral, color = I("#869876"), name = "Parenteral", hoverinfo = ~parenteral_hover, hovertemplate = ~parenteral_hover) %>%
+                    add_trace(x = ~YEAR, y = ~did_inhalation, color = I("#D37F58"), name = "Inhalation", hoverinfo = ~inhalation_hover, hovertemplate = ~inhalation_hover) %>%
+                    add_trace(x = ~YEAR, y = ~did_rectal, color = I("#DFDD79"), name = "Rectal", hoverinfo = ~rectal_hover, hovertemplate = ~rectal_hover) %>%
+                    layout(
+                        barmode = "stack", showlegend = FALSE,
+                        bargap = 0.6,
+                        xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
+                        yaxis = list(
+                            showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black",
+                            title = list(text = "DDD/1000 inh./day", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)),
+                            tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY)
+                        ),
+                        hoverlabel = list(align = "left")
+                    ) %>%
+                    config(displayModeBar = FALSE)
+
+                fig
+            }
+
+            # Use by route of administration
+            routeofAdminPercentagePlot <- function(download = FALSE, isPDF = FALSE) {
                 data <- amcConsuptionAdministration()
 
                 # mutate data into cols based on groups, generate hover template
@@ -707,22 +894,21 @@ AMU_module_server <- function(id, cta_select) {
                     AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
                 }
 
-                line_60 <- list(
+                line_70 <- list(
                     color = "#2D7712",
                     width = 2,
                     dash = "dash"
                 )
-                line_60_layer <- "above"
 
                 yAxisGridList <- list(
                     list(
                         type = "line",
-                        y0 = 60,
-                        y1 = 60,
+                        y0 = 70,
+                        y1 = 70,
                         xref = "paper",
                         x0 = 0,
                         x1 = 1,
-                        line = line_60,
+                        line = line_70,
                         layer = "below"
                     )
                 )
@@ -784,27 +970,27 @@ AMU_module_server <- function(id, cta_select) {
                     AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
                 }
 
-                line_60 <- list(
+                line_70 <- list(
                     color = "#2D7712",
                     width = 2,
                     dash = "dash"
                 )
-                line_60_layer <- "above"
+                line_70_layer <- "above"
 
                 yAxisGridList <- list(
                     list(
                         type = "line",
-                        y0 = 60,
-                        y1 = 60,
+                        y0 = 70,
+                        y1 = 70,
                         xref = "paper",
                         x0 = 0,
                         x1 = 1,
-                        line = line_60,
+                        line = line_70,
                         layer = "below"
                     )
                 )
 
-                for (yVal in c(20, 40, 80, 100)) {
+                for (yVal in c(20, 40, 60, 80, 100)) {
                     yaxisGridLine <- list(
                         type = "line",
                         y0 = yVal,
@@ -851,151 +1037,21 @@ AMU_module_server <- function(id, cta_select) {
                 fig
             }
 
-            # Use of penicillins
-            penicillinsPlot <- function(download = FALSE, isPDF = FALSE) {
-                data <- amcConsuptionPenicillins()
-
-                # mutate data into cols based on groups, generate hover template
-                plotdat <- data.frame(YEAR = unique(data$YEAR)) %>%
-                    left_join(select(filter(data, ATC4 == "J01CA"), YEAR, "prop_CA" = PROP, "did_CA" = DID), by = "YEAR") %>%
-                    left_join(select(filter(data, ATC4 == "J01CE"), YEAR, "prop_CE" = PROP, "did_CE" = DID), by = "YEAR") %>%
-                    left_join(select(filter(data, ATC4 == "J01CF"), YEAR, "prop_CF" = PROP, "did_CF" = DID), by = "YEAR") %>%
-                    left_join(select(filter(data, ATC4 == "J01CR"), YEAR, "prop_CR" = PROP, "did_CR" = DID), by = "YEAR") %>%
-                    mutate(
-                        ca_hover = hoverPropDIDformat(YEAR, "Penicillins with extended spectrum (J01CA)", prop_CA, "penicillins", did_CA),
-                        ce_hover = hoverPropDIDformat(YEAR, "Beta-lactamase sensitive penicillins (J01CE)", prop_CE, "penicillins", did_CE),
-                        cf_hover = hoverPropDIDformat(YEAR, "Beta-lactamase resistant penicillins (J01CF)", prop_CF, "penicillins", did_CF),
-                        cr_hover = hoverPropDIDformat(YEAR, "Combinations of penicillins, incl. \u3b2-lact.-inhib (J01CR)", prop_CR, "penicillins", did_CR)
-                    )
-
-                # graph ranges
-                yearMin <- min(g_yearRange) - 0.5
-                yearMax <- max(g_yearRange) + 0.5
-
-                TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
-                AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
-
-                # plot_height <- NULL
-                # if(isPDF) {
-                #     plot_height <- P_PDF_PLOT_H
-                #     TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
-                #     AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
-                # }
-
-                # generate graph
-                fig <- plot_ly(plotdat,
-                    x = ~YEAR, y = ~prop_CA, color = I("#528B8B"), name = "Penicillins with extended spectrum (J01CA)", type = "bar", # height = plot_height,
-                    hoverinfo = ~ca_hover, hovertemplate = ~ca_hover, hoverlabel = list(bgcolor = "white", color = "black", font = list(family = P_FONT_FAMILY, size = TICK_FONTSIZE - 2))
-                ) %>%
-                    add_trace(x = ~YEAR, y = ~prop_CE, color = I("#97FFFF"), name = "Beta-lactamase sensitive penicillins (J01CE)", hoverinfo = ~ce_hover, hovertemplate = ~ce_hover) %>%
-                    add_trace(x = ~YEAR, y = ~prop_CF, color = I("#79CDCD"), name = "Beta-lactamase resistant penicillins (J01CF)", hoverinfo = ~cf_hover, hovertemplate = ~cf_hover) %>%
-                    add_trace(x = ~YEAR, y = ~prop_CR, color = I("#2F4F4F"), name = "Combinations of penicillins, incl. \u3b2-lact.-inhib (J01CR)", hoverinfo = ~cr_hover, hovertemplate = ~cr_hover) %>%
-                    layout(
-                        barmode = "stack", showlegend = FALSE,
-                        bargap = 0.6,
-                        xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
-                        yaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", title = list(text = "Percentage (%)", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = c(0, 100)),
-                        hoverlabel = list(align = "left")
-                    ) %>%
-                    config(displayModeBar = FALSE)
-
-                fig
-            }
-
-            # Use of cephalosporins
-            cephalosporinsPlot <- function(download = FALSE, isPDF = FALSE) {
-                data <- amcConsuptionCephalosporins()
-
-                # mutate data into cols based on groups, generate hover template
-                plotdat <- data.frame(YEAR = unique(data$YEAR)) %>%
-                    left_join(select(filter(data, ATC_NAME == "First-generation cephalosporins (J01DB)"), YEAR, "prop_DB" = PROP, "did_DB" = DID), by = "YEAR") %>%
-                    left_join(select(filter(data, ATC_NAME == "Second-generation cephalosporins (J01DC)"), YEAR, "prop_DC" = PROP, "did_DC" = DID), by = "YEAR") %>%
-                    left_join(select(filter(data, ATC_NAME == "Third-generation cephalosporins (J01DD)"), YEAR, "prop_DD" = PROP, "did_DD" = DID), by = "YEAR") %>%
-                    left_join(select(filter(data, ATC_NAME == "Fourth-generation cephalosporins (J01DE)"), YEAR, "prop_DE" = PROP, "did_DE" = DID), by = "YEAR") %>%
-                    mutate(
-                        db_hover = hoverPropDIDformat(YEAR, "First-generation cephalosporins (J01DB)", prop_DB, "cephalosporins", did_DB),
-                        dc_hover = hoverPropDIDformat(YEAR, "Second-generation cephalosporins (J01DC)", prop_DC, "cephalosporins", did_DC),
-                        dd_hover = hoverPropDIDformat(YEAR, "Third-generation cephalosporins (J01DD)", prop_DD, "cephalosporins", did_DD),
-                        de_hover = hoverPropDIDformat(YEAR, "Fourth-generation cephalosporins (J01DE)", prop_DE, "cephalosporins", did_DE)
-                    )
-
-                # graph ranges
-                yearMin <- min(g_yearRange) - 0.5
-                yearMax <- max(g_yearRange) + 0.5
-
-                TICK_FONTSIZE <- ifelse(download, P_DL_TICK_FONTSIZE, P_TICK_FONTSIZE)
-                AXES_TITLE_FONTSIZE <- ifelse(download, P_DL_AXES_TITLE_FONTSIZE, P_AXES_TITLE_FONTSIZE)
-
-                # plot_height <- NULL
-                # if(isPDF) {
-                #     plot_height <- P_PDF_PLOT_H
-                #     TICK_FONTSIZE <- P_PDF_PLOT_FONT_SIZE
-                #     AXES_TITLE_FONTSIZE <- P_PDF_AMC_PLOT_TITLE_SIZE
-                # }
-
-                # generate graph
-                fig <- plot_ly(plotdat,
-                    x = ~YEAR, y = ~prop_DB, color = I("#8ED182"), name = "First-generation cephalosporins (J01DB)", type = "bar", # height = plot_height,
-                    hoverinfo = ~db_hover, hovertemplate = ~db_hover, hoverlabel = list(bgcolor = "white", color = "black", font = list(family = P_FONT_FAMILY, size = TICK_FONTSIZE - 2))
-                ) %>%
-                    add_trace(x = ~YEAR, y = ~prop_DC, color = I("#008B00"), name = "Second-generation cephalosporins (J01DC)", hoverinfo = ~dc_hover, hovertemplate = ~dc_hover) %>%
-                    add_trace(x = ~YEAR, y = ~prop_DD, color = I("#43CD80"), name = "Third-generation cephalosporins (J01DD)", hoverinfo = ~dd_hover, hovertemplate = ~dd_hover) %>%
-                    add_trace(x = ~YEAR, y = ~prop_DD, color = I("#058D78"), name = "Fourth-generation cephalosporins (J01DE)", hoverinfo = ~de_hover, hovertemplate = ~de_hover) %>%
-                    add_trace(x = ~YEAR, y = ~prop_DD, color = I("#cd8c95"), name = "Monobactams (J01DF)", hoverinfo = ~de_hover, hovertemplate = ~de_hover) %>%
-                    add_trace(x = ~YEAR, y = ~prop_DD, color = I("#ffa07a"), name = "Carbapenems (J01DH)", hoverinfo = ~de_hover, hovertemplate = ~de_hover) %>%
-                    add_trace(x = ~YEAR, y = ~prop_DD, color = I("#C0FF3E"), name = "Other cephalosporins and penems (J01DI)", hoverinfo = ~de_hover, hovertemplate = ~de_hover) %>%
-                    layout(
-                        barmode = "stack", showlegend = FALSE,
-                        bargap = 0.6,
-                        xaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", font = list(size = 24), title = list(text = "Year", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickmode = "linear", tickvals = ~YEAR, ticktext = ~YEAR, tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = list(yearMin, yearMax)),
-                        yaxis = list(showline = TRUE, mirror = TRUE, fixedrange = TRUE, linecolor = "black", font = list(size = 24), title = list(text = "Percentage (%)", font = list(family = P_FONT_FAMILY, size = AXES_TITLE_FONTSIZE)), tickfont = list(size = TICK_FONTSIZE, family = P_FONT_FAMILY), range = c(0, 100)),
-                        hoverlabel = list(align = "left")
-                    ) %>%
-                    config(displayModeBar = FALSE)
-
-                fig
-            }
-
-
-
             # Read more JS ---------------------------------------------------------
             descriptionJSAware <- readmoreJSGeneration(
-                init_text = "This section shows the use of antibiotics (ATC classes J01, A07AA, P01AB) by AWaRe categories expressed as relative use (percentage) of each category as a proportion of the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'. Any known incompleteness of data or deviation from monitoring of total use is described in the footnotes.",
+                init_text = paste0(
+                "The WHO AWaRe classification and the <a href='https://iris.who.int/handle/10665/365237' target='_blank' class='page-header-links'>AWaRe antibiotic book</a> are tools associated with the <a href='https://www.who.int/groups/expert-committee-on-selection-and-use-of-essential-medicines/essential-medicines-lists' target='_blank' class='page-header-links'>WHO Model List of Essential Medicines (WHO EML)</a>. They guide the selection and prescription of antibiotics for common infections based on their spectrum of activity and potential to contribute to antimicrobial resistance. These form the basis for the only globally endorsed target for antibiotic use: that at least 70% of antibiotics used globally should belong to the WHO AWaRe Access group (the \\\"70% Access target\\\").",
+                "<br>",
+                "This section of the dashboard presents antibiotic use according to the 2025 version of the WHO AWaRe (Access, Watch, Reserve) classification in DID and as relative use (%) of each category over the total antibiotic use. Substances not assigned to an AWaRe category are classified as 'Not classified/not recommended'."),
                 more_text = paste0(
-                    "WHO introduced the AWaRe classification as part of the 2017 update of the WHO Model List of Essential Medicines (EML) to assist CTAs in optimizing their antibiotic use.  Antibiotics are classified into three main groups - Access, Watch and Reserve - according to their impact on antimicrobial resistance and activity against multidrug-resistant organisms. WHO proposes a target of at least 60% of total national antibiotic use being Access group antibiotics (GPW13 Target 4 b).",
-                    "<br><br><b style='color:#53AF32;'>Access</b> antibiotics such as amoxicillin and amoxicillin/clavulanate have a narrow spectrum of activity, usually a low price, a good safety profile and low resistance potential. They are often recommended as empiric first- or second-choice treatment options for common infections in the WHO AWaRe antibiotic book.",
-                    "<br><b style='color:#FFCC00;'>Watch</b> antibiotics such as ciprofloxacin and ceftriaxone are broader spectrum antibiotics, generally with higher price and are recommended in the WHO AWaRe antibiotic book only as first-choice options for patients with more severe clinical presentations or for infections where the causative pathogens are more likely to be resistant to Access antibiotics, such as upper urinary tract infections (UTIs). Watch antibiotics are key targets for antibiotic stewardship interventions.",
-                    "<br><b style='color:#E30614;'>Reserve</b> antibiotics such as colistin and cefiderocol are last-choice antibiotics used to treat multidrug-resistant infections. Avoiding unnecessary and inappropriate use of Reserve antibiotics is a key antibiotic stewardship priority."
+                    "Since its initial launch alongside the WHO EML update in 2017, the classification has been updated every two years, most recently in 2025. Antibiotics are grouped into three main categories based on their impact on antimicrobial resistance and their activity against multidrug-resistant organisms.",
+                    "<ul>",
+                    "<li><b style='color:#53AF32;'>Access antibiotics</b>, such as amoxicillin and amoxicillin/clavulanate, typically have a narrow spectrum of activity, are generally low-cost, have a good safety profile, and carry a low resistance potential. They are often recommended as first- or second-choice empiric treatments for common infections in the WHO AWaRe antibiotic book. At the 2024 UN General Assembly High-Level Meeting on AMR, countries committed to ensuring that Access antibiotics account for at least 70% of global antibiotic use by 2030.</li>",
+                    "<li><b style='color:#FFCC00;'>Watch antibiotics</b>, such as ciprofloxacin and ceftriaxone, have a broader spectrum of activity and are generally more expensive. In the WHO AWaRe antibiotic book, they are recommended only as first-choice options for patients with more severe clinical presentations or for infections where pathogens are more likely to be resistant to Access antibiotics-such as upper urinary tract infections (UTIs). Limiting the use of Watch antibiotics to when they are truly necessary is a key target of antibiotic stewardship interventions.</li>",
+                    "<li><b style='color:#E30614;'>Reserve antibiotics</b>, such as colistin and cefiderocol, are last-resort options used to treat multidrug-resistant infections. While essential Reserve antibiotics should be available in countries where multidrug-resistant organisms are prevalent, avoiding unnecessary or inappropriate use is a critical stewardship priority.</li>",
+                    "</ul>"
                 ),
                 class_name = "ctaAmcAwareMore"
-            )
-
-            discriptionJSOtherAntib <- readmoreJSGeneration(
-                init_text = "The J01D subgroup 'Other beta-lactam antibacterials' comprises cephalosporins (e.g., ceftriaxone), carbapenems (e.g., meropenem) and monobactams (e.g., aztreonam) and are among the most utilized antibiotics, especially in hospitals.",
-                more_text = paste0(
-                    "<b>Cephalosporins</b> are classified based on spectrum of activity against different Gram-positive and Gram-negative bacteria.<ul>",
-                    "<li>The <b>J01DB</b> subgroup comprises the first-generation cephalosporins with activity against most Gram-positive cocci such as Staphylococcus and Streptococcus species and limited activity against Gram-negative bacteria. All substances (e.g., cefalexin and cefazolin) are classified as 'Access'.</li>",
-                    "<li>The <b>J01DC</b> subgroup comprises the second-generation cephalosporins, which have less activity against Gram-positive cocci but more activity against Gram-negative bacteria compared with the first-generation cephalosporins. All substances (e.g., cefoxitin) are classified as 'Watch'.</li>",
-                    "<li>The <b>J01DD</b> subgroup comprises the third-generation cephalosporins, which have extended coverage of Gram-negative bacteria compared with first- and second-generation cephalosporins (J01DB and J01DC subgroups). While third-generation cephalosporins should be used to treat infections resistant to first- or second-generation cephalosporins or narrower spectrum penicillins, these substances are often overused and misused, particularly in the hospital setting. All substances (e.g., ceftriaxone and cefotaxime) are classified as 'Watch'.</li>",
-                    "<li>The <b>J01DE</b> subgroup comprises the fourth-generation cephalosporins, which have activity against a broad range of Gram-positive and Gram-negative bacteria, including those producing beta-lactamases. All substances (e.g., cefepime) are classified as 'Watch'.</li>",
-                    "</ul>The <b>J01DH</b> subgroup comprises the <b>carbapenems</b>, which are broad spectrum beta-lactams with activity against a wide range of Gram-positive and Gram-negative bacteria. Carbapenems should be used to treat infections resistant to other antibiotics, such as those caused by extended-spectrum beta-lactamase (ESBL) producing Enterobacterales. Carbapenems used as single agents (e.g., meropenem) are classified as 'Watch', while those used in fixed dose combinations with beta-lactamase inhibitors (e.g., meropenem/varborbactam) are classified as 'Reserve'.",
-                    "<br>The <b>J01DF</b> subgroup comprises the <b>monobactams</b>, beta-lactams which are considered inactive against Gram-positive bacteria and have broad activity against Gram-negative bacteria. All substances (e.g., aztreonam) are classified as 'Reserve'.",
-                    "<br>This section shows the use of other beta-lactam antibiotics by ATC level 4 subgroup expressed as relative use (percentage) of each subgroup as a proportion of total use of cephalosporins, carbapenems and monobactams. Any known incompleteness of data or deviation from monitoring of total use is explained in the footnotes."
-                ),
-                class_name = "amcCTAOtherAntibMore"
-            )
-
-            discriptionJSPenicillins <- readmoreJSGeneration(
-                init_text = "The <b>J01C subgroup 'Beta-lactam antibacterials, penicillins'</b> contains several key essential 'Access' antibiotics such as penicillin G and V, amoxicillin and amoxicillin/clavulanate. In many countries it is the most used antibiotic group.",
-                more_text = paste0(
-                    "<ul>",
-                    "<li>The <b>J01CE</b> subgroup comprises the natural penicillins, substances not stable to penicillinase and used to treat selected Gram-positive and Gram-negative infections. Almost all substances (e.g., penicillin G and V) are classified as 'Access'.</li>",
-                    "<li>The <b>J01CF</b> subgroup comprises semi-synthetic penicillins active against penicillinase-producing Gram-positive organisms and all substances within this subgroup (e.g., cloxacillin) are classified as 'Access'. Despite emerging resistance among Staphylococcus species, these penicillins remain the antibiotics of choice for managing infections caused by methicillin-susceptible staphylococci.</li>",
-                    "<li>The <b>J01CA</b> subgroup comprises penicillins with a broader spectrum of activity, particularly against Gram-negative bacteria. The subgroup includes the broadly used 'Access' substances amoxicillin and ampicillin, as well as 'Watch' substances such as piperacillin. J01CA substances are used in fixed-dose combinations with beta-lactamase inhibitors to further increase spectrum of activity.</li>",
-                    "<li>When combined, these fall under the <b>J01CR</b> subgroup, which includes the commonly used 'Access' antibiotic amoxicillin/clavulanate. Combinations active against a wider range of Gram-negative bacteria (e.g., piperacillin/tazobactam) are classified as 'Watch' substances.</li>",
-                    "</ul>This section shows the use of penicillins by ATC level 4 subgroup expressed as relative use (percentage) of each subgroup as a proportion of total penicillin use. Any known incompleteness of data or deviation from monitoring of total use is explained in the footnotes."
-                ),
-                class_name = "amcCTAPenicillinsMore"
             )
 
             # Main output block ----------------------------------------------------
@@ -1011,23 +1067,31 @@ AMU_module_server <- function(id, cta_select) {
                         "plot-cta-amc-overallconsumption",
                         "Overall use",
                         HTML("
-                    <p>GLASS collects AMU data for antibiotics (J01, A07AA, P01AB). GLASS also invites CTAs to report AMU data for other antimicrobials, notably: <br><ul>
-                    <li>antifungals (ATC class J02 'antimycotics for systemic use' and ATC class D01B 'antifungals for systemic use'), </li>
-                    <li>antivirals (ATC class J05 'antivirals for systemic use'), </li>
-                    <li>antituberculosis medicines (ATC class J04A 'drugs for the treatment of tuberculosis'), and </li>
-                    <li>antimalarials (ATC class P01AB)</li></ul>
-                    This section shows the total use by antimicrobial class expressed as DDD per 1,000 inhabitants per day. It showcases the latest available data in the table and the 2016 to 2022 time series graph. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system.</p>
+                    <p>GLASS collects AMU data for:
+                    <ul><li><strong>Antibiotics:</strong> ATC class J01 <em>Antibacterials for systemic use</em> (excluding methenamine [J01XX05]); ATC class A07AA <em>Intestinal anti-infectives</em> (excluding nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]); and ATC class P01AB <em>Nitroimidazole derivatives</em>.</li></ul>
+                    GLASS also invites CTAs to report AMU data for other antimicrobials, notably:
+                    <ul>
+                    <li><strong>Antifungals:</strong> ATC class J02 <em>Antimycotics for systemic use</em>, ATC class D01B <em>Antifungals for systemic use</em>, and ATC class A07AA <em>Intestinal anti-infectives</em> (only nystatin [A07AA02], natamycin [A07AA03], and amphotericin B [A07AA07]);</li>
+                    <li><strong>Antivirals:</strong> ATC class J05 <em>Antivirals for systemic use</em>;</li>
+                    <li><strong>Antituberculosis medicines:</strong> ATC class J04A <em>Drugs for the treatment of tuberculosis</em>;</li>
+                    <li><strong>Antimalarials:</strong> ATC class P01B <em>Antimalarials</em>.</li>
+                    </ul>
+                    This section shows the total use by antimicrobial class expressed as DDD per 1,000 inhabitants per day. It showcases the latest available data in the table and the 2016 to 2023 time series graph. Any disruptions in the line indicate incomparability across years due to changes in the national data collection system.</p>
                 "),
                         ns("plot_cta_amc_overall_consumption_dl"),
                         uiOutput(ns("overallconsumption"))
                     ),
                     div(
-                        class = "cta-tabs",
+                        class = "cta-tabs amc-nav-tabs",
                         tabsetPanel(
                             id = ns("tabs"),
                             tabPanel(
-                                title = "Antibiotics",
+                                title = "Antibiotic use",
                                 uiOutput(ns("antibiotics_tab"))
+                            ),
+                            tabPanel(
+                                title = "Other antimicrobial use",
+                                uiOutput(ns("other_atc4_tab"))
                             )
                         )
                     )
@@ -1041,8 +1105,6 @@ AMU_module_server <- function(id, cta_select) {
                 ))
 
                 tagList(
-                    tags$script(HTML(discriptionJSOtherAntib)),
-                    tags$script(HTML(discriptionJSPenicillins)),
                     tags$script(HTML(descriptionJSAware)),
                     generateAMCSectionLayout(
                         "plot-cta-amc-awareclass",
@@ -1054,48 +1116,68 @@ AMU_module_server <- function(id, cta_select) {
                     generateAMCSectionLayout(
                         "plot-cta-amc-atc3",
                         "Use by pharmacological subgroup (ATC3)",
-                        HTML("The
-                        <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
+                        HTML("
+                        The <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
                         Anatomical Therapeutic Chemical (ATC) classification system</a>
-                        organizes drugs into different groups based on their therapeutic use and chemical composition.
-                        <br><br>
-                        For antibiotics, the ATC3 level represents a more detailed subgrouping within the antibiotics category. It specifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.
-                        <br><br>
-                        This section shows use of antibiotics (ATC J01, A07AA, P01A) by ATC level 3 subgroup expressed as DDD per 1,000 inhabitants per day and as relative use (percentage) over total antibiotics use."),
+                        system organizes drugs into groups based on their therapeutic use and chemical composition. For antibiotics, the ATC3 level provides a more detailed subgrouping within the broader antibiotic category. It identifies different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.
+                        <br>
+                        This section presents antibiotic use by ATC level 3 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic consumption."),
                         ns("plot_cta_amc_atc3_dl"),
                         uiOutput(ns("consumptionAntiBSubGroups"))
+                    ),
+                    generateAMCSectionLayout(
+                      "plot-cta-amc-atc4",
+                      "Use by pharmacological subgroup (ATC4)",
+                      HTML("
+                      This section presents the use of antibiotics by ATC level 4 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic use. The plots display the 10 most commonly used ATC4 antibiotic subgroups in the latest available year, with all remaining subgroups grouped under the \"Other\" category.
+                      <br><br>
+                      The <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
+                        Anatomical Therapeutic Chemical (ATC) classification system</a>
+                        organizes drugs into groups based on their therapeutic use and chemical composition. For antibiotics, the ATC4 level provides a more detailed subgrouping within the broader antibiotic category. It distinguishes different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action."),
+                      ns("plot_cta_amc_antibiotic_atc4_dl"),
+                      uiOutput(ns("AntibioticATC4Outputs"))
                     ),
                     generateAMCSectionLayout(
                         "plot-cta-amc-rotueofadmin",
                         "Use by route of administration",
                         HTML("Oral formulations of antibiotics are the preferred formulations used in primary care and account for over 90% of the total use in many countries. Use of oral formulations is a surrogate for use in the community (i.e., outside hospitals). Most non-severe infections can be safely treated with oral antibiotics and this approach is encouraged as it has several advantages, for example avoidance of risks associated with vascular access lines (infections, thrombosis) and avoidance of hospitalization. Countries with a high relative use of parenteral antibiotics (e.g., >15-20%) should investigate the underlying reasons since it may reflect inappropriate use of parenteral antibiotics which could be a target for antibiotic stewardship interventions.
                          <br><br>
-                         This section shows the use of antibiotics (ATC J01, A07AA, P01AB) by route of administration expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) over total antibiotics use."),
+                         This section shows the use of antibiotics by route of administration expressed as DDD per 1 000 inhabitants per day and as relative use (percentage) over total antibiotics use."),
                         ns("plot_cta_amc_route_admin_dl"),
                         uiOutput(ns("consumptionAdministration"))
                     ),
                     generateAMCSectionLayout(
                         "plot-cta-amc-du75",
                         "Antibiotics substances that made up 75% (DU75) of use",
-                        "This section lists the antibiotic substances (ATC J01, A07AA, P01AB) that account for 75% (DU75) of the national oral and parenteral antibiotic use. Use is expressed as relative use (percentage). Substances are sorted from the most used and the text is colour-coded according to the AWaRe classification: Access (green), Watch (yellow), Reserved (red) and Not classified / Not recommended (grey).",
+                        HTML("In each CTA, relatively few antibiotics are used. Analysis of the patterns can help to identify the frequency of use of Watch, Not recommended and Reserve antibiotics, which, if widely used, can be targets for stewardship.
+                        <br>
+                        This section lists the DU75 antibiotics for the national total, oral and parenteral antibiotic use. The use is expressed as relative use (%) over the total, oral and the parenteral national use. Substances are sorted from the most used and the text is colour-coded according to the AWaRe classification: Access (green), Watch (yellow), Reserved (red) and Not classified / Not recommended (grey)."),
                         ns("plot_cta_amc_du75_dl"),
                         uiOutput(ns("consumptionDU75")),
                         has_img_dl = FALSE,
                         select_ns = ns("du75select")
-                    ),
+                    )
+                )
+            })
+
+            output$other_atc4_tab <- renderUI({
+                shiny::validate(errorClass = "no-data-plot", need(
+                    ((cta_select() %in% data_AMU$COUNTRY) & (cta_select() %in% amu_summary$COUNTRY) & nrow(amcFiltered()) > 0),
+                    "No data for selected country, territory or area"
+                ))
+
+                tagList(
                     generateAMCSectionLayout(
-                        "plot-cta-amc-penicillins",
-                        "Use of penicillins",
-                        tags$span(class = "amcCTAPenicillinsMore"),
-                        ns("plot_cta_amc_penicillins_dl"),
-                        uiOutput(ns("consumptionPenicillins"))
-                    ),
-                    generateAMCSectionLayout(
-                        "plot-cta-amc-cephalosporins",
-                        "Use of non-penicillins beta-lactam antibiotics",
-                        tags$span(class = "amcCTAOtherAntibMore"),
-                        ns("plot_cta_amc_cephalosporins_dl"),
-                        uiOutput(ns("consumptionCephalosporins"))
+                        "plot-cta-amc-atc4",
+                        "Use by pharmacological subgroup (ATC4)",
+                        HTML("The 
+                        <a class = 'page-header-links' href='https://www.who.int/tools/atc-ddd-toolkit/atc-classification' target='_blank'>
+                        Anatomical Therapeutic Chemical (ATC) classification system</a>
+                        organizes drugs into groups based on their therapeutic use and chemical composition. For antimicrobials, the ATC4 level provides a more detailed subgrouping within the broader antibiotic category. It distinguishes different classes or subclasses of antibiotics based on their pharmacological properties, chemical structures, or mechanisms of action.
+                        <br><br>     
+                        This section presents the use of antibiotics by ATC level 4 subgroup, expressed both as Defined Daily Doses (DDD) per 1,000 inhabitants per day and as relative use (%) of total antibiotic use."),
+                        ns("plot_cta_amc_other_atc4_dl"),
+                        uiOutput(ns("otherATC4Section"))
                     )
                 )
             })
@@ -1109,15 +1191,21 @@ AMU_module_server <- function(id, cta_select) {
             output$contextualInformationBody <- renderText({
                 HTML("
                 CTAs can retrieve annual AMU data from one or more data sources at different levels of the medicines value chain.<br>
-                CTAs are invited to report the complete volume of the targeted antimicrobial substances used at the community and hospital levels and in the private and public sectors. This table provides the availability, the type of data, the levels and sectors of health and the % of the UN population covered by the data and disclaims known data incompleteness elements throughout the 2016 to 2022 period")
+                CTAs are invited to report the complete volume of the targeted antimicrobial substances used at the community and hospital levels and in the private and public sectors. This table provides the availability, the type of data, the levels and sectors of health and the % of the UN population covered by the data and disclaims known data incompleteness elements throughout the 2016 to 2023 period")
             })
 
             output$summarytable <- renderUI({
                 data <- amcTableData()
 
                 # Generate data for table
-
                 data <- data %>%
+                    mutate(
+                      AB = ifelse(AB == "Y", "Yes", AB),
+                      AFM = ifelse(AFM == "Y", "Yes", AFM),
+                      AV = ifelse(AV == "Y", "Yes", AV),
+                      AT = ifelse(AT == "Y", "Yes", AT),
+                      AM = ifelse(AM == "Y", "Yes", AM)
+                    ) %>%
                     mutate(
                         health = ifelse(AMC_DAT_SOURCE == "", "", paste0(
                             "<b>Level:</b> ", H.LEVELS, "<br>",
@@ -1126,7 +1214,7 @@ AMU_module_server <- function(id, cta_select) {
                         pop = ifelse(AMC_DAT_SOURCE == "", "", COVERAGE),
                         classesreported = ifelse(AMC_DAT_SOURCE == "", "", paste0(
                             "<b>Antibiotics:</b> ", AB, "<br>",
-                            "<b>Antifungal and antimycotics:</b> ", AFM, "<br>",
+                            "<b>Antifungals:</b> ", AFM, "<br>",
                             "<b>Antivirals:</b> ", AV, "<br>",
                             "<b>TB drugs:</b> ", AT, "<br>",
                             "<b>Antimalarials:</b> ", AM
@@ -1153,7 +1241,7 @@ AMU_module_server <- function(id, cta_select) {
                 }
 
                 data <- data %>%
-                    group_by(AMC_DAT_SOURCE, health, pop, classesreported, Disclaimer_i) %>%
+                    group_by(AMC_DAT_SOURCE, health, pop, classesreported, Disclaimer_i, LEVEL) %>%
                     mutate(year_str = years_combining(YEAR)) %>%
                     select(
                         "Year" = year_str,
@@ -1163,9 +1251,11 @@ AMU_module_server <- function(id, cta_select) {
                         "Antibiotic classes reported" = classesreported,
                         "Disclaimer" = Disclaimer_i
                     ) %>%
-                    distinct()
+                    distinct() %>%
+                    rename("Sources of data" = AMC_DAT_SOURCE) %>% 
+                    relocate(Year)
 
-                table_discription <- "<i>
+                table_description <- "<i>
             <sup>a</sup> <b>Healthcare level:</b> Com=Community; Hos=Hospital; Tot=community and hospital aggregated
             <br>
             <sup>b</sup> <b>Healthcare sector:</b> Pub=Public; Priv=Private; Tot=public and private aggregated;
@@ -1178,7 +1268,10 @@ AMU_module_server <- function(id, cta_select) {
                         data,
                         options = list(
                             dom = "t",
-                            ordering = FALSE
+                            ordering = FALSE,
+                            scrollY = "450px",
+                            scrollCollapse = TRUE,
+                            scroller = TRUE
                         ),
                         rownames = FALSE,
                         selection = "none",
@@ -1186,7 +1279,7 @@ AMU_module_server <- function(id, cta_select) {
                         height = "auto",
                         escape = FALSE
                     ),
-                    table_discription
+                    table_description
                 )
             })
 
@@ -1207,22 +1300,24 @@ AMU_module_server <- function(id, cta_select) {
                     "#9467BD" = "Antimalarials"
                 )
                 legendicons <- c("square", "circle", "diamond", "triangle", "x")
-                legendElements <- generateHorizontalLegends(legendCategory, "Antibiotic classes", legendWrap = TRUE, legendSplit = TRUE, icons = legendicons)
+                legendElements <- generateHorizontalLegends(legendCategory, "Antimicrobial classes", legendWrap = TRUE, legendSplit = TRUE, icons = legendicons)
 
                 max_year <- max(g_yearRange)
                 min_year <- min(g_yearRange)
+                data <- amcOverallConsumption()
+                last_year <- max(data$YEAR)
 
                 # Output
                 div(
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use by antibiotic classes in ", max_year)),
+                        div(class = "section-head-sub", paste0("Use by antimicrobial classes in ", last_year)),
                         dataTableOutput(ns("overallconsumptionTable"))
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use by antibiotic classes, ", min_year, "-", max_year)),
+                        div(class = "section-head-sub", paste0("Use by antimicrobial classes, ", min_year, "-", max_year)),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements
@@ -1264,7 +1359,7 @@ AMU_module_server <- function(id, cta_select) {
                 # Output
                 datatable(
                     tabledata,
-                    colnames = c("Antibiotic classes", "DDD/1000 inh./day"),
+                    colnames = c("Antimicrobial classes", "DDD/1000 inh./day"),
                     options = list(
                         dom = "t",
                         columnDefs = list(list(className = "dt-center", targets = 1:(ncol(tabledata) - 1)))
@@ -1296,7 +1391,7 @@ AMU_module_server <- function(id, cta_select) {
 
                 # Order, handle missing
                 groups <- data.frame(ATC_NAME = c(
-                    "Intestinal antiinfectives (A07AA)", # NR case
+                    "Intestinal antiinfectives (A07A)", # NR case
                     "Tetracyclines (J01A)",
                     "Amphenicols (J01B)",
                     "Beta-lactam antibacterials, penicillins (J01C)", # antibiotics
@@ -1314,12 +1409,12 @@ AMU_module_server <- function(id, cta_select) {
                 data <- data %>% mutate(
                     DID = case_when(
                         !(is.na(data$DID)) ~ DID,
-                        ATC_NAME %in% c("Intestinal antiinfectives (A07AA)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
+                        ATC_NAME %in% c("Intestinal antiinfectives (A07A)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
                         TRUE ~ " 0.00"
                     ),
                     PROP = case_when(
                         !(is.na(data$PROP)) ~ PROP,
-                        ATC_NAME %in% c("Intestinal antiinfectives (A07AA)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
+                        ATC_NAME %in% c("Intestinal antiinfectives (A07A)", "Agents against amoebiasis and other protozoal diseases (P01A)") ~ " NR",
                         TRUE ~ " 0.0"
                     )
                 )
@@ -1354,6 +1449,8 @@ AMU_module_server <- function(id, cta_select) {
                 legendElements <- generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC3)", legendWrap = TRUE, legendSplit = TRUE)
 
                 max_year <- max(g_yearRange)
+                data <- amcConsuptionAtc3()
+                last_year <- max(data$YEAR)
 
                 tableFootnoteText <- ""
                 if (" NR" %in% consumptionATC3TableData()$DID) {
@@ -1365,13 +1462,13 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by subgroup (ATC3) in ", max_year)),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC3) in ", last_year)),
                         dataTableOutput(ns("consumptionAntiBSubGroupsTable")),
                         tags$p(tableFootnoteText)
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by subgroup (ATC3), ", min(g_yearRange), "-", max_year)),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC3), ", min(g_yearRange), "-", max_year)),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements
@@ -1434,17 +1531,21 @@ AMU_module_server <- function(id, cta_select) {
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by route of administration in ", max(amcConsuptionAdministration()$YEAR))),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by route of administration in ", max(amcConsuptionAdministration()$YEAR))),
                         dataTableOutput(ns("consumptionAdministrationTable"))
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", "Relative use of antibiotics (ATC J01, A07AA, P01A) by route of administration, 2016-2022"),
+                        div(class = "section-head-sub", sprintf("Relative use of antibiotics by route of administration, %s-%s", min(g_yearRange), max(g_yearRange))),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements
                         ),
-                        plotlyOutput(ns("consumptionAdministrationPlot"), height = 300)
+                        div("Fig.a DDD per 1000 inhabitants per day"),
+                        div(style = "padding-bottom: 30px;"),
+                        plotlyOutput(ns("consumptionAdministrationPlot"), height = 300),
+                        div("Fig.b Relative use (%) over total antibiotic use"),
+                        plotlyOutput(ns("consumptionAdministrationPlotPercentage"), height = 300),
                     )
                 )
             })
@@ -1481,7 +1582,11 @@ AMU_module_server <- function(id, cta_select) {
             })
 
             output$consumptionAdministrationPlot <- renderPlotly({
-                routeOfAdminPlot()
+                routeofAdminPlot()
+            })
+
+            output$consumptionAdministrationPlotPercentage <- renderPlotly({
+                routeofAdminPercentagePlot()
             })
 
             # Use by AWaRe classification
@@ -1497,29 +1602,32 @@ AMU_module_server <- function(id, cta_select) {
                 legendCategory <- c("#53AF32" = "Access", "#FFCC00" = "Watch", "#E30614" = "Reserve", "#9A9A9A" = "Not classified/Not recommended")
                 legendElements <- generateHorizontalLegends(legendCategory, "AWaRe categories")
 
-                line_60_legend <- tagList(
+                line_70_legend <- tagList(
                     div(
                         class = "d-flex align-items-center",
                         div(class = "simple-legend-indicator", style = "color: #2D7712; padding-right: 5px; height: 50%; font-weight: bolder;", "- - -"),
-                        div(class = "simple-legend-text", "60% Access (GPW13 Target4b)")
+                        div(class = "simple-legend-text", "70% Access target")
                     )
                 )
+
+                data <- amcConsuptionAWaReClass()
+                last_year <- max(data$YEAR)
 
                 # Output
                 div(
                     class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by AWaRe classification in ", max(g_yearRange))),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by AWaRe classification in ", last_year)),
                         dataTableOutput(ns("consumptionAWaReClassTable"))
                     ),
                     div(
                         style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of antibiotics (ATC J01, A07AA, P01A) by AWaRe classification, ", min(g_yearRange), "-", max(g_yearRange))),
+                        div(class = "section-head-sub", paste0("Use of antibiotics by AWaRe classification, ", min(g_yearRange), "-", max(g_yearRange))),
                         div(
                             class = "mt-5", style = "padding-bottom: 20px;",
                             legendElements,
-                            line_60_legend
+                            line_70_legend
                         ),
                         div("Fig.a DDD per 1000 inhabitants per day"),
                         plotlyOutput(ns("consumptionAWaReClassPlot"), height = 300),
@@ -1576,185 +1684,6 @@ AMU_module_server <- function(id, cta_select) {
                 awarePercentagePlot()
             })
 
-            # Use of penicillins
-
-            output$consumptionPenicillins <- renderUI({
-                # Handle no data display
-                shiny::validate(errorClass = "no-data-plot", need(
-                    (nrow(amcConsuptionPenicillins()) != 0),
-                    "No data for selected filters"
-                ))
-
-                # Legend list
-                legendCategory <- c(
-                    "#528B8B" = "Penicillins with extended spectrum (J01CA)",
-                    "#97FFFF" = "Beta-lactamase sensitive penicillins (J01CE)",
-                    "#79CDCD" = "Beta-lactamase resistant penicillins (J01CF)",
-                    "#2F4F4F" = "Combinations of penicillins, incl. \u3b2-lact.-inhib (J01CR)"
-                )
-                legendElements <- generateHorizontalLegends(legendCategory, "Penicillin subgroups (ATC4)", legendWrap = TRUE)
-
-                max_year <- max(g_yearRange)
-
-                # Output
-                div(
-                    class = "d-flex justify-content-between map-table map-table-total map-table-font", style = "padding-top: 20px;",
-                    div(
-                        style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of penicillins (ATC J01CA, J01CE, J01CF, and J01CR) by chemical subgroup (ATC4 level) in ", max_year)),
-                        dataTableOutput(ns("consumptionPenicillinsTable"))
-                    ),
-                    div(
-                        style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Relative use of penicillins (ATC J01CA, J01CE, J01CF, and J01CR) by chemical subgroup (ATC4 level), ", min(g_yearRange), "-", max_year)),
-                        div(
-                            class = "mt-5", style = "padding-bottom: 20px;",
-                            legendElements
-                        ),
-                        plotlyOutput(ns("consumptionPenicillinsPlot"), height = 300)
-                    )
-                )
-            })
-
-            output$consumptionPenicillinsTable <- renderDataTable({
-                maxYear <- amcConsuptionPenicillins()$YEAR %>% max()
-                data <- amcConsuptionPenicillins() %>%
-                    filter(YEAR == maxYear) %>%
-                    select(ATC_NAME, DID, PROP)
-
-                data <- data %>% add_row(
-                    ATC_NAME = "Total",
-                    DID = sum(data$DID),
-                    PROP = sum(data$PROP) # totals to 100
-                )
-
-                # Order, handle missing
-                groups <- data.frame(ATC_NAME = c(
-                    "Penicillins with extended spectrum (J01CA)",
-                    "Beta-lactamase sensitive penicillins (J01CE)",
-                    "Beta-lactamase resistant penicillins (J01CF)",
-                    "Combinations of penicillins, incl. \u3b2-lact.-inhib (J01CR)",
-                    "Total"
-                ))
-                tabledata <- left_join(groups, data, by = "ATC_NAME")
-                tabledata[is.na(tabledata)] <- 0
-
-                # Number formatting
-                tabledata <- tabledata %>% mutate(
-                    DID = formatDecimalAsText(DID),
-                    PROP = formatDecimalAsText(PROP, 1)
-                )
-
-                # Output
-                datatable(
-                    tabledata,
-                    colnames = c("Penicillin chemical subgroup (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
-                    options = list(
-                        dom = "t",
-                        ordering = FALSE,
-                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(tabledata) - 1)))
-                    ),
-                    rownames = FALSE,
-                    selection = "none"
-                )
-            })
-
-            output$consumptionPenicillinsPlot <- renderPlotly({
-                penicillinsPlot()
-            })
-
-            # Use of cephalosporins
-
-            output$consumptionCephalosporins <- renderUI({
-                # Handle no data display
-                shiny::validate(errorClass = "no-data-plot", need(
-                    (nrow(amcConsuptionCephalosporins()) != 0),
-                    "No data for selected filters"
-                ))
-
-                # Legend list
-                legendCategory <- c(
-                    "#8ED182" = "First-generation cephalosporins (J01DB)",
-                    "#458B00" = "Second-generation cephalosporins (J01DC)",
-                    "#43CD80" = "Third-generation cephalosporins (J01DD)",
-                    "#058D78" = "Fourth-generation cephalosporins (J01DE)",
-                    "#cd8c95" = "Monobactams (J01DF)",
-                    "#ffa07a" = "Carbapenems (J01DH)",
-                    "#C0FF3E" = "Other cephalosporins and penems (J01DI)"
-                )
-                legendElements <- generateHorizontalLegends(legendCategory, "Other beta-lactams antibiotics subgroups (ATC4)", legendWrap = TRUE)
-
-                max_year <- max(amcConsuptionCephalosporins()$YEAR)
-
-                # Output
-                div(
-                    class = "d-flex justify-content-between map-table map-table-total map-table-font", style = "padding-top: 20px;",
-                    div(
-                        style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of Other beta-lactam antibiotic (J01D) at ATC level 4 subgroup, ", max_year)),
-                        dataTableOutput(ns("consumptionCephalosporinsTable")),
-                    ),
-                    div(
-                        style = "width: 47%;",
-                        div(class = "section-head-sub", paste0("Use of Other beta-lactam penicillins (ATC J01D) at ATC level 4 subgroup, ", min(g_yearRange), "-", max_year)),
-                        div(
-                            class = "mt-5", style = "padding-bottom: 20px;",
-                            legendElements
-                        ),
-                        plotlyOutput(ns("consumptionCephalosporinsPlot"), height = 300)
-                    )
-                )
-            })
-
-            output$consumptionCephalosporinsTable <- renderDataTable({
-                maxYear <- amcConsuptionCephalosporins()$YEAR %>% max()
-                data <- amcConsuptionCephalosporins() %>%
-                    filter(YEAR == maxYear) %>%
-                    select(ATC_NAME, DID, PROP)
-
-                data <- data %>% add_row(
-                    ATC_NAME = "Total",
-                    DID = sum(data$DID),
-                    PROP = sum(data$PROP) # totals to 100
-                )
-
-                # Ordering, get missing cases
-                groups <- data.frame(ATC_NAME = c(
-                    "First-generation cephalosporins (J01DB)",
-                    "Second-generation cephalosporins (J01DC)",
-                    "Third-generation cephalosporins (J01DD)",
-                    "Fourth-generation cephalosporins (J01DE)",
-                    "Monobactams (J01DF)",
-                    "Carbapenems (J01DH)",
-                    "Other cephalosporins and penems (J01DI)",
-                    "Total"
-                ))
-
-                tabledata <- left_join(groups, data, by = "ATC_NAME")
-                tabledata[is.na(tabledata)] <- 0
-
-                tabledata <- tabledata %>% mutate(
-                    DID = formatDecimalAsText(DID),
-                    PROP = formatDecimalAsText(PROP, 1)
-                )
-
-                # Output
-                datatable(
-                    tabledata,
-                    colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
-                    options = list(
-                        dom = "t",
-                        ordering = FALSE,
-                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(tabledata) - 1)))
-                    ),
-                    rownames = FALSE,
-                    selection = "none"
-                )
-            })
-
-            output$consumptionCephalosporinsPlot <- renderPlotly({
-                cephalosporinsPlot()
-            })
 
             # Antibacterials substances that made up 75% (DU75) of use
 
@@ -1809,6 +1738,238 @@ AMU_module_server <- function(id, cta_select) {
                     formatStyle(1:4, "vertical-align" = "top")
             })
 
+            # --- ATC4 SHARED FUNCTIONS
+
+            get_atc4_table_data <- function(atc4_data) {
+                atc4_data %>%
+                    filter(YEAR == max(atc4_data$YEAR)) %>%
+                    select(ATC_NAME, DID, PROP) %>%
+                    mutate(
+                        DID = case_when(DID < 0 ~ 0, TRUE ~ DID),
+                        PROP = case_when(PROP < 0 ~ 0, TRUE ~ PROP)
+                    ) %>%
+                    arrange(desc(DID)) %>%
+                    mutate( # Handle text formatting
+                        DID = formatDecimalAsTextLessThan(DID),
+                        PROP = formatDecimalAsTextLessThan(PROP, 1)
+                    )
+            }
+
+            # Antibiotic ATC4 section
+
+            AntibioticATC4ColourData <- reactive({
+                req(nrow(AntibioticATC4PlotData()) > 0)
+                baseDF <- AntibioticATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
+                baseDF[!duplicated(baseDF$ATC4), ] %>%
+                    arrange(ATC4)
+            })
+
+            AntibioticATC4PlotData <- reactive({
+                num_top_atc4 <- 10
+
+                least_common_atcs <- antibioticATC4Data() %>%
+                    group_by(ATC_NAME) %>%
+                    summarise(DID = sum(DID), PROP = sum(PROP)) %>%
+                    ungroup() %>%
+                    arrange(desc(DID)) %>%
+                    mutate(id = row_number()) %>%
+                    filter(id > num_top_atc4) %>%
+                    pull(ATC_NAME)
+
+                data <- antibioticATC4Data() %>%
+                    mutate(
+                        ATC_NAME = ifelse(ATC_NAME %in% least_common_atcs, "Other", ATC_NAME),
+                        ATC4 = ifelse(ATC_NAME == "Other", "Other", ATC4)
+                    )
+
+                data
+            })
+
+            output$AntibioticATC4Outputs <- renderUI({
+                # Handle no data display
+                shiny::validate(errorClass = "no-data-plot", need(
+                    (nrow(antibioticATC4Data()) != 0),
+                    "No data for selected filters"
+                ))
+
+                data <- antibioticATC4Data()
+                last_year <- max(data$YEAR)
+                max_year <- max(g_yearRange)
+
+                div(
+                    class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
+                    div(
+                        style = "width: 47%;",
+                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC4) in ", last_year)),
+                        dataTableOutput(ns("AntibioticATC4Table"))
+                        # tags$p(tableFootnoteText)
+                    ),
+                    div(
+                        style = "width: 47%;",
+                        div(class = "section-head-sub", paste0("Use of antibiotics by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
+                        div(
+                            class = "mt-5", style = "padding-bottom: 20px;",
+                            uiOutput(ns("AntibioticATC4Legend"))
+                        ),
+                        div("Fig.a DDD per 1000 inhabitants per day"),
+                        plotlyOutput(ns("AntibioticATC4Plot"), height = 300),
+                        div(style = "padding-bottom: 30px;"),
+                        div("Fig.b Relative use (%) over total antibiotic use"),
+                        plotlyOutput(ns("AntibioticATC4PercentagePlot"), height = 300)
+                    )
+                )
+            })
+
+            output$AntibioticATC4Table <- renderDataTable({
+                data <- AntibioticATC4TableData()
+
+                # Output
+                datatable(
+                    data,
+                    colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
+                    options = list(
+                        dom = "t",
+                        ordering = FALSE,
+                        pageLength = nrow(data),
+                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1))),
+                        scrollY = if (nrow(data) >= 15) "800px" else NULL,
+                        scroller = TRUE
+                    ),
+                    rownames = FALSE,
+                    selection = "none"
+                )
+            })
+
+            AntibioticATC4Legend <- reactive({
+                legendCategory <- AntibioticATC4ColourData()$ATC_NAME
+                names(legendCategory) <- AntibioticATC4ColourData()$COLOR
+
+                generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC4)", legendWrap = TRUE, legendSplit = TRUE)
+            })
+
+            output$AntibioticATC4Legend <- renderUI({
+                AntibioticATC4Legend()
+            })
+
+            output$AntibioticATC4Plot <- renderPlotly({
+                atc4Plot(AntibioticATC4PlotData, AntibioticATC4ColourData)
+            })
+
+            output$AntibioticATC4PercentagePlot <- renderPlotly({
+                atc4PercentagePlot(AntibioticATC4PlotData, AntibioticATC4ColourData)
+            })
+
+
+            # Other ATC4 tab
+
+            OtherATC4TableData <- reactive({
+                get_atc4_table_data(otherATC4Data())
+            })
+
+            AntibioticATC4TableData <- reactive({
+                get_atc4_table_data(antibioticATC4Data())
+            })
+
+            OtherATC4ColourData <- reactive({
+                req(nrow(OtherATC4PlotData()) > 0)
+                baseDF <- OtherATC4PlotData() %>% left_join(atc_colors, by = c("ATC4" = "ATC"))
+                baseDF[!duplicated(baseDF$ATC4), ] %>%
+                    arrange(ATC4)
+            })
+
+            OtherATC4PlotData <- reactive({
+                otherATC4Data()
+            })
+
+            other_atc4_groups <- amGroupsAvailable[amGroupsAvailable != "Antibacterials (ATC J01, A07AA, P01AB)"]
+            output$otherATC4Section <- renderUI({
+                div(
+                    class = "plot-controls",
+                    selectInput(
+                        ns("antimicrobial_select"),
+                        "Antimicrobial class",
+                        names(other_atc4_groups)
+                    ),
+                    uiOutput(ns("OtherATC4Outputs")),
+                )
+            })
+
+            output$OtherATC4Outputs <- renderUI({
+                # Handle no data display
+                shiny::validate(errorClass = "no-data-plot", need(
+                    (nrow(otherATC4Data()) != 0),
+                    "No data for selected filters"
+                ))
+
+                data <- otherATC4Data()
+                last_year <- max(data$YEAR)
+                max_year <- max(g_yearRange)
+
+                antimicrobial_class <- input$antimicrobial_select %>% tolower()
+
+                div(
+                    class = "d-flex justify-content-between map-table map-table-font", style = "padding-top: 20px;",
+                    div(
+                        style = "width: 47%;",
+                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4) in ", last_year)),
+                        dataTableOutput(ns("OtherATC4Table"))
+                    ),
+                    div(
+                        style = "width: 47%;",
+                        div(class = "section-head-sub", paste0("Use of ", antimicrobial_class, " by subgroup (ATC4), ", min(g_yearRange), "-", max_year)),
+                        div(
+                            class = "mt-5", style = "padding-bottom: 20px;",
+                            uiOutput(ns("OtherATC4Legend"))
+                        ),
+                        div("Fig.a DDD per 1000 inhabitants per day"),
+                        plotlyOutput(ns("OtherATC4Plot"), height = 300),
+                        div(style = "padding-bottom: 30px;"),
+                        div(paste0("Fig.b Relative use (%) over total ", antimicrobial_class, " use")),
+                        plotlyOutput(ns("OtherATC4PercentagePlot"), height = 300)
+                    )
+                )
+            })
+
+            output$OtherATC4Table <- renderDataTable({
+                data <- OtherATC4TableData()
+
+                # Output
+                datatable(
+                    data,
+                    colnames = c("Subgroups (ATC4)", "DDD/1000 inh./day", "Percentage (%)"),
+                    options = list(
+                        dom = "t",
+                        ordering = FALSE,
+                        pageLength = nrow(data),
+                        columnDefs = list(list(className = "dt-center", targets = 1:(ncol(data) - 1))),
+                        scrollY = if (nrow(data) >= 15) "800px" else NULL,
+                        scroller = TRUE
+                    ),
+                    rownames = FALSE,
+                    selection = "none"
+                )
+            })
+
+            OtherATC4Legend <- reactive({
+                legendCategory <- OtherATC4ColourData()$ATC_NAME
+                names(legendCategory) <- OtherATC4ColourData()$COLOR
+
+                generateHorizontalLegends(legendCategory, "Antibiotic subgroups (ATC4)", legendWrap = TRUE, legendSplit = TRUE)
+            })
+
+            output$OtherATC4Legend <- renderUI({
+                OtherATC4Legend()
+            })
+
+            output$OtherATC4Plot <- renderPlotly({
+                atc4Plot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select))
+            })
+
+            output$OtherATC4PercentagePlot <- renderPlotly({
+                atc4PercentagePlot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select))
+            })
+
+
             # Download handling - data ---------------------------------------------
 
             amc_data_dl_helper <- function(con, dat, extraFilters = "") {
@@ -1816,8 +1977,10 @@ AMU_module_server <- function(id, cta_select) {
                     "Country selected" = country()
                 )
 
-                if (extraFilters != "") {
+                if (extraFilters == "route_filter") {
                     filters <- filters %>% c("Administration route filter" = input$du75)
+                } else if (extraFilters == "antimicrobial") {
+                    filters <- filters %>% c("Antimicrobial class filter" = input$antimicrobial_select)
                 }
 
                 data_dl_helper(con, dat, filters = filters, fn_df = NULL)
@@ -1905,34 +2068,6 @@ AMU_module_server <- function(id, cta_select) {
                 }
             )
 
-            output$plot_cta_amc_penicillins_dl_data <- downloadHandler(
-                filename = function() {
-                    return(paste0("plot-cta-amc_penicillins_", country(), "_", as.numeric(Sys.time()), ".csv"))
-                },
-                content = function(con) {
-                    dat <- amcConsuptionPenicillins() %>%
-                        select(
-                            COUNTRY, YEAR, ATC4, ATC_NAME, DID, PROP
-                        )
-
-                    amc_data_dl_helper(con, dat)
-                }
-            )
-
-            output$plot_cta_amc_cephalosporins_dl_data <- downloadHandler(
-                filename = function() {
-                    return(paste0("plot-cta-amc_cephalosporins_", country(), "_", as.numeric(Sys.time()), ".csv"))
-                },
-                content = function(con) {
-                    dat <- amcConsuptionCephalosporins() %>%
-                        select(
-                            COUNTRY, YEAR, ATC4, ATC_NAME, DID, PROP
-                        )
-
-                    amc_data_dl_helper(con, dat)
-                }
-            )
-
             output$plot_cta_amc_du75_dl_data <- downloadHandler(
                 filename = function() {
                     return(paste0("plot-cta-amc_substances-DU75-consumption_", country(), "_", as.numeric(Sys.time()), ".csv"))
@@ -1944,6 +2079,40 @@ AMU_module_server <- function(id, cta_select) {
                     route_filter <- paste0("Administration route filter: ", input$du75, "\n")
 
                     amc_data_dl_helper(con, dat, extraFilters = route_filter)
+                }
+            )
+
+            output$plot_cta_amc_antibiotic_atc4_dl_data <- downloadHandler(
+                filename = function() {
+                    return(paste0("plot-cta-amc_antibiotic_atc4_", country(), "_", as.numeric(Sys.time()), ".csv"))
+                },
+                content = function(con) {
+                    dat <- antibioticATC4Data() %>%
+                        select(
+                            COUNTRY, YEAR, ATC4, ATC_NAME, DID, PROP
+                        )
+
+                    col_order <- c("COUNTRY", "YEAR", "ATC4", "ATC_NAME", "DID", "PROP")
+                    dat <- dat[, col_order]
+
+                    amc_data_dl_helper(con, dat)
+                }
+            )
+
+            output$plot_cta_amc_other_atc4_dl_data <- downloadHandler(
+                filename = function() {
+                    return(paste0("plot-cta-amc_Antimicrobial-subgroups_", country(), "_", as.numeric(Sys.time()), ".csv"))
+                },
+                content = function(con) {
+                    dat <- otherATC4Data() %>%
+                        select(
+                            COUNTRY, YEAR, ATC4, ATC_NAME, DID, PROP
+                        )
+
+                    col_order <- c("COUNTRY", "YEAR", "ATC4", "ATC_NAME", "DID", "PROP")
+                    dat <- dat[, col_order]
+
+                    amc_data_dl_helper(con, dat, extraFilters = "antimicrobial")
                 }
             )
 
@@ -1964,7 +2133,7 @@ AMU_module_server <- function(id, cta_select) {
                         "#9467BD" = "Antimalarials"
                     )
                     legendicons <- c("square", "circle", "diamond", "triangle", "x")
-                    legendElements <- generateHorizontalLegends(legendCategory, "Antibiotic classes", legendWrap = TRUE, icons = legendicons)
+                    legendElements <- generateHorizontalLegends(legendCategory, "Antimicrobial classes", legendWrap = TRUE, icons = legendicons)
 
                     g_getImageDownloader(fig, con,
                         plotTitle = appendLocName("Overall use"),
@@ -2046,12 +2215,53 @@ AMU_module_server <- function(id, cta_select) {
                 }
             )
 
+
             output$plot_cta_amc_route_admin_dl_img <- downloadHandler(
                 filename = function() {
                     return(paste0("plot-cta-amc_route-of-administration_", country(), "_", as.numeric(Sys.time()), ".png"))
                 },
                 content = function(con) {
-                    fig <- routeOfAdminPlot(download = TRUE)
+                    adminPlot <- routeofAdminPlot(download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.a DDD per 1000 inhabitants per day",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
+
+                    adminPercentagPlot <- routeofAdminPercentagePlot(download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.b Relative use (%) over total antibiotics use",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
+
+                    fig <- subplot(adminPlot, adminPercentagPlot, titleX = TRUE, titleY = TRUE, margin = c(0.04, 0.04, 0, 0))
 
                     legendCategory <- c(
                         "#89B9E1" = "Oral",
@@ -2065,7 +2275,7 @@ AMU_module_server <- function(id, cta_select) {
                     g_getImageDownloader(fig, con,
                         plotTitle = appendLocName("Use by route of administration"),
                         fn = fn_add_index_version(),
-                        filters = NULL, width = 1000, height = 400, legend = legendElements
+                        filters = NULL, width = 1500, height = 400, legend = legendElements
                     )
                 }
             )
@@ -2120,14 +2330,14 @@ AMU_module_server <- function(id, cta_select) {
                     legendCategory <- c("#53AF32" = "Access", "#FFCC00" = "Watch", "#E30614" = "Reserve", "#9A9A9A" = "Not classified/Not recommended")
                     legendElements <- generateHorizontalLegends(legendCategory, "AWaRe categories")
 
-                    line_60_legend <- tagList(
+                    line_70_legend <- tagList(
                         div(
-                            class = "d-flex align-items-center mx-5",
+                            class = "d-flex align-items-center",
                             div(class = "simple-legend-indicator", style = "color: #2D7712; padding-right: 5px; font-weight: bolder;", "- - -"),
-                            div(class = "simple-legend-text", "60% Access (GPW13 Target4b)")
+                            div(class = "simple-legend-text", "70% Access target")
                         )
                     )
-                    legendElements <- tagList(legendElements, line_60_legend)
+                    legendElements <- tagList(legendElements, line_70_legend)
 
                     awareFN <- rbind(fn_add_index_version(), c("", "", "AWaRe classification version 2021<br>"))
 
@@ -2139,62 +2349,127 @@ AMU_module_server <- function(id, cta_select) {
                 }
             )
 
-            output$plot_cta_amc_penicillins_dl_img <- downloadHandler(
+            output$plot_cta_amc_antibiotic_atc4_dl_img <- downloadHandler(
                 filename = function() {
-                    return(paste0("plot-cta-amc_penicillins_", country(), "_", as.numeric(Sys.time()), ".png"))
+                    return(paste0("plot-cta-amc_antibiotic_atc4_", country(), "_", as.numeric(Sys.time()), ".png"))
                 },
                 content = function(con) {
-                    fig <- penicillinsPlot(download = TRUE)
+                    atc4Plot <- atc4Plot(AntibioticATC4PlotData, AntibioticATC4ColourData, download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.a DDD per 1000 inhabitants per day",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
 
-                    legendCategory <- c(
-                        "#528B8B" = "Penicillins with extended spectrum (J01CA)",
-                        "#97FFFF" = "Beta-lactamase sensitive penicillins (J01CE)",
-                        "#79CDCD" = "Beta-lactamase resistant penicillins (J01CF)",
-                        "#2F4F4F" = "Combinations of penicillins, incl. \u3b2-lact.-inhib (J01CR)"
-                    )
+                    atc4PercentagePlot <- atc4PercentagePlot(AntibioticATC4PlotData, AntibioticATC4ColourData, download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.b Relative use (%) over total antimicrobial use",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
 
-                    legendElements <- generateHorizontalLegends(legendCategory, "Penicillins subgroups", legendWrap = TRUE)
+                    fig <- subplot(atc4Plot, atc4PercentagePlot, titleX = TRUE, titleY = TRUE, margin = c(0.04, 0.04, 0, 0))
+
+                    legendElements <- AntibioticATC4Legend()
 
                     g_getImageDownloader(fig, con,
-                        plotTitle = appendLocName("Use of penicillins"),
+                        plotTitle = appendLocName("Use by pharmacological subgroup (ATC4) - Antibiotics"),
                         fn = fn_add_index_version(),
-                        filters = NULL, width = 1000, height = 400, legend = legendElements
+                        filters = NULL, width = 1500, height = 400, legend = legendElements
                     )
                 }
             )
 
-            output$plot_cta_amc_cephalosporins_dl_img <- downloadHandler(
+            output$plot_cta_amc_other_atc4_dl_img <- downloadHandler(
                 filename = function() {
-                    return(paste0("plot-cta-amc_cephalosporins_", country(), "_", as.numeric(Sys.time()), ".png"))
+                    return(paste0("plot-cta-amc_antimicrobial-subgroups_", country(), "_", as.numeric(Sys.time()), ".png"))
                 },
                 content = function(con) {
-                    fig <- cephalosporinsPlot(download = TRUE)
+                    atc4Plot <- atc4Plot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select), download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = "Fig.a DDD per 1000 inhabitants per day",
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
 
-                    legendCategory <- c(
-                        "#8ED182" = "First-generation cephalosporins (J01DB)",
-                        "#458B00" = "Second-generation cephalosporins (J01DC)",
-                        "#43CD80" = "Third-generation cephalosporins (J01DD)",
-                        "#058D78" = "Fourth-generation cephalosporins (J01DE)",
-                        "#cd8c95" = "Monobactams (J01DF)",
-                        "#ffa07a" = "Carbapenems (J01DH)",
-                        "#C0FF3E" = "Other cephalosporins and penems (J01DI)"
-                    )
+                    atc4PercentagePlot <- atc4PercentagePlot(OtherATC4PlotData, OtherATC4ColourData, tolower(input$antimicrobial_select), download = TRUE) %>%
+                        add_annotations(
+                            x = -0.09,
+                            y = 1.05,
+                            xref = "paper",
+                            yref = "paper",
+                            align = "left",
+                            xanchor = "left",
+                            yanchor = "bottom",
+                            text = paste0("Fig.b Relative use (%) over total ",  tolower(input$antimicrobial_select), " use"),
+                            showarrow = FALSE,
+                            font = list(
+                                size = P_GRAPH_TITLE_FONTSIZE,
+                                family = P_FONT_FAMILY
+                            )
+                        ) %>%
+                        layout(
+                            margin = list(t = 75)
+                        )
 
-                    legendElements <- generateHorizontalLegends(legendCategory, "Cephalosporins subgroups", legendWrap = TRUE)
+                    fig <- subplot(atc4Plot, atc4PercentagePlot, titleX = TRUE, titleY = TRUE, margin = c(0.04, 0.04, 0, 0))
+
+                    legendElements <- OtherATC4Legend()
 
                     g_getImageDownloader(fig, con,
-                        plotTitle = appendLocName("Use of cephalosporins"),
+                        plotTitle = appendLocName(paste0("Use by pharmacological subgroup (ATC4) - ", input$antimicrobial_select)),
                         fn = fn_add_index_version(),
-                        filters = NULL, width = 1000, height = 400, legend = legendElements
+                        filters = NULL, width = 1500, height = 400, legend = legendElements
                     )
                 }
             )
+
+
 
             # Download handling - pdf -------------------------------------------------
 
             output$cta_amc_dl_pdf <- downloadHandler(
                 filename = function() {
-                    return(paste0("CTA-AMC-report-", stri_trans_general(filter(EI_Countrydta, Iso3 == cta_select())$CountryTerritoryArea, id = "Latin-ASCII"), ".html"))
+                    return(paste0("CTA-AMU-report-", stri_trans_general(filter(EI_Countrydta, Iso3 == cta_select())$CountryTerritoryArea, id = "Latin-ASCII"), ".html"))
                 },
                 content = function(con) {
                     # Generate inputs - data, plots
@@ -2207,20 +2482,17 @@ AMU_module_server <- function(id, cta_select) {
                         consuption_atc3 = amcConsuptionAtc3(),
                         consuption_admin = amcConsuptionAdministration(),
                         consuption_aware = amcConsuptionAWaReClass(),
-                        du75 = amcConsuptionDU75(),
-                        consuption_penicillins = amcConsuptionPenicillins(),
-                        consuption_cephalosporins = amcConsuptionCephalosporins()
+                        du75 = amcConsuptionDU75()
                     )
 
                     plot_list <- list(
                         overall_consuption = overallConsuptionPlot(isPDF = TRUE),
                         consuption_atc3 = atc3Plot(isPDF = TRUE),
                         consuption_atc3_percentage = atc3PercentagePlot(isPDF = TRUE),
-                        consuption_admin = routeOfAdminPlot(isPDF = TRUE),
+                        consuption_admin = routeofAdminPlot(isPDF = TRUE),
+                        consuption_admin_percentage = routeofAdminPercentagePlot(isPDF = TRUE),
                         consuption_aware = awarePlot(isPDF = TRUE),
-                        consuption_aware_percentage = awarePercentagePlot(isPDF = TRUE),
-                        consuption_penicillins = penicillinsPlot(isPDF = TRUE),
-                        consuption_cephalosporins = cephalosporinsPlot(isPDF = TRUE)
+                        consuption_aware_percentage = awarePercentagePlot(isPDF = TRUE)
                     )
 
                     # Prepare data for template

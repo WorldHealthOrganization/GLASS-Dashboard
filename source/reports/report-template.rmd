@@ -129,7 +129,7 @@ tagList(
   if(inputPDF$type == "AMR") {
       syndromes_div <- tags$div(
         class="header",
-         tags$p(class = "heading", "Infection syndrome: "),
+         tags$p(class = "heading", "Infection type: "),
          tags$p(
             paste(inputPDF$syndromes
                   , sep = ", ", collapse = ", "
@@ -155,7 +155,7 @@ tagList(
                  )
             ),
             div( span( class="info-label", "WHO Region:"), inputPDF$who_region),
-            div( span( class="info-label", "Income group (June 2022, World Bank):"), inputPDF$income_group),
+            div( span( class="info-label", "Income group (June 2023, World Bank):"), inputPDF$income_group),
             div( span( class="info-label", "GLASS-AMU enrollment year:"), inputPDF$amc_enroll_yr),
             div( span( class="info-label", "GLASS-AMR enrollment year:"), inputPDF$amr_enroll_yr)
         )

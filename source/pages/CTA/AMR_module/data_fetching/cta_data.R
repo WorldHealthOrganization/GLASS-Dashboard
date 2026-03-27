@@ -2,7 +2,9 @@ get_data_availability <- function(Iso3) {
     query <- XMART_REMOTE_URL(
         table = "RELAY_GLASS_AMR_CTA",
         filters = paste0(
-            "DIM_GEO_CODE_ISO3 eq '", Iso3, "'",
+            "DIM_GEO_CODE_ISO3 eq '",
+            Iso3,
+            "'",
             "and IND_CODE eq 'IMPLEMENTATION_ENROLLEDAMR'",
             " and IND_GRP_CODE in ('AMR_CTA_NASS_IND')"
         ),
@@ -15,7 +17,11 @@ get_data_availability <- function(Iso3) {
         return(FALSE)
     }
 
-    if (is.null(xm_data$VALUE_LABEL) || is.na(xm_data$VALUE_LABEL) || length(xm_data$VALUE_LABEL) != 1) {
+    if (
+        is.null(xm_data$VALUE_LABEL) ||
+            is.na(xm_data$VALUE_LABEL) ||
+            length(xm_data$VALUE_LABEL) != 1
+    ) {
         return(FALSE)
     }
 
